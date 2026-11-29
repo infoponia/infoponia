@@ -6,6 +6,7 @@
 import re
 from datetime import timedelta
 from html import unescape
+from unittest import mock
 
 from django.contrib.messages import get_messages
 from django.test import TestCase
@@ -19,6 +20,7 @@ from core.models import Notificacion, RegistroAuditoria
 from core.tests.fabricas import crear_gerente
 from inventario.tests.fabricas import ConDatosDeInventario
 from maestros.tests.fabricas import crear_agronomo, crear_capataz_activo
+from produccion import extensiones
 from produccion.models import Cosecha, Lote, OrdenTrabajo
 from produccion.tests.fabricas import lote_maduro
 from contabilidad.tests.fabricas import iniciar_contabilidad_para_pruebas
@@ -113,16 +115,28 @@ class PermisosTests(Base):
 
 class ListaYBandejaTests(Base):
     def test_regla_la_lista_filtrada_por_cosecha_muestra_origen_contrato_y_los_botones_del_agronomo(self):
-        """La vista «Cosecha» suma las columnas «Origen» y «Contrato»; el Agrónomo ve «Planificar cosecha», «Modificar» y «Cancelar»; el Gerente, solo la lista."""
+        """La vista «Cosecha» suma las columnas «Origen» y «Contrato»; el Agrónomo ve «Modificar» y «Cancelar»; el Gerente, solo la lista. UI-10 (D-112 puntos 1 y 7): el botón «Planificar cosecha»
+        se mudó de la cabecera de la lista a la página «Nueva orden» (`produccion:nueva_orden`), con la misma condición: el Agrónomo con las entradas de `comercial` lo ve; el Gerente (404), el Capataz (403)
+        y el caso sin entradas no."""
         self.entrar(self.e.agronomo)
         pagina = texto(self.client.get(reverse("produccion:ordenes") + "?tipo=cosecha"))
-        for esperado in ("Origen", "Contrato", "Automática", self.venta.codigo, "Planificar cosecha", "Modificar", "Cancelar", self.cosecha.codigo):
+        for esperado in ("Origen", "Contrato", "Automática", self.venta.codigo, "Modificar", "Cancelar", self.cosecha.codigo):
             self.assertIn(esperado, pagina)
+        self.assertNotIn("Planificar cosecha", pagina)  # ya no está en la cabecera de la lista
+        enlace = f'href="{reverse("comercial:cosecha_planificar")}"'
+        nueva_orden = texto(self.client.get(reverse("produccion:nueva_orden")))
+        self.assertIn(enlace, nueva_orden)
+        self.assertIn("Cosecha", nueva_orden)
+        with mock.patch.object(extensiones, "_ENTRADAS_DE_COMERCIAL", []):  # sin las entradas de `comercial`
+            self.assertNotIn(enlace, texto(self.client.get(reverse("produccion:nueva_orden"))))
         self.entrar(crear_gerente())
         pagina = texto(self.client.get(reverse("produccion:ordenes") + "?tipo=cosecha"))
         self.assertIn(self.cosecha.codigo, pagina)
         for ausente in ("Planificar cosecha", "Modificar", "/cancelar/"):
             self.assertNotIn(ausente, pagina)
+        self.assertEqual(self.client.get(reverse("produccion:nueva_orden")).status_code, 404)
+        self.entrar(self.e.capataz)
+        self.assertEqual(self.client.get(reverse("produccion:nueva_orden")).status_code, 403)
 
     def test_regla_la_lista_sin_filtro_muestra_la_cosecha_y_con_htmx_solo_la_tabla(self):
         """Sin los `exclude` de COM-02, la cosecha está en la lista; con HTMX vuelve solo el fragmento de la tabla."""

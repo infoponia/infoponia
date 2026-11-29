@@ -1528,3 +1528,28 @@ Probar a 1366 px y a 360 px (`F12`, modo dispositivo). Crear a mano el invernade
 - [ ] 14. Nueva compra-venta: el resumen se abre en una ventana (la página de atrás no salta); Nuevo pedido: el resumen es otra página.
 - [ ] 15. (Opcional) Sin JavaScript: Nueva siembra vacía muestra los errores sin saltar.
 - [ ] 16. Navegador real (obligatorio): portal en ventana privada a 360 px; sin elegir nada va al error; con «Recibí conforme» va al resumen; enviar hasta el final y volver a abrir el enlace; consola (`F12`) sin errores.
+
+## UI-10 · Tarea UI-10 (acciones de «Producción»: «Nueva orden», «Nuevo registro» y «Bitácora» con «volver»)
+
+Los 18 pasos son los de «Verificación a mano» de `docs/tareas/core/UI-10-acciones-de-produccion.md` (ahí está el detalle). **Sin migración.**
+Las pruebas ya comprobaron qué botones tiene cada rol, su orden, que cada opción abre, los 404 y 403 y el enlace con y sin `?invernadero=`; acá se mira cómo se acomodan los botones (1366 px y 360 px) y cómo se siente.
+Hacen falta un Agrónomo con un invernadero activo sin siembras concretadas, el Gerente y un Capataz asignado. Sin datos nuevos.
+
+- [ ] 1. Agrónomo, «Producción» a 1366 px: tres botones en un solo renglón («Nueva orden» verde sólido, «Nuevo registro» y «Bitácora»); ninguno de los siete de antes.
+- [ ] 2. «Nueva orden»: Siembra, Transición de etapa y Cosecha; subtítulo «Órdenes que ya existen» y Envasado; la ayuda gris al final.
+- [ ] 3. Cada opción de «Nueva orden» abre sin error (Siembra, Transición, Cosecha, Envasado); el «volver» de «Nueva siembra» sigue yendo a «Producción».
+- [ ] 4. «Nuevo registro»: título nuevo y cuatro opciones (Merma, Aplicación de insumos, Otro evento, Lote existente).
+- [ ] 5. Elegir un invernadero sin siembras y «Continuar»; «Lote existente» abre con ese invernadero elegido.
+- [ ] 6. Los «volver» de Merma, Aplicación de insumos y Otro evento dicen «Nuevo registro» y vuelven a esa página.
+- [ ] 7. «Bitácora» tiene «‹ Producción» arriba del título y vuelve a la lista (también con un invernadero elegido).
+- [ ] 8. Filtro sin órdenes: «Probá con otros filtros o planificá una orden desde «Nueva orden».»; la cabecera no cambia.
+- [ ] 9. Con una siembra normal concretada, «Nuevo registro» ofrece solo tres opciones; con otro invernadero libre, «Lote existente» sigue y abre sin error.
+- [ ] 10. Gerente, «Producción»: un solo botón, «Bitácora».
+- [ ] 11. Gerente, `/produccion/ordenes/nueva/` y `/produccion/registrar/` escritas a mano: 404.
+- [ ] 12. Gerente, «Bitácora»: «‹ Producción» arriba, vuelve a la lista.
+- [ ] 13. Gerente, filtro sin órdenes: solo «Probá con otros filtros.», sin mención a «Nueva orden».
+- [ ] 14. Capataz: bandeja sin cambios; «Registrar en bitácora» abre «Nuevo registro» con tres opciones y «‹ Mis órdenes».
+- [ ] 15. Capataz, `/produccion/ordenes/nueva/` y `/produccion/ordenes/` a mano: 403.
+- [ ] 16. Celular (360 px, `F12`): la cabecera baja a dos renglones, sin botones cortados y sin barra de desplazamiento horizontal.
+- [ ] 17. Celular: «Nueva orden», «Nuevo registro» y «Bitácora» se leen enteros; con el Gerente, «Bitácora» entra en el primer renglón.
+- [ ] 18. Navegador real (obligatorio): ventana privada, Nueva siembra hasta el final y un «Otro evento» hasta el final, que aparece en «Bitácora»; consola (`F12`) sin errores; también sin JavaScript.

@@ -252,14 +252,18 @@ class ResumenYConfirmacionTests(Base):
 
 class AccionYPantallasDeLaCargaTests(Base):
     def test_regla_la_accion_se_ve_solo_si_hay_un_invernadero_disponible(self):
-        """La acción «Registrar lote existente» de «Producción» se ve para el Agrónomo con un invernadero disponible, no para el Gerente ni cuando ya hay
-        una siembra normal concretada."""
-        self.assertIn("Registrar lote existente", self.client.get(reverse("produccion:ordenes")).content.decode())
-        self.client.force_login(self.gerente)
+        """La acción «Lote existente» se ve para el Agrónomo con un invernadero disponible, no para el Gerente ni cuando ya hay una siembra normal concretada. UI-10 (D-112 puntos 1, 3 y 7): se mudó
+        de la cabecera de «Producción» a la página «Nuevo registro» (`produccion:registrar`), con la misma condición; la cabecera de la lista ya no la tiene."""
+        enlace = reverse("produccion:registrar_lote_existente")
+        self.assertIn(enlace, self.client.get(reverse("produccion:registrar")).content.decode())
         self.assertNotIn("Registrar lote existente", self.client.get(reverse("produccion:ordenes")).content.decode())
+        self.client.force_login(self.gerente)
+        self.assertEqual(self.client.get(reverse("produccion:registrar")).status_code, 404)  # el Gerente no ve «Nuevo registro»
+        self.assertNotIn("Registrar lote existente", self.client.get(reverse("produccion:ordenes")).content.decode())
+        self.assertNotIn(enlace, self.client.get(reverse("produccion:ordenes")).content.decode())
         self.client.force_login(self.e.agronomo)
         lote_activo(self.e, cantidad=5)
-        self.assertNotIn("Registrar lote existente", self.client.get(reverse("produccion:ordenes")).content.decode())
+        self.assertNotIn(enlace, self.client.get(reverse("produccion:registrar")).content.decode())
 
     def test_regla_la_pestana_de_lotes_ofrece_la_accion_solo_si_el_invernadero_esta_disponible(self):
         """La pestaña «Lotes activos» de la ficha ofrece la acción para ese invernadero mientras está disponible, con el invernadero ya elegido."""

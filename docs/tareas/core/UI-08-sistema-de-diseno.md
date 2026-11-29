@@ -31,6 +31,8 @@ romper de D-109 (punto 2). Es la tarea donde más fácil es romper algo sin dars
 | UI-08g | `contabilidad` y `estadisticas` | feature/ui-08g-contabilidad-estadisticas |
 | UI-08h | `iot` | feature/ui-08h-iot |
 
+**UI-08d (`produccion`), además:** revisar en el celular (360 px) la cabecera de «Producción» (tres botones que hoy bajan a dos renglones) y las páginas «Nueva orden» y «Nuevo registro» (D-112, UI-10); si hace falta, ajustarla con las reglas comunes. Y el texto de la tarjeta «Registrar en bitácora» de la bandeja del Capataz, que lleva a «Nuevo registro» (D-112, punto 4).
+
 ## Hallazgo incluido
 
 UX-04 (`docs/revision_interfaz_2026-11-27.md`): 831 atributos `style="…"`, 19 tamaños de letra, 68 colores escritos a mano, 11 CSS de

@@ -21,5 +21,5 @@
   </table>
 </div></div>
 {% else %}
-<div class="empty">{% icono "box" 28 %}<b>No hay órdenes con esos filtros</b><span>Probá con otros filtros o planificá una siembra nueva.</span></div>
+<div class="empty">{% icono "box" 28 %}<b>No hay órdenes con esos filtros</b><span>Probá con otros filtros{% if not es_gerente %} o planificá una orden desde «Nueva orden»{% endif %}.</span></div>
 {% endif %}

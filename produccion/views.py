@@ -112,11 +112,20 @@ def lista(request):
         "estados": ESTADOS_DEL_FILTRO,
         "filtros": {"invernadero": request.GET.get("invernadero", ""), "tipo": filtros.tipo or "", "estado": filtros.estado or ""},
         "es_gerente": rol_de(request.user) == GERENTE,
-        "hay_lotes_existentes": bool(lotes_existentes.invernaderos_disponibles(request.user)),  # PRD-05: «Registrar lote existente»
         "activa": "ordenes",
     }
     plantilla = "produccion/_tabla_de_ordenes.html" if _en_vivo(request) else "produccion/lista.html"
     return render(request, plantilla, contexto)
+
+
+@rol_requerido(AGRONOMO, GERENTE)
+@require_safe
+def nueva_orden(request):
+    """«Nueva orden» (UI-10, D-112 punto 2): el selector de las órdenes que el Agrónomo puede planificar. Siembra y Transición de etapa siempre;
+    Cosecha y Envasado solo si `comercial` los ofrece (`entradas_de_comercial`, D-64 punto 11: nunca un botón a un 403, D-30). Es solo lectura:
+    cada opción lleva a la pantalla de siempre, con sus permisos. El Gerente recibe 404, como en «Nueva siembra»; el Capataz, 403 del decorador."""
+    _ocultar_al_gerente(request)
+    return render(request, "produccion/nueva_orden.html", {"entradas": extensiones.entradas_de_comercial(request.user), "activa": "ordenes"})
 
 
 @rol_requerido(AGRONOMO, GERENTE, CAPATAZ)

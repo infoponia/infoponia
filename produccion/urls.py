@@ -9,6 +9,8 @@ app_name = "produccion"
 
 urlpatterns = [
     path("ordenes/", views.lista, name="ordenes"),
+    # UI-10 (D-112 punto 2): «Nueva orden», el selector de las órdenes que la cuenta puede planificar. Única ruta nueva de la tarea.
+    path("ordenes/nueva/", views.nueva_orden, name="nueva_orden"),
     path("ordenes/nueva-siembra/", views.nueva_siembra, name="nueva_siembra"),
     path("ordenes/nueva-transicion/", views.nueva_transicion, name="nueva_transicion"),
     # PRD-05: registrar un lote que ya existía al poner en marcha InfoPonia (PROD-REG-LTE). `?registrado=<id>` muestra la confirmación.

@@ -42,7 +42,6 @@ de programar su primera tarea. Los planes de ronda (tareas, orden, casos de uso 
 | UI-04 | Textos y detalles: nombres legibles, «usted» para el cliente y el proveedor, dinero en correos, avatar, órdenes y paginación (D-109) | core (plantillas, correos y filtros de varias apps) | pendiente | UI-02, UI-03 | `core/UI-04-textos-y-detalles.md` |
 | UI-07 | Portal del cliente por partes, monto de la compra-venta y Monitoreo de IoT (D-109) | core (plantillas de `comercial` e `iot`) | pendiente | UI-02, UI-06 | `core/UI-07-portal-compra-venta-e-iot.md` |
 | UI-09 | Los cuatro colores de la organización: papeles, contraste validado y elección sin escribir códigos (D-110) | core y maestros | pendiente | UI-02, UI-04 | `core/UI-09-colores-de-la-organizacion.md` |
-| UI-10 | Producción: «Nueva orden», «Nuevo registro» y «Bitácora» en la cabecera, y «volver» en la bitácora (D-112; UX-37, UX-38) | produccion (plantillas, una vista y una ruta) | pendiente | UI-02, UI-06 | `core/UI-10-acciones-de-produccion.md` |
 | UI-08 | Sistema de diseño, una subtarea y un PR por app (UI-08a a UI-08h; D-109) | core y una app por subtarea | pendiente | UI-02 a UI-07 y UI-09 | `core/UI-08-sistema-de-diseno.md` |
 
 

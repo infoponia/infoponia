@@ -1,4 +1,4 @@
-# Vistas de la bitácora de `produccion` (PRD-03, paso 7): «Registrar en bitácora» (menú), «Registrar merma» y «Registrar aplicación» (en pasos, pensadas para el
+# Vistas de la bitácora de `produccion` (PRD-03, paso 7): «Nuevo registro» (menú, antes «Registrar en bitácora»; UI-10), «Registrar merma» y «Registrar aplicación» (en pasos, pensadas para el
 # celular del Capataz), «Otro evento» y la consulta de la bitácora (página y pestaña de la ficha del invernadero). Las vistas SOLO orquestan: validan la entrada con
 # `formularios`, llaman al servicio y renderizan; las reglas están en `produccion/servicios/`. Todo funciona sin JavaScript (cada pantalla es una página y cada acción,
 # un POST con su «accion»); con HTMX solo se redibuja el bloque que depende de lo elegido, SIN validar ni calcular al escribir (.claude/rules/interfaz.md): validar y
@@ -21,7 +21,7 @@ from core.obligatorios import sumar_faltantes
 from produccion import formularios
 from produccion.extensiones import entradas_de_comercial
 from produccion.errores import ErrorDeProduccion
-from produccion.servicios import alcance, aplicaciones, bitacora, mermas
+from produccion.servicios import alcance, aplicaciones, bitacora, lotes_existentes, mermas
 from produccion.views import _en_vivo, _errores_por_campo, _firma, _ocultar_al_gerente, _servicio
 
 # UI-06 (UX-27, D-109 punto 9): lo que el servicio exige y la vista suma si vino vacío cuando el servicio rechazó antes de llegar (`core/obligatorios.py`). Cada fila: (clave del error, campo, texto).
@@ -46,19 +46,28 @@ def _volver(request, invernadero_id):
     return redirect(f"{reverse('produccion:bitacora')}?{urlencode({'invernadero': invernadero_id})}")
 
 
-# ---- Registrar en bitácora (el menú de lo que se puede registrar) ----
+# ---- Nuevo registro (el menú de lo que se puede registrar) ----
 
 
 @rol_requerido(AGRONOMO, CAPATAZ, GERENTE)
 @require_safe
 def registrar(request):
-    """«Registrar en bitácora» (`VIEWS['bit-reg']`): qué se va a registrar (merma, aplicación de insumos u otro evento). El Agrónomo puede elegir antes el
-    invernadero; el Capataz va directo. Las siembras, las transiciones y las cosechas se registran solas al concretar cada orden."""
+    """«Nuevo registro» (UI-10, D-112 punto 3; antes «Registrar en bitácora», `VIEWS['bit-reg']`): qué se va a registrar (merma, aplicación de insumos u otro evento y, para el
+    Agrónomo, un lote existente). El Agrónomo puede elegir antes el invernadero; el Capataz va directo. Las siembras, las transiciones y las cosechas se registran solas al concretar cada orden.
+    «Lote existente» sale con la misma condición que tenía el botón de «Producción» (PRD-05: `invernaderos_disponibles` no vacío; para el Capataz siempre vacío), y con `?invernadero=` solo si el
+    invernadero elegido es uno de esos (si no, la pantalla de destino abriría con un error). Es lectura: no cambia permisos."""
     _ocultar_al_gerente(request)
     invernaderos = alcance.invernaderos_del_actor(request.user)
     elegido_id = formularios.entero(request.GET.get("invernadero"))
     elegido = next((i for i in invernaderos if i.pk == elegido_id), None)
-    return render(request, "produccion/registrar.html", {"invernaderos": invernaderos, "elegido": elegido, "es_capataz": rol_de(request.user) == CAPATAZ})
+    disponibles = lotes_existentes.invernaderos_disponibles(request.user)
+    lote_existente_url = None
+    if disponibles:
+        lote_existente_url = reverse("produccion:registrar_lote_existente")
+        if elegido and elegido.pk in {i.pk for i in disponibles}:
+            lote_existente_url += f"?{urlencode({'invernadero': elegido.pk})}"
+    contexto = {"invernaderos": invernaderos, "elegido": elegido, "es_capataz": rol_de(request.user) == CAPATAZ, "lote_existente_url": lote_existente_url}
+    return render(request, "produccion/registrar.html", contexto)
 
 
 # ---- Registrar merma (PROD-REG-MRM) ----

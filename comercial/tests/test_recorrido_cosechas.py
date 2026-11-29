@@ -67,8 +67,11 @@ class RecorridoDeCosechasTests(ConDatosDeInventario, TestCase):
         # 2. El Agrónomo la ve en «Producción» › órdenes con su contrato, el origen «Automática» y sus botones.
         self.entrar(self.e.agronomo)
         lista = texto(self.client.get(reverse("produccion:ordenes") + "?tipo=cosecha"))
-        for esperado in (automatica.codigo, venta.codigo, "Automática", "Modificar", "Cancelar", "Planificar cosecha"):
+        for esperado in (automatica.codigo, venta.codigo, "Automática", "Modificar", "Cancelar"):
             self.assertIn(esperado, lista)
+        # UI-10 (D-112 puntos 1 y 7): «Planificar cosecha» se mudó de la cabecera de la lista a la página «Nueva orden».
+        self.assertNotIn("Planificar cosecha", lista)
+        self.assertIn(f'href="{reverse("comercial:cosecha_planificar")}"', texto(self.client.get(reverse("produccion:nueva_orden"))))
         # 2a. «Modificar»: fecha posterior a la entrega → advertencia de retraso; antes de la primera admitida → error con esa fecha; un total distinto → no deja terminar.
         url_modificar = reverse("comercial:cosecha_modificar", args=[automatica.pk])
         base = {"fecha_programada": str(automatica.fecha_programada_orden), "prioridad": "media", "descripcion": "", f"lote_{self.lote.pk}": "100"}

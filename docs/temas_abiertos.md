@@ -1082,6 +1082,15 @@ Diferencias con la documentación:
 8. **Pruebas con `--keepdb`:** la numeración de órdenes de la base de pruebas se acumula entre corridas completas y, pasadas unas diez, un código llega a 5 dígitos. Tres pruebas existentes comprobaban exactamente 4 (`test_com_reg_cbr.py`, `test_modelos_cobranza.py`, `test_prod_asg_stk.py`) y pasaron a `\d{4,5}` a pedido del estudiante.
    Si aparece otra, recrear la base de pruebas (`--noinput`, sin `--keepdb`).
 
+## UI-10 (acciones de «Producción»; 29/11/2026): lo que se implementó distinto de lo escrito
+
+1. **«Hecho cuando» a 360 px.** La tarea pedía la cabecera en un renglón también en el celular; con `btn` como está (sin CSS nuevo) los tres botones miden unos 380 px y el ancho útil son unos 328 px, así que bajan a dos renglones, sin desborde (el contenedor envuelve). Decisión del estudiante (29/11/2026): se acepta; la tarea y UI-08d lo reflejan. Medidas estimadas leyendo el CSS, no medidas en un navegador.
+2. **`?invernadero=` de «Lote existente».** D-112 punto 3 decía «con `?invernadero=` si se eligió uno». Se implementó solo si el elegido está entre los disponibles (si no, la pantalla abriría con un error). Decisión del estudiante (29/11/2026); D-112 se corrigió.
+3. **Fuera de lo que la tarea permitía de forma explícita**, con permiso del estudiante: se quitó `hay_lotes_existentes` y su consulta de la vista `lista` (código muerto), y se actualizaron dos pruebas de `comercial` (`test_cosechas_vistas.py`, `test_recorrido_cosechas.py`) que buscaban «Planificar cosecha» en la lista.
+4. **Estado vacío de la lista** (`_tabla_de_ordenes.html`): ya no dice «planificá una siembra nueva»; manda a «Nueva orden» solo a quien tiene ese botón (el Gerente no).
+5. **Tarjeta del Capataz.** La bandeja dice «Registrar en bitácora» (D-112 punto 4) y lleva a una pantalla titulada «Nuevo registro»; el pulido de textos lo revisa UI-08d.
+6. **Notificación de `comercial` desactualizada.** «Está en Producción › Envasado.» (`comercial/servicios/entregas.py:484`; la afirman `test_com_pnf_ent.py:471, 517 y 520`): desde UI-10 el camino es Producción › Nueva orden › Envasado. Es de `comercial`: corregirla (y esas pruebas) en una tarea de `comercial` o en UI-08f.
+
 ## Abiertos desde el lote de mantenimiento técnico manual (29/11/2026, D-111)
 
 | Tema | Qué falta | Cuándo |
