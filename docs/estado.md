@@ -1,9 +1,10 @@
 # Estado — InfoPonia
 
-Actualizado: 29/11/2026 (IOT-08a en rama; UI-10 en rama; UI-06 mergeada, #110; UI-05 mergeada, #109; UI-03 mergeada, #108; UI-02 mergeada, #107). Máx. 2 KB; detalle en `docs/historial.md`.
+Actualizado: 29/11/2026 (UI-07 en rama; IOT-08a en rama; UI-10 en rama; UI-06 mergeada, #110; UI-05 mergeada, #109; UI-03 mergeada, #108; UI-02 mergeada, #107). Máx. 2 KB; detalle en `docs/historial.md`.
 
 ## En curso
 
+- **UI-07** (portal del cliente por partes, monto de la compra-venta sin «$ 0,00» y Monitoreo por variable; D-109 tanda 3c; sin migración): hecha en rama `feature/tarea-ui07`. Falta PR y revisión a mano (21 pasos, con navegador real, sin JavaScript y a 360 px). La red de pantallas pasa sin cambios.
 - **IOT-08a** (planificar y consultar mantenimientos técnicos; D-111; `core` 0055 solo `choices`): hecha en rama `feature/iot-08a-planificar-mantenimiento`. Falta PR y revisión a mano (20 pasos, con navegador real, sin JavaScript y a 360 px). La red suma 35 filas (`/iot/mantenimientos/`).
 - **UI-10** (cabecera de «Producción» con tres acciones, página «Nueva orden» y «volver» en la bitácora; D-112, a validar; sin migración): hecha en rama `feature/ui-10-acciones-de-produccion`. Falta PR y revisión a mano (18 pasos, con navegador real). La red suma 10 filas (`/produccion/ordenes/nueva/`).
 - **UI-06** (resumen y errores a la vista; obligatorios independientes juntos; D-109 tanda 3b; sin migración): hecha en rama `feature/ui-06-resumen-y-errores-a-la-vista`. Falta PR y revisión a mano (16 pasos, con teclado, Narrador y navegador real). La red de pantallas pasa sin cambios.
@@ -25,7 +26,7 @@ Actualizado: 29/11/2026 (IOT-08a en rama; UI-10 en rama; UI-06 mergeada, #110; U
 
 ## Revisiones a mano pendientes (`docs/revisiones_pendientes.md`; D-96)
 
-- UX: 8 · USR-09a: 15 (en Render, tras despliegue) · USR-08: 5 · USR-08b: 6 · AUD-01: 6 · CFG: 1 · MAE-02b: 14 · UI-01: 6 · NOT-01: 7 · UI-02: 16 · UI-03: 13 · UI-05: 17 · UI-06: 16 · UI-10: 18
+- UX: 8 · USR-09a: 15 (en Render, tras despliegue) · USR-08: 5 · USR-08b: 6 · AUD-01: 6 · CFG: 1 · MAE-02b: 14 · UI-01: 6 · NOT-01: 7 · UI-02: 16 · UI-03: 13 · UI-05: 17 · UI-06: 16 · UI-10: 18 · UI-07: 21
 - MAE-03: 12 · MAE-04: 10 · CON-01: 6 · DIA-01: 3 · MAE-02c: 12 · MAE-02d: 7 · CON-03a: 28 · CON-04b: 17 · CON-03b: 41 · CON-04a: 17 · EST-01: 22 · CON-04c: 16 · EST-02: 21 · COM-08c: 15 · CON-04d: 16 · EST-03: 16
 - Con migración (tras despliegue): INV-01: 14 · INV-02: 16 · MAE-05: 10 · INV-03: 14 · IOT-01: 11 · PRD-01: 15 · PRD-02: 10 · IOT-02: 15 · PRD-03: 12 · PRD-04: 11 · IOT-04: 13 · COM-01: 11 · CMP-01: 17 · CMP-02a: 19 · IOT-05: 17 · COM-03a: 13 · IOT-06: 37 · CMP-02b: 21 · COM-03b: 14 · IOT-07: 11 · COM-04a: 18 · USR-11: 15 · CMP-03: 31 · COM-04b: 16 · CON-02: 16 · COM-04c: 14 · COM-05a1: 10 · CMP-04: 44 · COM-05a2: 14 · COM-05b: 22 · COM-06a: 15 · CMP-05: 24 · PRD-05: 28 · CMP-06: 27 · COM-06b: 14 · COM-07a: 19 · COM-07b: 17 · COM-08a: 18 · CMP-07: 15 · COM-08b: 16 · USR-07: 41 · CON-05: 28 · IOT-08a: 20
 

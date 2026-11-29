@@ -1,9 +1,9 @@
 {% load iconos vista %}
 {% comment %}Los dos bloques de la respuesta de COM-CNF-ENT que dependen de lo que el cliente elige (`VIEWS.cnf` del prototipo): las quejas (una por tipo: la casilla, los productos a los que se refiere y el motivo) y el motivo de «no recibí».
 Sin elegir todavía la respuesta se muestran los dos, así el formulario funciona sin JavaScript; con HTMX, al elegir se vuelve a dibujar solo este bloque (`accion=redibujar`, sin validar nada: D-29). Recibe «quejas»,
-«ver_quejas», «ver_motivo», «motivo_no_recibi», «error_motivo_no_recibi» y «respuesta». Todo se escapa.{% endcomment %}
+«ver_quejas», «ver_motivo», «motivo_no_recibi», «error_motivo_no_recibi» y «respuesta». Cada bloque lleva `data-parte` con el `value` de la opción a la que pertenece: con JavaScript, `comercial/js/confirmacion.js` muestra solo el de la opción elegida y oculta el otro con `hidden` (UI-07, UX-26); sin JavaScript se ven los dos, como siempre. Todo se escapa.{% endcomment %}
 {% if ver_quejas %}
-<section class="sec" aria-label="Quejas">
+<section class="sec" aria-label="Quejas" data-parte="con_quejas">
   <div class="sec-h">Quejas · una por tipo</div>
   {% if not respuesta.respuesta %}<p class="muted">Complete esta parte solo si recibió la entrega pero tiene quejas.</p>{% endif %}
   <div class="stack">
@@ -28,7 +28,7 @@ Sin elegir todavía la respuesta se muestran los dos, así el formulario funcion
 </section>
 {% endif %}
 {% if ver_motivo %}
-<section class="sec" aria-label="No recibí la entrega">
+<section class="sec" aria-label="No recibí la entrega" data-parte="no_recibi">
   <div class="fld">
     <label class="lbl" for="motivo_no_recibi">{% if respuesta.respuesta %}Cuéntenos qué pasó{% else %}Si no recibió la entrega, cuéntenos qué pasó{% endif %} <span class="req">*</span></label>
     <textarea class="field-input" id="motivo_no_recibi" name="motivo_no_recibi" rows="3" maxlength="500">{{ motivo_no_recibi }}</textarea>

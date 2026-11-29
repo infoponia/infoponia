@@ -62,6 +62,9 @@ def _contexto_del_panel(request, contexto, panel, periodo):
         "periodo": periodo,
         "periodos": [{"valor": clave, "nombre": nombre, "actual": clave == periodo} for clave, nombre in api.PERIODOS.items()],
         "url_del_panel": f"{reverse('iot:monitoreo')}?invernadero={elegido.pk}&periodo={periodo}",
+        # UI-07 (UX-13), solo presentación: ¿algún sensor tiene una última lectura? Sin ninguna, el panel muestra un solo «Todavía no llegaron lecturas del nodo» en vez de uno por sensor.
+        # Lo arma esta misma función para la página y para el fragmento del refresco de 30 s, así el aviso se va con la primera lectura.
+        "hay_lecturas": any(t.ultima_lectura is not None for g in panel.grupos for t in g.tarjetas),
         "filas_de_alertas": [
             {"fila": fila, "severidad": SEVERIDADES[fila.severidad], "acciones": _acciones_de_la_alerta(fila, panel)} for fila in panel.alertas
         ],
