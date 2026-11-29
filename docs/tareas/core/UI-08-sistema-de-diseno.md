@@ -2,7 +2,8 @@
 
 Estado: pendiente | App: core y, en cada subtarea, una sola app | Rama: feature/ui-08<letra>-<app> (una por subtarea) | Ronda: —
 
-Depende de: UI-02 a UI-07 y UI-09 mergeadas (esta tarea reordena estilos que aquellas tocan). Si alguna no está, frená.
+Depende de: UI-02 a UI-07 y UI-09 mergeadas (esta tarea reordena estilos que aquellas tocan). Si alguna no está, frená. **UI-08h** espera
+además a IOT-08a e IOT-08b (D-111, punto 19), y **UI-08d** a UI-10 (D-112, punto 8), para ordenar también sus pantallas nuevas.
 
 **Esta tarea se hace en subtareas, una por app, cada una en su propia sesión y su propio PR.** No se hacen dos a la vez
 (tocan `infoponia.css`). Aprobado el plan de la subtarea, no pidas permiso paso por paso. Si algo que necesitás no está en «Leer»,

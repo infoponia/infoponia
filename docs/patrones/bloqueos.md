@@ -242,6 +242,19 @@ Orden de las operaciones que reservan stock (compra-venta, suministro, cosecha, 
   - **Cobrar al cancelar una compra-venta** (6a de COM-CNL-CVT, COM-08b): el orden de «Cancelar una compra-venta», sin cambios; el pago nace
     al final.
 
+## IoT: mantenimiento manual (IOT-08a e IOT-08b, D-111)
+
+El mismo orden que la cancelación de IOT-07 (`cancelar_mantenimiento`), con los repuestos después de los equipos:
+
+1. las cuentas (`Usuario`) de quien actúa y de las que se notifican, en una consulta y por `id`;
+2. el **invernadero** (`api_alertas.bloquear_invernadero_para_alertas`), y volver a leerlo;
+3. el **`SistemaIoT`** y los **equipos** (`Hardware`), cada grupo por `id`;
+4. los **repuestos** (`TipoInsumo` → `Insumo` → `InsumoInvernadero` → `LoteInsumo`, `docs/patrones/stock.md`, sección 5);
+5. la **orden** y sus **reservas** (al concretar; al planificar se crean), y volver a leerlas;
+6. al concretar con asientos, el **ejercicio**, último (lo bloquea `registrar_asiento_automatico`; sección «Contabilidad» de abajo).
+
+`cancelar_orden_incluida` (desde la ficha de la orden) sigue tomando lo suyo después del paso 3, como en IOT-07.
+
 ## Contabilidad: el ejercicio se bloquea último (D-86)
 
 Quien crea un asiento (propio o desde otra app) bloquea **todo lo suyo primero** (la operación, las cuentas, los lotes, los orígenes) y el

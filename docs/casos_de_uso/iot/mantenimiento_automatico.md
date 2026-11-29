@@ -7,8 +7,10 @@ repite: `resolver_comando.md` (IOT-RSV-CMD), `hardware.md` (IOT-MOD-HDW, IOT-BAJ
 `docs/modelo/produccion.md` («OrdenTrabajo»), y con D-53, D-73 y **D-79**. Lote I4 (22/11/2026).
 
 **El código va en la app `iot`** (D-37, nivel 7), con una migración en `produccion` (D-73, punto 3). Si este archivo y Drive no coinciden,
-avisá: no elijas en silencio. Planificar y Concretar Mantenimiento técnico (CU-05 y CU-06) **no entran** en esta ronda: son de la etapa 2
-(D-73).
+avisá: no elijas en silencio. Planificar y Concretar Mantenimiento técnico (CU-05 y CU-06) **no entraron** en esta ronda (D-73): desde
+el 29/11/2026 son IOT-PNF-MNT e IOT-CNC-MNT, de la ronda «IoT 2» (D-111; `docs/casos_de_uso/iot/mantenimiento_manual.md`, tareas IOT-08a e
+IOT-08b). Lo de este archivo sigue valiendo para la orden automática; lo que esas tareas cambian acá está marcado «(desde IOT-08a)» o
+«(desde IOT-08b)».
 
 ## Índice
 
@@ -64,6 +66,9 @@ Textos de las bajas (regla 2 de IOT-BAJ-HDW y regla 4 de IOT-BAJ-SIS; corrige el
 ronda no se concreta, D-61):
 - equipo: «Está en la orden de mantenimiento OT-0231, a realizar: cancelala desde «Órdenes de mantenimiento», en la ficha del equipo.»;
 - sistema: «Hay {n} orden(es) de mantenimiento a realizar ({códigos}): cancelalas desde la ficha de cada equipo.».
+- **(desde IOT-08b; D-111, punto 18)** equipo: «Está en la orden de mantenimiento OT-0231, a realizar: la concreta el Técnico o la cancelás
+  desde la ficha de la orden.»; sistema: «Hay {n} orden(es) de mantenimiento a realizar ({códigos}): las concreta el Técnico o las cancelás
+  desde la ficha de cada orden.».
 
 ### La orden al escalar (postcondiciones k y l; 4b.4, 4b.4a y 4b.4b) — `crear_orden_automatica(comando, ahora) -> OrdenAutomatica`
 
@@ -107,6 +112,10 @@ de la orden.
 
 `resumen_de_cancelacion_de_mantenimiento(actor, orden_id)` (no escribe) y `cancelar_mantenimiento(actor, orden_id, motivo) ->
 MantenimientoTecnico`, en `iot/servicios/mantenimiento.py`.
+
+**(desde IOT-08a; D-111, punto 16, que enmienda el punto 1 de D-79)** La misma ventana y el mismo servicio se usan también desde la ficha
+de la orden (`iot:mantenimiento_cancelar`), porque una orden planificada puede tener varios equipos. El servicio no cambia: ya recibe la
+orden y no el equipo.
 
 - **Quién:** el alcance del IoT (`iot/alcance.py`, regla 1 de IOT-DSC-SIS): el Agrónomo a cargo del invernadero o, sin Agrónomo activo, el
   Gerente. El Gerente con un Agrónomo activo ve la orden sin el botón. Excepción a «el Gerente no cancela» de PROD-CNL-ORD (D-79, punto 2).
@@ -175,6 +184,10 @@ cuenta, `[]`. Solo lectura.
 - debajo, una línea: «Las órdenes las cierra el Agrónomo: cancelándolas o volviendo a activar el equipo.»;
 - **sin botones ni enlaces** a pantallas del IoT: el Técnico no las tiene (IOT-CNS-HDW).
 
+**(desde IOT-08a e IOT-08b; D-111, punto 16, que enmienda el punto 4 de D-79)** Cada orden enlaza a su ficha («Ver», IOT-08a; «Ver y
+concretar», IOT-08b) y la línea de abajo pasa a ser «Cuando termines el trabajo, entrá a la orden y tocá «Concretar». Si una orden ya no hace
+falta, la cancela el Agrónomo.» (IOT-08b). El Técnico sigue sin el menú del IoT: entra a la ficha de sus órdenes y a «Concretar» desde acá.
+
 ### Lo que no tiene que cambiar en `produccion`
 
 La bandeja del Capataz, la lista de órdenes y la de cancelables (`docs/api/produccion.md`, sección 2) **no** muestran mantenimientos (D-79,
@@ -195,10 +208,12 @@ El prototipo (`docs/prototipos/iot/`) no tiene estas pantallas o las tiene a med
 
 ## Para más adelante
 
-- Planificar y Concretar Mantenimiento técnico (CU-05 y CU-06, etapa 2): la orden automática seguirá sus reglas (regla «Orden de
+- ~~Planificar y Concretar Mantenimiento técnico (CU-05 y CU-06, etapa 2): la orden automática seguirá sus reglas (regla «Orden de
   mantenimiento automática»), con la bitácora y el consumo (R056, R135) y la vuelta del equipo a «activo» al concretar (regla 7 de
-  IOT-MOD-HDW).
-- Repuestos reservados: en esta ronda ninguna orden los tiene; la ventana de cancelación ya muestra la línea.
+  IOT-MOD-HDW).~~ Programado el 29/11/2026 en IOT-08a e IOT-08b (D-111; `mantenimiento_manual.md`). La orden automática se sigue creando
+  como acá y se concreta con IOT-CNC-MNT igual que una manual.
+- ~~Repuestos reservados: en esta ronda ninguna orden los tiene; la ventana de cancelación ya muestra la línea.~~ Los reserva IOT-PNF-MNT
+  (IOT-08a); la ventana de cancelación ya los muestra y `cancelar_orden_incluida` los cancela.
 
 ## Solo prototipo
 

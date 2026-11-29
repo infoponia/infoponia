@@ -36,7 +36,7 @@ a. Ninguna: es una consulta.
     - 2.1.01 Proveedores · 2.1.02 Indemnizaciones a Pagar (Pasivo; la 2.1.02 la sumó Ezequiel el 23/11/2026 para la multa de MD-123);
     - 3.1.01 Capital Inicial (Patrimonio neto);
     - 4.1.01 Ventas · 4.1.02 Indemnizaciones por Atraso en el Pago · 4.1.03 Otros Ingresos (Resultado positivo);
-    - 5.1.01 Costo de Producción Vendida · 5.1.02 Pérdidas por Mermas · 5.1.03 Gastos de Producción · 5.1.04 Indemnizaciones por Incumplimiento a Cliente · 5.1.05 Indemnizaciones por Resolución de Contratos · 5.1.06 Diferencias de Inventario de Insumos · 5.1.07 Gastos Generales (Resultado negativo).
+    - 5.1.01 Costo de Producción Vendida · 5.1.02 Pérdidas por Mermas · 5.1.03 Gastos de Producción · 5.1.04 Indemnizaciones por Incumplimiento a Cliente · 5.1.05 Indemnizaciones por Resolución de Contratos · 5.1.06 Diferencias de Inventario de Insumos · 5.1.07 Gastos Generales · 5.1.08 Gastos de Mantenimiento de Hardware (la suma IOT-08b, para el repuesto de CU-06; D-111 punto 13) (Resultado negativo).
 3.  Para cada cuenta se ve una descripción de para qué se usa y qué casos de uso la mueven. [texto a redactar con la lista de asientos automáticos, en las rondas de reapertura]
 4.  Desde cada cuenta se puede ir al libro de gestión, vista por cuenta (CON-CNS-LGS).
 5.  Sin IVA (simplificación declarada).
@@ -61,7 +61,7 @@ Decisión **D-84** (punto 7). Modelo: `docs/modelo/contabilidad.md` (`CuentaCont
 | 1.1.01 Caja | Efectivo de la organización | Pagos a proveedores en efectivo (Haber), cobros en efectivo (Debe), asientos manuales |
 | 1.1.02 Banco c/c | Cuenta bancaria | Pagos por transferencia o tarjeta (Haber), cobros y reintegros (Debe/Haber), asientos manuales |
 | 1.1.03 Deudores por Ventas | Lo que los clientes le deben a la organización | Entregas concretadas (Debe), cobros y anulaciones de cobro, indemnizaciones descontadas |
-| 1.1.04 Insumos en Stock | Valor de los insumos en los invernaderos | Recepción (Debe), consumos, aplicaciones, ajustes de stock, corrección de recepción (Haber) |
+| 1.1.04 Insumos en Stock | Valor de los insumos en los invernaderos | Recepción (Debe), consumos, aplicaciones, mantenimientos (desde IOT-08b), ajustes de stock, corrección de recepción (Haber) |
 | 1.1.05 Productos en Proceso | Valor de las plantas en cultivo | Siembra, transiciones, aplicaciones sobre lotes, lotes existentes (Debe), cosechas y mermas (Haber) |
 | 1.1.06 Productos Terminados | Valor de lo cosechado y todavía no entregado | Cosecha (Debe), entregas, mermas y vencimientos en cámara (Haber) |
 | 2.1.01 Proveedores | Lo que la organización les debe a sus proveedores | Recepción (Haber), pago y corrección de recepción (Debe) |
@@ -77,6 +77,7 @@ Decisión **D-84** (punto 7). Modelo: `docs/modelo/contabilidad.md` (`CuentaCont
 | 5.1.05 Indemnizaciones por Resolución de Contratos | Multa por resolver un suministro | COM-RSV-SUM |
 | 5.1.06 Diferencias de Inventario de Insumos | Diferencias entre el stock del sistema y el real | Ajustes de stock (CMP-AJT-STK) (**puede quedar acreedora**) |
 | 5.1.07 Gastos Generales | Gastos sin cuenta propia | Asientos manuales |
+| 5.1.08 Gastos de Mantenimiento de Hardware | Repuestos de hardware usados en los mantenimientos técnicos | Concretar Mantenimiento Técnico (IOT-CNC-MNT, Debe; desde IOT-08b) |
 
 - **Pantalla:** pestaña «Plan de cuentas» de «Contabilidad» (prototipo: `tabPlan`, `PLAN`, `RUBROS`): árbol con código, nombre y tipo; desde cada
   cuenta, el enlace al libro de gestión (vista por cuenta) con su filtro ya puesto. Aviso fijo: «Sin IVA: es una simplificación declarada».

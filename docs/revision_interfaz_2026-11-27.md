@@ -57,6 +57,13 @@ son las del 27/11/2026: antes de tocar, buscá con Grep, porque pueden haber cam
 Después de la revisión, el estudiante sumó los colores de la organización (la pestaña pide códigos hexadecimales, solo se usa el
 primero y no se valida el contraste): D-110 y UI-09.
 
+El 29/11/2026 el estudiante sumó dos hallazgos más, mirando «Producción» (D-112, UI-10):
+
+| ID | Grav. | Esf. | Dónde | Qué se ve | Causa o archivo | Propuesta | Tarea |
+|---|---|---|---|---|---|---|---|
+| UX-37 | 3 | bajo | Producción (Agrónomo), a 1366 px y en el celular | Hasta siete botones en la cabecera, en dos renglones, que mezclan planificar, registrar y consultar | `produccion/templates/produccion/lista.html`: un enlace por acción | Tres acciones: «Nueva orden» (selector de órdenes), «Nuevo registro» (selector de registros) y «Bitácora» | UI-10 |
+| UX-38 | 2 | bajo | Bitácora (Agrónomo y Gerente) | No hay cómo volver a Producción salvo con el menú | `produccion/templates/produccion/bitacora.html` sin `a.back` | «volver» a Producción, como las demás páginas | UI-10 |
+
 Lo que la revisión confirmó que está bien y hay que conservar: formularios con secciones, ayudas y errores junto al campo; estados
 vacíos que explican; resumen antes de confirmar en los flujos que cambian datos; avisos de éxito que dicen qué pasó y qué sigue;
 errores de negocio concretos; una sola tipografía con cifras tabulares; foco visible; colores fijos por etapa; respaldo sin

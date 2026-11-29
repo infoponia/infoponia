@@ -93,7 +93,7 @@ Fuentes: «CU extendidos» (Lote 1 v5.6, Lote 2 v3, Lote 3 v3.2 y Lote 4 v2.4 de
 
 Reemplazan a los casos preliminares CU-40 a CU-43, CU-46 (solo la parte del IoT), CU-82 a CU-85 y CU-90 a CU-97 de la «Documentación para
 la IA»; CU-44 y CU-45 se eliminan (el umbral sale de las variedades y la calibración se edita en IOT-MOD-HDW). CU-05 y CU-06 (planificar y
-concretar el mantenimiento) son de la etapa 2 (D-73).
+concretar el mantenimiento) son de la etapa 2 (D-73): desde el 29/11/2026, ronda «IoT 2» (D-111; IOT-08a e IOT-08b).
 
 ## 4. Pantallas del prototipo → tarea
 
@@ -136,7 +136,9 @@ Siguen la sección 5 de `docs/tareas/ronda_comercial_1.md` (columna «Qué cuida
 
 ## 6. Fuera de la ronda
 
-- **Planificar y Concretar Mantenimiento técnico** (CU-05 y CU-06): etapa 2. La orden automática solo se cancela (D-73).
+- **Planificar y Concretar Mantenimiento técnico** (CU-05 y CU-06): etapa 2. La orden automática solo se cancela (D-73). **Programado el
+  29/11/2026** en la ronda «IoT 2 · Mantenimiento técnico» (D-111): IOT-08a (planificar y consultar) e IOT-08b (concretar), extracto
+  `docs/casos_de_uso/iot/mantenimiento_manual.md`.
 - **El cron job** de la revisión periódica: disparador «Cuando se arme el cron único» (D-56, D-71).
 - **pH, conductividad y dosificación de nutrientes** (D1 del análisis): mejora futura. La medición de luz en PPFD, también.
 - **MQTT directo**: InfoPonia no se conecta a un broker; lo hace el agente puente (Node-RED) del lado del cliente (D-70).

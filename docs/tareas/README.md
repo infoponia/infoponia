@@ -42,6 +42,7 @@ de programar su primera tarea. Los planes de ronda (tareas, orden, casos de uso 
 | UI-04 | Textos y detalles: nombres legibles, «usted» para el cliente y el proveedor, dinero en correos, avatar, órdenes y paginación (D-109) | core (plantillas, correos y filtros de varias apps) | pendiente | UI-02, UI-03 | `core/UI-04-textos-y-detalles.md` |
 | UI-07 | Portal del cliente por partes, monto de la compra-venta y Monitoreo de IoT (D-109) | core (plantillas de `comercial` e `iot`) | pendiente | UI-02, UI-06 | `core/UI-07-portal-compra-venta-e-iot.md` |
 | UI-09 | Los cuatro colores de la organización: papeles, contraste validado y elección sin escribir códigos (D-110) | core y maestros | pendiente | UI-02, UI-04 | `core/UI-09-colores-de-la-organizacion.md` |
+| UI-10 | Producción: «Nueva orden», «Nuevo registro» y «Bitácora» en la cabecera, y «volver» en la bitácora (D-112; UX-37, UX-38) | produccion (plantillas, una vista y una ruta) | pendiente | UI-02, UI-06 | `core/UI-10-acciones-de-produccion.md` |
 | UI-08 | Sistema de diseño, una subtarea y un PR por app (UI-08a a UI-08h; D-109) | core y una app por subtarea | pendiente | UI-02 a UI-07 y UI-09 | `core/UI-08-sistema-de-diseno.md` |
 
 
@@ -89,6 +90,17 @@ por el estudiante el 21/11/2026). Cada tarea espera a las de producción que nec
 | ID | Título | App | Estado | Depende de / espera | Archivo |
 |---|---|---|---|---|---|
 | IOT-05 | Comandos: emitir, retirar, resolver y cancelar | iot (y un valor en produccion) | hecha (PR #__, 23/11/2026; revisión a mano pendiente) | IOT-03, PRD-01 | `iot/IOT-05-comandos.md` |
+
+### Ronda «IoT 2 · Mantenimiento técnico» (D-111)
+
+La etapa 2 que D-73 dejó afuera: el Agrónomo (o el Gerente sin Agrónomo activo) planifica y el Técnico concreta (CU-05 y CU-06). Extracto:
+`docs/casos_de_uso/iot/mantenimiento_manual.md`. Van **antes de UI-08h** (D-111, punto 19). La orden de trabajo genérica (sin hija) queda
+como límite conocido (estudiante, 29/11/2026).
+
+| ID | Título | App | Estado | Depende de / espera | Archivo |
+|---|---|---|---|---|---|
+| IOT-08a | Planificar y consultar mantenimientos técnicos (IOT-PNF-MNT, IOT-CNS-MNT) | iot (y una migración en core) | pendiente | IOT-07, COM-05a2, COM-04a | `iot/IOT-08a-planificar-y-consultar-mantenimiento.md` |
+| IOT-08b | Concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento (IOT-CNC-MNT) | iot (y migraciones en core, produccion y contabilidad) | pendiente | IOT-08a, CON-04a, CON-05 | `iot/IOT-08b-concretar-mantenimiento.md` |
 
 ## Tareas hechas antes del traspaso (18/11/2026)
 
