@@ -1,5 +1,5 @@
 {% comment %}Sección «Mantenimientos a realizar» del Inicio del Técnico (`registrar_seccion_de_inicio`, D-43; IOT-07, D-79 punto 4). Recibe «datos» con «ordenes» (las órdenes de mantenimiento «a realizar» del Técnico, con el invernadero y los
-equipos cargados) y «hoy». Cada orden enlaza a su ficha con «Ver» (IOT-08a, D-111 punto 16, que enmienda el punto 4 de D-79): el Técnico no tiene el menú del IoT y entra a sus órdenes desde acá; la sección no tiene botones ni formularios. Todo se escapa.{% endcomment %}
+equipos cargados) y «hoy». Cada orden enlaza a su ficha con «Ver y concretar» (IOT-08a e IOT-08b, D-111 punto 16, que enmienda el punto 4 de D-79): el Técnico no tiene el menú del IoT y entra a sus órdenes, y a «Concretar», desde acá; la sección no tiene botones ni formularios. Cada orden trae «equipos_texto» (los equipos nombrados con la regla de «identificador_de»). Todo se escapa.{% endcomment %}
 <div class="page narrow" style="margin-top:16px">
   <h2 style="margin-bottom:8px">Mantenimientos a realizar</h2>
   {% for o in datos.ordenes %}
@@ -10,13 +10,13 @@ equipos cargados) y «hoy». Cada orden enlaza a su ficha con «Ver» (IOT-08a, 
         <span>{% if o.fecha_programada_orden < datos.hoy %}<span class="status-badge status-danger">Vencida</span> {% endif %}<span class="sm muted">Para el {{ o.fecha_programada_orden|date:"d/m/Y" }}</span></span>
       </div>
       <div class="sm" style="margin-top:4px">{{ o.get_tipo_mantenimiento_display }} · {{ o.invernadero.nombre_invernadero }} · Prioridad: {{ o.get_prioridad_orden_display }}</div>
-      <div class="sm muted" style="margin-top:2px">Equipos: {% for e in o.hardware.all %}<span class="mono">{{ e.identificador_equipo }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+      <div class="sm muted" style="margin-top:2px">Equipos: {% for nombre in o.equipos_texto %}<span class="mono">{{ nombre }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
       {% if o.descripcion_orden %}<p class="sm" style="margin-top:6px">{{ o.descripcion_orden }}</p>{% endif %}
-      <div style="margin-top:8px"><a class="btn btn-ghost btn-sm" href="{% url 'iot:mantenimiento_ficha' o.pk %}" aria-label="Ver la orden {{ o.codigo }}">Ver</a></div>
+      <div style="margin-top:8px"><a class="btn btn-primary btn-sm" href="{% url 'iot:mantenimiento_ficha' o.pk %}" aria-label="Ver y concretar la orden {{ o.codigo }}">Ver y concretar</a></div>
     </div>
   </div>
   {% empty %}
   <div class="empty"><b>No tenés mantenimientos a realizar.</b></div>
   {% endfor %}
-  <p class="sm muted">Las órdenes las cierra el Agrónomo: cancelándolas o volviendo a activar el equipo.</p>
+  <p class="sm muted">Cuando termines el trabajo, entrá a la orden y tocá «Concretar». Si una orden ya no hace falta, la cancela el Agrónomo.</p>
 </div>

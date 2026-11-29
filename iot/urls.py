@@ -44,6 +44,7 @@ urlpatterns = [
     path("mantenimientos/planificar/", views_mantenimiento.mantenimiento_planificar, name="mantenimiento_planificar"),
     path("mantenimientos/<int:orden_id>/", views_mantenimiento.mantenimiento_ficha, name="mantenimiento_ficha"),
     path("mantenimientos/<int:orden_id>/cancelar/", views_mantenimiento.mantenimiento_cancelar, name="mantenimiento_cancelar"),
+    path("mantenimientos/<int:orden_id>/concretar/", views_mantenimiento.mantenimiento_concretar, name="mantenimiento_concretar"),
     # IOT-01: Tipos de actuador
     path("tipos/", views.tipos, name="tipos"),
     path("tipos/nuevo/", views.tipo_nuevo, name="tipo_nuevo"),

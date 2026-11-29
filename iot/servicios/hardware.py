@@ -627,6 +627,15 @@ def _decisiones_validas(decisiones):
     return limpias
 
 
+def pasar_a_activo(invernadero_id, equipo):
+    """El núcleo de «volver a activar» (postcondición b de IOT-MOD-HDW, regla 7): pone al ``equipo`` en «activo» y resuelve sus alertas activas de falla (``TIPOS_DE_FALLA``: «dispositivo en
+    falla» y «comando fallido»). Lo comparten ``volver_a_activar`` y la concreción de un mantenimiento (IOT-CNC-MNT, postcondición c; D-111 punto 10). Corre dentro de la transacción de quien llama, con
+    el invernadero y el equipo ya bloqueados; no audita ni notifica. Devuelve la lista de alertas resueltas (``None`` por cada tipo que no tenía una activa), en el orden de ``TIPOS_DE_FALLA``."""
+    equipo.estado_hardware = EstadoHw.ACTIVO
+    equipo.save(update_fields=["estado_hardware"])
+    return [api_alertas.resolver_alerta_de_estado(invernadero_id, tipo, f"hw:{equipo.pk}") for tipo in TIPOS_DE_FALLA]
+
+
 def volver_a_activar(actor, equipo_id, decisiones=None):
     """IOT-MOD-HDW, postcondición b y reglas 7 y 8: un equipo «fuera de servicio» vuelve a «activo» a mano y sus alertas activas de falla («dispositivo en falla» y «comando fallido») pasan a «resuelta».
     Se rechaza si el equipo no está fuera de servicio (``equipo_no_fuera_de_servicio``) o tiene un comando pendiente.
@@ -676,9 +685,7 @@ def volver_a_activar(actor, equipo_id, decisiones=None):
                     raise _error_general(f"La orden {fila.orden.codigo} incluye otros equipos fuera de servicio: no se puede cancelar.", "orden_no_cancelable")
                 if fila.orden.tecnico_id not in tecnicos:  # un traspaso la cambió de Técnico mientras tanto: su cuenta no quedó bloqueada
                     raise _error_general(ORDENES_CAMBIARON, "ordenes_cambiaron")
-        equipo.estado_hardware = EstadoHw.ACTIVO
-        equipo.save(update_fields=["estado_hardware"])
-        alertas = [api_alertas.resolver_alerta_de_estado(invernadero.pk, tipo, f"hw:{equipo.pk}") for tipo in TIPOS_DE_FALLA]
+        alertas = pasar_a_activo(invernadero.pk, equipo)
         canceladas, mantenidas, afectados = [], [], []
         motivo = f"Se volvió a activar el equipo {equipo.identificador_equipo}."
         for fila in filas:
@@ -747,12 +754,12 @@ def _impedimentos_de_baja(equipo):
         pendientes = Comando.objects.filter(actuador_id=equipo.pk, estado_comando=Comando.Estado.PENDIENTE).order_by("pk")
         for comando in pendientes:
             impedimentos.append(Impedimento("comandos_pendientes", f"Tiene el comando pendiente CMD-{comando.pk}.", "Esperá su resultado o cancelalo desde Comandos."))
-    for orden in mantenimientos_a_realizar(equipo):  # IOT-07: un impedimento por orden; no se concreta en esta ronda, se cancela (D-61)
+    for orden in mantenimientos_a_realizar(equipo):  # IOT-07: un impedimento por orden; desde IOT-08b (D-111 punto 18) nombra los dos caminos: la concreta el Técnico o se cancela
         impedimentos.append(
             Impedimento(
                 "ordenes_de_mantenimiento",
                 f"Está en la orden de mantenimiento {orden.codigo}, a realizar:",
-                "cancelala desde «Órdenes de mantenimiento», en la ficha del equipo.",
+                "la concreta el Técnico o la cancelás desde la ficha de la orden.",
             )
         )
     usan = ReglaActuacion.objects.filter(Q(sensor_id=equipo.pk) | Q(actuador_id=equipo.pk), estado_regla=ReglaActuacion.Estado.ACTIVA).order_by("pk")

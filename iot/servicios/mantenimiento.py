@@ -12,6 +12,12 @@ def _clave_de_a_realizar(orden):
     return (orden.fecha_programada_orden, _RANGO_DE_PRIORIDAD.get(orden.prioridad_orden, 1), orden.pk)
 
 
+def identificador_de(equipo):
+    """Cómo se nombra un equipo en los textos y avisos del mantenimiento: su identificador o, el nodo central (que no tiene), su nombre. La regla única de IOT-08a e IOT-08b (el servicio de planificar y concretar,
+    el formulario y el Inicio del Técnico). ``equipo`` tiene que ser un ``NodoCentral``, un ``Sensor`` o un ``Actuador`` (no el ``Hardware`` pelado: el nodo se nombra por ``nombre_nodo``)."""
+    return equipo.identificador_equipo or equipo.nombre_nodo
+
+
 def mantenimientos_del_equipo(equipo):
     """Regla 6 de IOT-CNS-HDW: todas las órdenes del equipo. Primero las «a realizar» (fecha programada, prioridad, id); después las demás, por fecha de resolución de la más
     nueva a la más vieja (desempata el id, también de mayor a menor). Una consulta, con el Técnico cargado."""
@@ -194,7 +200,7 @@ from django.http import Http404
 from core.models import RegistroAuditoria, Usuario, referencia
 from inventario.servicios import stock
 from iot.alcance import invernaderos_que_consulta, puede_operar
-from iot.models import Hardware, SistemaIoT
+from iot.models import Hardware, NodoCentral, SistemaIoT
 from iot.servicios.sistemas import _error_de_alcance, _exigir_operador
 from maestros.servicios import alertas as api_alertas
 from maestros.servicios.invernaderos import _actor_sigue_activo, _error_general
@@ -371,4 +377,15 @@ def seccion_de_mantenimientos(usuario):
     de extensión solo recibe al usuario, así que es la única lectura de la fecha de esta tarea."""
     if not getattr(usuario, "is_active", False) or rol_de(usuario) != Usuario.Rol.TECNICO:
         return None
-    return SeccionDeInicio(PLANTILLA_DEL_INICIO, {"ordenes": mantenimientos_a_realizar_del_tecnico(usuario), "hoy": timezone.localdate()})
+    ordenes = mantenimientos_a_realizar_del_tecnico(usuario)
+    _poner_los_nombres_de_los_equipos(ordenes)
+    return SeccionDeInicio(PLANTILLA_DEL_INICIO, {"ordenes": ordenes, "hoy": timezone.localdate()})
+
+
+def _poner_los_nombres_de_los_equipos(ordenes):
+    """Deja en cada orden ``equipos_texto``: sus equipos nombrados con la regla de ``identificador_de`` (el identificador o, el nodo central, su nombre). El ``Hardware`` que trae la orden no sabe el nombre del
+    nodo: una consulta para todos los nodos de la lista (ninguna si no hay), no una por orden."""
+    nodo_ids = {e.pk for orden in ordenes for e in orden.hardware.all() if e.clase == Hardware.Clase.NODO}
+    nombres = dict(NodoCentral.objects.filter(pk__in=nodo_ids).values_list("pk", "nombre_nodo")) if nodo_ids else {}
+    for orden in ordenes:
+        orden.equipos_texto = [e.identificador_equipo or nombres.get(e.pk, "") for e in orden.hardware.all()]

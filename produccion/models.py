@@ -347,6 +347,8 @@ class Bitacora(OrigenDocumento):
         ANULACION_DE_RESOLUCION = "anulacion_de_resolucion", "Anulación de una resolución"
         # PRD-05 (D-92 punto 12; L2/L3): la carga de un lote existente. `etapa` = la actual; `fecha_bitacora` = el ingreso a esa etapa.
         CARGA_INICIAL = "carga_inicial", "Carga inicial"
+        # IOT-08b (D-111 punto 11): la concreción de un mantenimiento técnico; la enlaza `iot.MantenimientoTecnico.registro_bitacora` (R056).
+        MANTENIMIENTO = "mantenimiento", "Mantenimiento técnico"
 
     invernadero = models.ForeignKey(Invernadero, on_delete=models.PROTECT, related_name="bitacoras")  # R081
     lote = models.ForeignKey(Lote, null=True, blank=True, on_delete=models.PROTECT, related_name="bitacoras")  # R082
@@ -390,6 +392,7 @@ class Bitacora(OrigenDocumento):
                         "incumplimiento_de_clausula",
                         "anulacion_de_resolucion",
                         "carga_inicial",
+                        "mantenimiento",
                     ]
                 ),
                 name="bitacora_tipo_evento_valido",

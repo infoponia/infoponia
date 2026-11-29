@@ -1,0 +1,110 @@
+{% extends "core/base_con_sesion.html" %}{% load iconos estaticos vista formato_inventario %}
+{% comment %}«Concretar mantenimiento» (IOT-CNC-MNT): el formulario del Técnico (fecha, trabajo realizado, cómo quedó cada equipo con dos opciones grandes, repuestos reservados con su cantidad usada y otros repuestos usados), el resumen del
+paso 5 y la confirmación. Pensada para el celular (marco angosto del Técnico, 360 px): una columna, tarjetas de opción grandes (el componente «bigopt» con «opt» de UI-10; con radios: sin JavaScript sigue siendo un grupo de radios). INV-02: nada se valida
+mientras se escribe; los botones de «Otros repuestos usados» solo vuelven a dibujar «#otros-repuestos» (con HTMX; sin JavaScript recargan la página). UI-06: el resumen o el primer error llevan la vista y el foco. Recibe «datos_para», «orden», «valores»,
+«equipos» y «reservas» (ya con lo escrito), «filas», «errores», «resumen», «resultados» y «resultado_del_nodo».{% endcomment %}
+{% block titulo %}Concretar {{ orden.codigo }} · Mantenimiento · InfoPonia{% endblock %}
+{% block contenido %}
+<link rel="stylesheet" href="{% static_v 'iot/css/iot.css' %}">
+<script src="{% static_v 'iot/js/iot.js' %}" defer></script>
+{% url 'iot:mantenimiento_concretar' orden.pk as accion_url %}
+<div class="page narrow">
+  <a class="back" href="{% url 'iot:mantenimiento_ficha' orden.pk %}">{% icono "back" 14 %} Volver a la orden</a>
+  <div class="page-h"><h1>Concretar {{ orden.codigo }}</h1></div>
+  <p class="muted" style="margin-bottom:14px">{{ orden.get_tipo_mantenimiento_display }} · {{ orden.invernadero.nombre_invernadero }}{% if orden.descripcion_orden %} · {{ orden.descripcion_orden }}{% endif %}</p>
+  {% if resumen %}
+  {# ---- el resumen (paso 5): los datos viajan en campos ocultos del mismo formulario ---- #}
+  <form method="post" action="{{ accion_url }}">
+    {% csrf_token %}
+    <div class="card resumen" role="region" aria-label="Resumen de la concreción" data-llevar-vista tabindex="-1"><div class="card-b">
+      <h2>Revisá antes de concretar</h2>
+      <dl>
+        <dt>Fecha del trabajo</dt><dd>{{ resumen.fecha|date:"d/m/Y" }}</dd>
+        <dt>Trabajo realizado</dt><dd>{{ resumen.trabajo }}</dd>
+        <dt>Vuelven a funcionar</dt>
+        <dd>{% for e in resumen.activados %}<span class="id">{{ e.identificador_equipo }}</span>{% if not forloop.last %}, {% endif %}{% empty %}Ninguno{% endfor %}</dd>
+        <dt>Siguen activos</dt>
+        <dd>{% for e in resumen.siguen_activos %}<span class="id">{{ e.identificador_equipo }}</span>{% if not forloop.last %}, {% endif %}{% empty %}Ninguno{% endfor %}</dd>
+        <dt>Quedan fuera de servicio</dt>
+        <dd>{% for e in resumen.sin_reparar %}<span class="id">{{ e.identificador_equipo }}</span>{% if not forloop.last %}, {% endif %}{% empty %}Ninguno{% endfor %}</dd>
+        {% if resumen.nodo %}<dt>Nodo central</dt><dd><span class="id">{{ resumen.nodo.nombre_nodo }}</span>: {{ resultado_del_nodo }} <span class="muted sm">(el nodo no cambia de estado)</span></dd>{% endif %}
+        <dt>Repuestos</dt>
+        <dd>{% for l in resumen.repuestos %}{{ l.nombre }}: usado {{ l.usado|floatformat:"-3" }} {{ l.unidad }}{% if l.reservado %}, vuelve al stock {{ l.devuelto|floatformat:"-3" }}{% else %} <span class="muted sm">(no estaba reservado)</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}Sin repuestos usados{% endfor %}</dd>
+        <dt>Aviso a</dt>
+        <dd>{% for r in resumen.responsables %}{{ r.get_full_name|default:r.email }}{% if not forloop.last %}, {% endif %}{% empty %}Nadie: no hay un responsable del IoT activo{% endfor %}</dd>
+      </dl>
+      {% for aviso in resumen.avisos %}<div class="alert alert-warn" role="status" style="margin-bottom:10px">{% icono "warn" 16 %}<div>{{ aviso }}</div></div>{% endfor %}
+      <input type="hidden" name="fecha" value="{{ valores.fecha }}">
+      <input type="hidden" name="trabajo" value="{{ valores.trabajo }}">
+      {% for f in equipos %}<input type="hidden" name="resultado_{{ f.fila.equipo.pk }}" value="{{ f.resultado }}"><input type="hidden" name="estado_{{ f.fila.equipo.pk }}" value="{{ f.fila.estado }}">{% endfor %}
+      {% for r in reservas %}<input type="hidden" name="reserva" value="{{ r.reserva.pk }}"><input type="hidden" name="usado" value="{{ r.usado }}">{% endfor %}
+      {% for fila in filas %}<input type="hidden" name="agregado_insumo" value="{{ fila.insumo }}"><input type="hidden" name="agregado_cantidad" value="{{ fila.cantidad }}">{% endfor %}
+      <div class="acts">
+        <button class="btn btn-primary" type="submit" name="accion" value="confirmar" data-enviando="Concretando…">Concretar</button>
+        <button class="btn btn-ghost" type="submit" name="accion" value="editar">Cambiar datos</button>
+        <a class="btn btn-ghost" href="{% url 'iot:mantenimiento_ficha' orden.pk %}">Cancelar</a>
+      </div>
+    </div></div>
+  </form>
+  {% else %}
+  {# ---- el formulario ---- #}
+  {% primer_error errores "general" "fecha" "trabajo" "resultados" "usados" "agregados" as primero %}
+  <form method="post" action="{{ accion_url }}" id="formulario-de-concretar" novalidate>
+    {% csrf_token %}
+    {# Con Enter, el primer botón del formulario es «Ver resumen» (y no un «Quitar»). #}
+    <button class="sr-only" type="submit" name="accion" value="resumen" tabindex="-1" aria-hidden="true">Ver resumen</button>
+    {% if errores.general %}<div class="alert alert-danger" role="alert"{% llevar_vista primero "general" %}>{% icono "warn" 16 %}<div>{% for e in errores.general %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div></div>{% endif %}
+    <div class="card"><div class="card-b">
+      <div class="field{% if errores.fecha %} has-error{% endif %}">
+        <label for="fecha">¿Cuándo hiciste el trabajo?</label>
+        <input class="field-input" id="fecha" name="fecha" type="date" min="{{ datos_para.fecha_minima|date:'Y-m-d' }}" max="{{ datos_para.hoy|date:'Y-m-d' }}" value="{{ valores.fecha }}"{% if errores.fecha %} aria-invalid="true"{% endif %}>
+        {% for e in errores.fecha %}<div class="err"{% llevar_vista primero "fecha" %}>{{ e }}</div>{% endfor %}
+      </div>
+      <div class="field{% if errores.trabajo %} has-error{% endif %}">
+        <label for="trabajo">Trabajo realizado</label>
+        <textarea class="field-input" id="trabajo" name="trabajo" rows="3" maxlength="300"{% if errores.trabajo %} aria-invalid="true"{% endif %}>{{ valores.trabajo }}</textarea>
+        <div class="hint">Qué hiciste, en pocas palabras (hasta 300 caracteres).</div>
+        {% for e in errores.trabajo %}<div class="err"{% llevar_vista primero "trabajo" %}>{{ e }}</div>{% endfor %}
+      </div>
+    </div></div>
+    <div class="card" style="margin-top:14px"><div class="card-b">
+      <div class="card-title" id="titulo-equipos">¿Cómo quedó cada equipo?</div>
+      {% for f in equipos %}
+      <div class="equipo-resultado" role="radiogroup" aria-labelledby="equipo-{{ f.fila.equipo.pk }}-titulo">
+        <div class="equipo-titulo" id="equipo-{{ f.fila.equipo.pk }}-titulo"><span class="id">{{ f.fila.identificador }}</span> · {{ f.fila.nombre }} · {% if f.fila.estado == "activo" %}Activo{% elif f.fila.estado == "fuera_de_servicio" %}Fuera de servicio{% else %}Dado de baja{% endif %}{% if f.fila.sector %} · {{ f.fila.sector.nombre_sector }}{% endif %}</div>
+        <div class="bigopt dos">
+          <label class="opt"><input type="radio" name="resultado_{{ f.fila.equipo.pk }}" value="funcionando"{% if f.resultado == "funcionando" %} checked{% endif %}><span class="t"><b>Quedó funcionando</b><span>{{ f.ayudas.0 }}</span></span></label>
+          <label class="opt"><input type="radio" name="resultado_{{ f.fila.equipo.pk }}" value="sin_reparar"{% if f.resultado == "sin_reparar" %} checked{% endif %}><span class="t"><b>No se pudo reparar</b><span>{{ f.ayudas.1 }}</span></span></label>
+        </div>
+      </div>
+      {% endfor %}
+      {% for e in errores.resultados %}<div class="err"{% llevar_vista primero "resultados" %}>{{ e }}</div>{% endfor %}
+    </div></div>
+    {% if reservas %}
+    <div class="card" style="margin-top:14px"><div class="card-b">
+      <div class="card-title">Repuestos reservados</div>
+      <p class="hint">Cada repuesto trae lo reservado como usado: corregilo si usaste otra cantidad (0 si no usaste ninguno). Lo que no uses vuelve al stock.</p>
+      {% for r in reservas %}
+      <div class="reservado-fila">
+        <input type="hidden" name="reserva" value="{{ r.reserva.pk }}">
+        <div class="field">
+          <label for="usado-{{ r.reserva.pk }}">{{ r.reserva.insumo_invernadero.insumo.nombre_insumo }}</label>
+          <div class="hint">Reservado: {{ r.reserva.cantidad_reservada|floatformat:"-3" }} {{ r.reserva.insumo_invernadero.insumo.unidad_medida_insumo }}</div>
+          <input class="field-input" id="usado-{{ r.reserva.pk }}" name="usado" type="text" inputmode="decimal" autocomplete="off" value="{{ r.usado }}">
+        </div>
+      </div>
+      {% endfor %}
+      {% for e in errores.usados %}<div class="err"{% llevar_vista primero "usados" %}>{{ e }}</div>{% endfor %}
+    </div></div>
+    {% endif %}
+    <div class="card" style="margin-top:14px"><div class="card-b" id="otros-repuestos">
+      {% include "iot/mantenimiento/_otros_repuestos.html" %}
+    </div></div>
+    <div class="acts" style="margin-top:14px">
+      <button class="btn btn-primary" type="submit" name="accion" value="resumen" data-enviando="Calculando…">Ver resumen</button>
+      <a class="btn btn-ghost" href="{% url 'iot:mantenimiento_ficha' orden.pk %}">Cancelar</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

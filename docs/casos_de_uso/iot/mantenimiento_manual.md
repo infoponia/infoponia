@@ -166,6 +166,9 @@ Técnico o el actor dejó de operar el IoT del invernadero): el Sistema no regis
 3. **Ficha de la orden:** todo lo de la lista, más la descripción, quién la planificó (o «InfoPonia» si es automática, con un enlace a su
    alerta), los repuestos reservados (cantidad, y al concretar, utilizada y devuelta), y según el estado: el motivo y la fecha de la
    cancelación, o la fecha del hecho, el trabajo realizado, el resultado de cada equipo y los consumos de la concreción.
+   *(Corregido el 29/11/2026 por IOT-08b: el modelo no tiene dónde guardar el trabajo ni el resultado de cada equipo, así que la ficha los lee del registro de auditoría `concrecion_mantenimiento`
+   (`trabajo_realizado`, `equipos_funcionando` y `equipos_sin_reparar`, estos como referencias: no dependen del estado actual del equipo ni de que se dé de baja después); la fecha y el Técnico salen de la
+   bitácora. Si falta el registro de auditoría, el trabajo es la descripción del registro de bitácora (R056) y el resultado de cada equipo, «—»; si falta también la bitácora, «—». Mejora futura: un campo o una tabla propia.)*
 4. **Acciones de la ficha:** «Cancelar orden» para quien opera el IoT del invernadero y si está «a realizar» (la ventana y el servicio de
    `mantenimiento_automatico.md`, «Cancelar la orden desde la ficha»; D-111 enmienda el punto 1 de D-79); «Concretar» para el Técnico asignado
    con la cuenta activa (IOT-08b). El Gerente con un Agrónomo activo y el Agrónomo de otro invernadero no ven acciones.
@@ -260,7 +263,8 @@ Sistema informa «Esta orden ya no está a tu cargo para concretar: {motivo}.» 
 **5a. Faltan datos o no cumplen las reglas:** el Sistema muestra cada error junto a su campo y vuelve al paso 3.
 
 **5b. Un repuesto supera el stock registrado:** el Sistema no lo impide (el hecho ya ocurrió): avisa en el resumen «El stock registrado de
-{repuesto} no alcanza: quedará un faltante de {n}. Avisale al Agrónomo para que ajuste el stock.» y sigue.
+{repuesto} no alcanza: quedará un faltante de {n}. Avisale al Agrónomo para que ajuste el stock.» y sigue. *(Corregido el 29/11/2026 por IOT-08b: el faltante no impide concretar, salvo que el repuesto nunca haya
+tenido un lote: no hay de dónde descontar. Ver «Correcciones de la aplicación de IOT-08b», punto 3.)*
 
 **5c. Un actuador que «no se pudo reparar» está activo y tiene un comando pendiente:** el Sistema informa que hay que esperar su resultado
 (lo puede cancelar el Agrónomo) y vuelve al paso 3.
@@ -324,7 +328,7 @@ Errores como en el resto del IoT: `ValidationError` con código, de campo o gene
 | `propuesta_de_reemplazo(actor, invernadero_id, equipo_ids) -> PropuestaDeReemplazo(repuestos, sin_repuesto)` | Regla 6: `repuestos = [(insumo_invernadero_id, Decimal)]`, una unidad del insumo de cada equipo (sumadas si dos equipos tienen el mismo), solo los habilitados y activos en el invernadero; `sin_repuesto` son los equipos cuyo insumo no se puede reservar, para avisarlo (corregido el 29/11/2026 por IOT-08a: antes devolvía solo la lista) |
 | `planificar_mantenimiento(actor, datos) -> MantenimientoTecnico` | IOT-PNF-MNT completo (abajo) |
 | `lista_de_mantenimientos(actor, invernadero_id, estado=None, pagina=1)` | IOT-CNS-MNT regla 2. Una consulta por tabla (con `prefetch_related("hardware")`) |
-| `ficha_de_mantenimiento(actor, orden_id) -> FichaDeMantenimiento` | IOT-CNS-MNT reglas 3 y 4: la orden, reservas, alerta, `puede_cancelar`, `puede_concretar` (IOT-08a lo deja en `False` hasta IOT-08b) y, si está concretada, el registro de bitácora y los consumos |
+| `ficha_de_mantenimiento(actor, orden_id) -> FichaDeMantenimiento` | IOT-CNS-MNT reglas 3 y 4: la orden, reservas, alerta, `puede_cancelar`, `puede_concretar` (IOT-08a lo dejó en `False`; IOT-08b lo da `True` al Técnico de la orden, con la cuenta activa, si está «a realizar») y, si está concretada, el registro de bitácora y los consumos |
 
 `datos` de planificar: `DatosDeMantenimiento(invernadero_id, equipo_ids, tipo, prioridad, fecha_programada, descripcion, repuestos, sacar_de_servicio, tecnico_id=None)`,
 con `repuestos = [(insumo_invernadero_id, cantidad)]` y `DatosDeMantenimiento.desde_post(post, invernadero_id)` para el formulario. `tecnico_id` (corregido el 29/11/2026 por IOT-08a) es el Técnico que mostró el
@@ -391,12 +395,14 @@ resumen: **solo se compara** con el del invernadero ya bloqueado (extensión 7a:
    (cuentas.INSUMOS_EN_STOCK, HABER, importe)], descripcion=consumo.descripcion_evento[:300])`, con `importe = monto_consumo` a 2 decimales;
    `None` si es $0,00. **No atrapes** `contabilidad_no_iniciada` (patrón de asientos, 2b). El enlace del asiento a su origen ya lo da el
    registrante de `produccion` («Consumo · …»): no registres otro.
-9. `alertas_de_stock.reevaluar_alertas_del_insumo(iin_id)` por cada repuesto tocado.
+9. `alertas_de_stock.reevaluar_alertas_del_insumo(iin_id)` por cada repuesto tocado. *(Corregido el 29/11/2026 por IOT-08b: va ANTES de los asientos (paso 8): la reevaluación vuelve a bloquear el invernadero y nada
+   puede bloquearse después del ejercicio.)*
 10. Aviso al responsable del IoT del invernadero (D-111, punto 14): título «Se concretó la orden OT-0231», detalle «{Técnico}: {trabajo}» y,
     si hubo equipos sin reparar, «{identificadores} no se pudieron reparar: dalos de baja desde su ficha o planificá un reemplazo.».
 11. Un registro de auditoría `concrecion_mantenimiento`: entidad la orden; afectados la orden, la bitácora, los consumos, las reservas, los
     equipos que cambiaron, las alertas resueltas y los asientos; en `datos`, `fecha`, `funcionando`, `sin_reparar` y `repuestos` (nombre,
-    usado y devuelto, como texto).
+    usado y devuelto, como texto). *(Corregido el 29/11/2026 por IOT-08b: las claves son `fecha_del_trabajo`, `trabajo_realizado`, `equipos_funcionando`, `equipos_sin_reparar` y `repuestos_usados`; `repuestos` ya significa
+    «Repuestos reservados» (IOT-08a). Ver «Correcciones de la aplicación de IOT-08b».)*
 
 ### Pantallas
 
@@ -468,3 +474,36 @@ Lo que el código hace distinto de lo escrito arriba (decidido con el estudiante
 7. **Cancelar desde la ficha de la orden** (`iot:mantenimiento_cancelar`): el aviso «La alerta «comando fallido» sigue activa…» de la ventana (y del mensaje de éxito) solo sale si la orden tiene esa alerta y sigue activa; una planificada dice «Los equipos conservan su estado: si alguno quedó fuera de servicio, volvé a activarlo desde su ficha.».
    `mantenimiento_automatico.md` («Cancelar la orden desde la ficha», «el resumen») queda por actualizar a ese texto.
 8. **La auditoría de la cancelación:** `cancelada_desde = iot` se muestra «IoT» (antes «Ficha del equipo (IoT)»), porque ahora también se cancela desde la ficha de la orden.
+
+---
+
+## Correcciones de la aplicación de IOT-08b (corregido el 29/11/2026 por IOT-08b)
+
+Lo que el código hace distinto de lo escrito arriba (decidido con el estudiante al programar IOT-08b; también en el «Cierre» de la tarea):
+
+1. **Claves de la auditoría `concrecion_mantenimiento`** (D-36; todas con etiqueta en `RegistroAuditoria.ETIQUETAS`): `datos` = `fecha_del_trabajo` (dd/mm/aaaa), `trabajo_realizado`, `equipos_funcionando` y `equipos_sin_reparar` (referencias; **el nodo figura
+   aunque no cambie de estado**, para que la ficha le muestre su resultado), `repuestos_usados` (una línea por repuesto: «Relé 5 V: usado 2 unidad, devuelto 1 unidad» o «Fusible: usado 1 unidad (sin reserva)») y, si hubo,
+   `alertas_resueltas`; `cambios` = `estado` (a_realizar → concretada), `fecha_resolucion_orden` y, si cambió alguno, `estado_hardware` (listas «norte/extractor: Fuera de servicio» → «norte/extractor: Activo»). No se usan `fecha`,
+   `funcionando`, `sin_reparar` ni `repuestos` (el último ya significa «Repuestos reservados»). Afectados: la orden, la bitácora, los consumos, las reservas, los equipos que cambiaron, las alertas resueltas o creadas y los asientos.
+2. **`DatosDeConcrecion`** suma `estados_vistos` (`{equipo_id: estado}`) y `desde_post(post)`. `estados_vistos` es el estado de cada equipo que mostró el resumen (campos ocultos `estado_<id>`): solo se compara con el de ahora
+   (extensión 7b, `equipos_cambiaron`); `None` es «no vino» y no se compara. `desde_post` nunca lanza: las listas paralelas (`reserva`/`usado`, `agregado_insumo`/`agregado_cantidad`) de distinto largo se completan con vacío y el servicio las rechaza con su código.
+3. **5b y los repuestos sin lotes** (decisión del estudiante): «Agregar repuesto usado» ofrece solo los repuestos habilitados con al menos un lote (común); un repuesto que NUNCA tuvo un lote, si llega igual (un POST armado a mano o una reserva sin lotes con
+   cantidad usada mayor que cero), da el error de campo `repuesto_sin_stock_registrado` («{repuesto} nunca tuvo stock registrado en este invernadero: pedile al Agrónomo que registre su ingreso, o quitalo de la lista y anotalo en el trabajo realizado.»),
+   en «agregados» o en «usados». Un repuesto reservado cuyo stock se consumió del todo (con lotes en cero) NO da este error: es el faltante de la 5b y se concreta; con usado 0 tampoco.
+4. **Códigos de error** (por campo, juntos, UI-06): `fecha` (`fecha_invalida`), `trabajo` (`trabajo_obligatorio`, `trabajo_largo`), `resultados` (`resultado_incompleto`, `comando_pendiente`), `usados` (`cantidad_invalida`, `repuesto_sin_stock_registrado`),
+   `agregados` (`cantidad_invalida`, `repuesto_repetido`, `repuesto_invalido`, `repuesto_sin_stock_registrado`). Generales: `orden_no_pendiente`, `orden_de_otro` (1a), `ordenes_cambiaron` (las reservas no son las del resumen o llega el id de una reserva
+   que no es de la orden), `equipos_cambiaron` (7b) y `cambio_simultaneo` (cambió quién recibe el aviso). Una cantidad es inválida si no es un número finito, es negativa, pasa de 99.999.999.999 o tiene más decimales de los que admite la unidad.
+5. **Extensión 1a**: al abrir una orden que nunca fue del Técnico, `Http404` (`datos_para_concretar`); al resumir o confirmar una orden que se le reasignó a otro con el formulario abierto, `orden_de_otro`: «Esta orden ya no está a tu cargo para concretar: se
+   le asignó a otro Técnico.» (sin datos de la orden). Una cancelada o concretada: «…: se canceló («{motivo}»).» o «…: ya se concretó.».
+6. **Bloqueos y orden** (`docs/patrones/bloqueos.md`, «IoT: mantenimiento manual»): el Técnico no opera el IoT, así que `concretar_mantenimiento` no usa `_bloquear_hasta_los_equipos` (que exige `puede_operar`) sino su propio orden: cuentas (el Técnico y los
+   responsables del aviso, una consulta) → invernadero → sistema y equipos → repuestos (`TipoInsumo` → `Insumo` → `InsumoInvernadero` → `LoteInsumo`) → la orden y sus reservas → el ejercicio, último. La reevaluación de las alertas de stock va antes de
+   los asientos. Si entre el resumen y la confirmación cambió quién recibe el aviso: `cambio_simultaneo`. Verificado el 29/11/2026: tomar el ejercicio antes que las cuentas, a propósito, hace fallar la prueba del orden invertido (y solo esa).
+7. **Extensión 7a y el monto $ 0,00**: `asentar_consumo_de_mantenimiento` devuelve `None` sin llamar al servicio de asientos si el monto redondea a $ 0,00 (la base exige `referencia_precio > 0`, así que un repuesto «de precio $ 0» no existe; el cero sale por redondeo,
+   por ejemplo 0,001 kg × $ 0,01): ese consumo no exige el ejercicio. Con monto mayor que cero y sin ejercicio, `contabilidad_no_iniciada` (no se atrapa). La prueba de este caso de uso está en `iot/tests/test_iot_cnc_mnt.py` (`IotCncMntSinContabilidadTests`) y no
+   en `contabilidad/tests/test_contabilidad_no_iniciada.py`: A1 de D-37 no deja que `contabilidad` importe `iot`.
+8. **Avisos** (postcondición i): el responsable es el Agrónomo si su cuenta está activa y, si no, el Gerente activo (D-09: solo puede haber uno). Sin responsable activo, se concreta sin aviso y sin error. El aviso de equipos sin reparar incluye al nodo
+   si se lo marcó así; `ResultadoConcrecion.sin_reparar` no (no cambió de estado).
+9. **Nombre del nodo**: los textos (bitácora, aviso, auditoría), el formulario de planificar, la página de concretar y el Inicio del Técnico lo nombran con su nombre (`nombre_nodo`, helper `identificador_de`). La ficha de la orden, el resumen de planificar y la lista
+   (IOT-08a) lo muestran como «Nodo central»: quedó sin unificar (ver `docs/temas_abiertos.md`).
+10. **Pantalla «Concretar»** (`iot:mantenimiento_concretar`): fecha, «Trabajo realizado», por equipo dos tarjetas de opción (el componente `bigopt` con `opt` del sistema, con radios) con el efecto de cada una dicho, «Repuestos reservados» con la cantidad usada y
+    «Otros repuestos usados» (sin validar al agregar o quitar, INV-02), «Ver resumen» y «Concretar». El resumen es la misma página con los datos en campos ocultos (también `estado_<id>`).

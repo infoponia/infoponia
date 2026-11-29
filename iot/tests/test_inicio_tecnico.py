@@ -115,11 +115,12 @@ class PlantillaTests(InicioDelTecnicoBase):
     def test_regla_sin_ordenes_dice_que_no_tiene(self):
         self.assertIn("No tenés mantenimientos a realizar.", self.html())
 
-    def test_regla_la_linea_de_quien_las_cierra(self):
-        self.assertIn("Las órdenes las cierra el Agrónomo: cancelándolas o volviendo a activar el equipo.", self.html())
+    def test_regla_la_linea_de_como_se_concreta_y_quien_cancela(self):
+        """IOT-08b (D-111, «Lo que cambia de IOT-07»): reemplaza «Las órdenes las cierra el Agrónomo: cancelándolas o volviendo a activar el equipo.»."""
+        self.assertIn("Cuando termines el trabajo, entrá a la orden y tocá «Concretar». Si una orden ya no hace falta, la cancela el Agrónomo.", self.html())
 
     def test_regla_sin_botones_ni_formularios_y_un_solo_enlace_por_orden_a_su_ficha(self):
-        """IOT-08a (D-111, punto 16, que enmienda el punto 4 de D-79): la sección ya no es de solo lectura sin enlaces. Cada orden lleva UN enlace «Ver» a su ficha y nada más: ni `<button` ni `<form`, y ninguna
+        """IOT-08a (D-111, punto 16, que enmienda el punto 4 de D-79): la sección ya no es de solo lectura sin enlaces. Cada orden lleva UN enlace «Ver y concretar» a su ficha (IOT-08b; en IOT-08a se llamaba «Ver») y nada más: ni `<button` ni `<form`, y ninguna
         otra URL del módulo."""
         primera, segunda = self.orden(-1), self.orden(1)
         html = self.html()
@@ -129,7 +130,7 @@ class PlantillaTests(InicioDelTecnicoBase):
         self.assertEqual(html.count("/iot/"), 2)
         for orden in (primera, segunda):
             self.assertIn(f'href="/iot/mantenimientos/{orden.pk}/"', html)
-        self.assertEqual(html.count(">Ver</a>"), 2)
+        self.assertEqual(html.count(">Ver y concretar</a>"), 2)
 
     def test_regla_la_descripcion_se_escapa(self):
         self.orden(descripcion_orden="<script>alert(1)</script>")
@@ -159,3 +160,23 @@ class InicioDeLaCuentaTests(InicioDelTecnicoBase):
         for usuario in (self.laura, self.gerente):
             with self.subTest(rol=type(usuario).__name__):
                 self.assertNotContains(self.abrir(usuario), "Mantenimientos a realizar")
+
+
+class EquiposDelInicioTests(InicioDelTecnicoBase):
+    """IOT-08b: el Inicio nombra cada equipo con la regla única de ``identificador_de`` (el identificador o, el nodo central, su nombre). Antes el nodo salía vacío."""
+
+    def test_regla_el_nodo_central_se_nombra_con_su_nombre_y_no_sale_vacio(self):
+        nodo = self.nodo
+        fabricas.mantenimiento_tecnico(self.norte, self.tecnico, [nodo, self.actuador])
+        html = self.html()
+        self.assertIn(nodo.nombre_nodo, html)
+        self.assertIn("norte/extractor", html)
+        self.assertNotIn('<span class="mono"></span>', html)
+
+    def test_regla_nombrar_los_nodos_no_agrega_una_consulta_por_orden(self):
+        """Los nodos de todas las órdenes se nombran con UNA consulta, no una por orden."""
+        fabricas.mantenimiento_tecnico(self.norte, self.tecnico, [self.nodo])
+        con_una = consultas(lambda: self.seccion())
+        for _ in range(3):
+            fabricas.mantenimiento_tecnico(self.norte, self.tecnico, [self.nodo, self.actuador])
+        self.assertEqual(con_una, consultas(lambda: self.seccion()))

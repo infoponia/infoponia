@@ -1,0 +1,29 @@
+{% load iconos vista %}{% comment %}Los «Otros repuestos usados» de «Concretar mantenimiento» (regla 5 de IOT-CNC-MNT): una fila por repuesto no reservado (repuesto y cantidad, con el libre de hoy en cada opción; solo los habilitados que tienen al menos un lote), «Quitar» y
+«Agregar repuesto usado». Es el fragmento que HTMX reemplaza SIN validar (INV-02: nada se valida mientras se escribe): sin JavaScript, cada botón recarga la página con lo escrito. Recibe «datos_para», «filas», «errores» y «orden».{% endcomment %}
+<div class="card-title" id="titulo-otros-repuestos">Otros repuestos usados <span class="muted">(los que no estaban reservados; opcional)</span></div>
+{% if not datos_para.agregables and not filas %}
+<p class="hint">No hay otros repuestos de hardware con stock registrado para agregar.</p>
+{% endif %}
+{% for fila in filas %}
+<div class="repuesto-fila">
+  <div class="field">
+    <label for="agregado-insumo-{{ forloop.counter0 }}">Repuesto</label>
+    <select class="field-input" id="agregado-insumo-{{ forloop.counter0 }}" name="agregado_insumo" data-desplegable>
+      <option value="">Elegí un repuesto</option>
+      {% for r in datos_para.agregables %}<option value="{{ r.insumo_invernadero.pk }}"{% if fila.insumo == r.insumo_invernadero.pk|stringformat:"s" %} selected{% endif %}>{{ r.nombre }} · stock: {{ r.libre|floatformat:"-3" }} {{ r.unidad }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="agregado-cantidad-{{ forloop.counter0 }}">Cantidad usada</label>
+    <input class="field-input" id="agregado-cantidad-{{ forloop.counter0 }}" name="agregado_cantidad" type="text" inputmode="decimal" autocomplete="off" value="{{ fila.cantidad }}">
+  </div>
+  <button class="btn btn-ghost btn-sm" type="submit" name="quitar_{{ forloop.counter0 }}" value="1" formnovalidate
+          hx-post="{% url 'iot:mantenimiento_concretar' orden.pk %}" hx-include="closest form" hx-target="#otros-repuestos" hx-swap="innerHTML show:none" data-sin-envio-en-curso
+          aria-label="Quitar el repuesto {{ forloop.counter }}">Quitar</button>
+</div>
+{% endfor %}
+{% if errores.agregados %}<div class="err" id="error-agregados" role="alert"{% llevar_vista primero "agregados" %}>{% for e in errores.agregados %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+<div class="acts" style="margin-top:4px">
+  <button class="btn btn-ghost btn-sm" type="submit" name="accion" value="agregar" formnovalidate
+          hx-post="{% url 'iot:mantenimiento_concretar' orden.pk %}" hx-vals='{"accion": "agregar"}' hx-include="closest form" hx-target="#otros-repuestos" hx-swap="innerHTML show:none" data-sin-envio-en-curso>{% icono "plus" 14 %} Agregar repuesto usado</button>
+</div>

@@ -65,13 +65,13 @@ class ConCnsPctAlcanceTests(ConCnsPctBase):
 class ConCnsPctArbolTests(ConCnsPctBase):
     """Reglas 2 y 3: el árbol completo y ordenado, con el tipo y la descripción de cada cuenta."""
 
-    def test_regla_2_muestra_las_19_cuentas_ordenadas_por_codigo_con_sus_rubros(self):
-        """Regla 2: árbol por rubro y subrubro con código, nombre y tipo; las 19 cuentas del plan aprobado, en orden de código."""
+    def test_regla_2_muestra_las_20_cuentas_ordenadas_por_codigo_con_sus_rubros(self):
+        """Regla 2: árbol por rubro y subrubro con código, nombre y tipo; las 20 cuentas del plan aprobado, en orden de código."""
         contenido = _texto(self.ver(self.contador))
 
         posiciones = [contenido.index(f'id="cuenta-{codigo}"') for codigo in cuentas.TODAS]
         self.assertEqual(posiciones, sorted(posiciones))
-        self.assertEqual(len(cuentas.TODAS), 19)
+        self.assertEqual(len(cuentas.TODAS), 20)
         for rubro in ("Activo", "Pasivo", "Patrimonio neto", "Ingresos", "Egresos"):
             self.assertIn(rubro, contenido)
         for subrubro in cuentas.SUBRUBROS.values():

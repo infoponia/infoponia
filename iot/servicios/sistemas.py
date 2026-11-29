@@ -610,7 +610,7 @@ def _impedimentos_de_la_baja(sistema, pendientes):
     if ordenes:
         codigos = ", ".join(orden.codigo for orden in ordenes)
         impedimentos.append(
-            Impedimento("ordenes_de_mantenimiento", f"Hay {len(ordenes)} orden(es) de mantenimiento a realizar ({codigos}):", "cancelalas desde la ficha de cada equipo.")
+            Impedimento("ordenes_de_mantenimiento", f"Hay {len(ordenes)} orden(es) de mantenimiento a realizar ({codigos}):", "las concreta el Técnico o las cancelás desde la ficha de cada orden.")
         )
     return impedimentos
 

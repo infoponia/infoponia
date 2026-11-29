@@ -64,3 +64,15 @@
 .kpi.info .k::before{background:var(--status-info,#1d4f9c)}
 .kpi.info .v{color:var(--status-info,#1d4f9c)}
 .nw{white-space:nowrap}
+
+/* IOT-08b: «Concretar mantenimiento». Reutiliza el componente de opción grande del sistema (`.bigopt` con `.opt`, el de «Nueva orden»); solo suma lo que a un grupo de RADIOS le falta: marcar la opción elegida
+   (`:has(input:checked)`; sin `:has` queda el círculo del radio, que se ve igual), el círculo a un tamaño tocable y una grilla de dos columnas desde 480 px (a 360 px, una tarjeta debajo de la otra). */
+.equipo-resultado{margin-bottom:18px}
+.equipo-titulo{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}
+.bigopt.dos .opt{min-height:56px;cursor:pointer}
+.bigopt .opt:has(input:checked){border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary)}
+.bigopt .opt input[type="radio"]{flex:none;width:22px;height:22px;margin:1px 0 0}
+@media(min-width:480px){.bigopt.dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.reservado-fila{margin-bottom:8px}
+.repuesto-fila{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:8px}
+@media(max-width:480px){.repuesto-fila{grid-template-columns:minmax(0,1fr)}}

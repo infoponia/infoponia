@@ -870,8 +870,9 @@ class RegistroAuditoria(models.Model):
         CORRECCION_RECEPCION = "correccion_recepcion", "Corrección de recepción"
         EMISION_RECLAMO = "emision_reclamo", "Emisión de reclamo a proveedor"
         CIERRE_RECLAMO = "cierre_reclamo", "Cierre de reclamo a proveedor"
-        # IOT-08a (D-111 punto 15): planificar un mantenimiento técnico manual (IOT-PNF-MNT). La concreción suma la suya en IOT-08b.
+        # IOT-08a (D-111 punto 15): planificar un mantenimiento técnico manual (IOT-PNF-MNT); IOT-08b: concretarlo (IOT-CNC-MNT).
         PLANIFICACION_MANTENIMIENTO = "planificacion_mantenimiento", "Planificación de mantenimiento"
+        CONCRECION_MANTENIMIENTO = "concrecion_mantenimiento", "Concreción de mantenimiento"
 
     # D-36: nombre visible de cada campo de «cambios» y de cada clave de «datos». El orden de este diccionario
     # es el orden en que se muestran las filas (jsonb no conserva el orden de las claves); lo que no figura va
@@ -1181,6 +1182,13 @@ class RegistroAuditoria(models.Model):
         "sin_orden": "Sin orden de mantenimiento",
         "ordenes_canceladas": "Órdenes de mantenimiento canceladas",
         "ordenes_mantenidas": "Órdenes de mantenimiento mantenidas",
+        # Concreción de mantenimiento (IOT-08b, D-111). «repuestos» ya significa «Repuestos reservados» (planificación): lo usado va en «repuestos_usados». «estado», «fecha_resolucion_orden»,
+        # «estado_hardware» y «alertas_resueltas» ya existen con el mismo sentido.
+        "fecha_del_trabajo": "Fecha del trabajo",
+        "trabajo_realizado": "Trabajo realizado",
+        "equipos_funcionando": "Equipos que quedaron funcionando",
+        "equipos_sin_reparar": "Equipos que no se pudieron reparar",
+        "repuestos_usados": "Repuestos usados",
         # Pedidos y cotizaciones (CMP-02a): cantidades, importes y fechas van como texto (D-36). «estado», «invernadero»,
         # «insumo» y «agronomo» ya existen, y también «monto_estimado», «detalles» y «lineas» (los de la compra-venta de COM-02): no se repiten, porque en
         # un diccionario la clave de más abajo pisa a la de arriba y cambiaría el texto de aquellas pantallas. Las líneas de la cotización llevan su clave propia.
@@ -1751,6 +1759,7 @@ ACCIONES_DE_NEGOCIO = frozenset(
         RegistroAuditoria.Accion.EMISION_RECLAMO,
         RegistroAuditoria.Accion.CIERRE_RECLAMO,
         RegistroAuditoria.Accion.PLANIFICACION_MANTENIMIENTO,  # IOT-08a
+        RegistroAuditoria.Accion.CONCRECION_MANTENIMIENTO,  # IOT-08b
     }
 )
 

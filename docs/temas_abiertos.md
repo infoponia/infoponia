@@ -1111,10 +1111,10 @@ Ya corregido en `docs/casos_de_uso/iot/mantenimiento_manual.md` («Correcciones 
 3. **`propuesta_de_reemplazo`** devuelve `PropuestaDeReemplazo(repuestos, sin_repuesto)` y no una lista.
 4. **Códigos de error nuevos:** `sin_sistema`, `equipos_obligatorios`, `tipo_invalido`, `prioridad_invalida`, `fecha_invalida`, `descripcion_obligatoria`, `descripcion_larga`, `repuesto_repetido`, `cantidad_invalida` y `reemplazo_sin_repuestos`.
 5. **Quien solo consulta:** las lecturas dan `PermissionDenied` (la vista avisa y vuelve a la lista); planificar y su resumen dan `fuera_de_alcance`, como la cancelación.
-6. **«Quién la planificó» (Gerente)** se lee del registro de auditoría porque `agronomo` es nulo si planifica el Gerente (D-111, punto 2); una mejora futura sería un campo propio.
+6. **«Quién la planificó» (Gerente)** se lee del registro de auditoría porque `agronomo` es nulo si planifica el Gerente (D-111, punto 2); una mejora futura sería un campo propio. *(IOT-08b, 29/11/2026: lo mismo pasa con el trabajo realizado y el resultado de cada equipo de una orden concretada: el modelo no tiene dónde guardarlos y la ficha los lee del registro de auditoría `concrecion_mantenimiento`; mejora futura: un campo o una tabla propia para las dos cosas.)*
 7. **El aviso al Técnico** escribe la prioridad en minúscula («Prioridad alta.»), como la orden automática.
 8. **El cambio de equipos no redibuja los repuestos** (solo el de tipo); «Proponer un repuesto por equipo» lee los equipos tildados al tocarlo.
-9. **`mantenimiento_automatico.md`** («Cancelar la orden desde la ficha», el resumen con el aviso de la alerta) queda por actualizar: ahora el aviso «La alerta «comando fallido» sigue activa…» solo sale si la orden tiene esa alerta y sigue activa (no estaba en «Permitido fuera de la app»).
+9. ~~**`mantenimiento_automatico.md`**~~ *(resuelto por IOT-08b el 29/11/2026: «Cancelar la orden desde la ficha», el resumen, las bajas y el Inicio del Técnico están al día)* («Cancelar la orden desde la ficha», el resumen con el aviso de la alerta) quedaba por actualizar: ahora el aviso «La alerta «comando fallido» sigue activa…» solo sale si la orden tiene esa alerta y sigue activa (no estaba en «Permitido fuera de la app»).
 10. **`VALORES_VISIBLES["cancelada_desde"]["iot"]`** pasa de «Ficha del equipo (IoT)» a «IoT» (la orden también se cancela desde su ficha).
 11. **Concurrencia:** ninguna prueba discrimina el orden de bloqueo de los repuestos respecto del invernadero (con el orden invertido a propósito siguieron pasando: las cuentas del actor serializan antes, igual que el traspaso de IOT-07); queda garantizado por el código y por `docs/patrones/bloqueos.md`.
 12. **Pruebas de IOT-02 a IOT-07 actualizadas** (autorizado, ninguna debilitada): `test_inicio_tecnico`, `test_mantenimiento_vistas`, y la lista exacta de pestañas en `test_comandos_vistas` y `test_monitoreo_vistas`.
@@ -1125,3 +1125,33 @@ Ya corregido en `docs/casos_de_uso/iot/mantenimiento_manual.md` («Correcciones 
 2. **La ayuda «Se calcula al tocar «Actualizar»»** se ve una vez, en el resumen lateral (y solo si el botón «Actualizar» existe); en cada renglón, el subtotal «—» la lleva solo para lectores de pantalla (`.sr`), para no alargar la pantalla a 360 px.
 3. **Edición de dos vistas** (la tarea listaba solo plantillas y CSS, autorizado por el estudiante, solo presentación): `comercial/views_contratos.py` (`monto_calculado`) e `iot/views_monitoreo.py` (`hay_lecturas`, la misma función arma la página y el fragmento del refresco de 30 s).
 4. **Monitoreo sin ninguna lectura:** un solo «Todavía no llegaron lecturas del nodo.» y las tarjetas con identificador, sector y situación, sin el «—», el «hace…» ni el recuadro por sensor. Con al menos una lectura, las tarjetas son las de siempre (los sensores sin dato conservan «Sin lecturas en este período» o «Todavía no informó datos»).
+
+## IOT-08b (concretar un mantenimiento técnico; 29/11/2026): lo que se implementó distinto de lo escrito
+
+1. **Auditoría:** las claves de `datos` son `fecha_del_trabajo`, `trabajo_realizado`, `equipos_funcionando`, `equipos_sin_reparar` y `repuestos_usados` (el extracto decía `fecha`, `funcionando`, `sin_reparar` y `repuestos`; este último ya significa «Repuestos reservados»). El nodo figura en las dos listas de equipos aunque no cambie de estado.
+2. **`DatosDeConcrecion`** suma `estados_vistos` (extensión 7b) y `desde_post`. Códigos nuevos: `equipos_cambiaron`, `repuesto_sin_stock_registrado` y los de campo de cada regla (`docs/casos_de_uso/iot/mantenimiento_manual.md`, «Correcciones de la aplicación de IOT-08b»).
+3. **5b:** el faltante no impide concretar, salvo que el repuesto nunca haya tenido un lote (decisión del estudiante): «Agregar repuesto usado» ofrece solo los que tienen un lote y, si llega uno sin lotes, `repuesto_sin_stock_registrado`. No se tocó `produccion` ni `inventario`: `registrar_consumo_de_orden` lanzaría un `cambio_simultaneo` poco claro con una existencia sin ningún lote.
+4. **Orden de las alertas de stock y los asientos:** la reevaluación va antes de los asientos (el extracto las ponía al revés): vuelve a bloquear el invernadero y nada puede bloquearse después del ejercicio.
+5. **Un repuesto «de precio $ 0» no existe** (la base exige `referencia_precio > 0`): el monto $ 0,00 sale por redondeo y ese consumo no tiene asiento ni exige el ejercicio.
+6. **Prueba de «contabilidad no iniciada»** en `iot/tests/test_iot_cnc_mnt.py` (no en `contabilidad/tests/test_contabilidad_no_iniciada.py`, como decía la tarea): A1 de D-37.
+7. **Varios Gerentes activos no puede existir** (D-09, `un_solo_gerente_activo`): la prueba del aviso se escribió para el único Gerente activo y uno anterior, inactivo.
+8. **Nombre del nodo sin unificar en IOT-08a:** el formulario de planificar y los textos del servicio lo nombran con su nombre; la ficha de la orden, el resumen de planificar y la lista (`ficha.html`, `planificar.html`, `_tabla.html`) usan `identificador_equipo|default:"Nodo central"`. IOT-08b usa el nombre (helper `identificador_de`) en lo suyo y en el Inicio. Propuesta: que la ficha, el resumen y la lista también usen el nombre; hay que cargar el nodo (`NodoCentral`) en vez del `Hardware` pelado.
+9. **Middleware de «contabilidad no iniciada» para el Técnico:** el texto («La contabilidad no está iniciada. Pedile al Contador o al Gerente que la inicie. La operación no se registró.») le dice qué pasó, a quién avisar y que no se registró nada, y no ofrece el botón. Se verificó con una prueba de vista y no se propone cambiarlo.
+10. **Pruebas de IOT-02 a IOT-08a que cambiaron (autorizado, ninguna debilitada):** `test_iot_cns_mnt` (el Técnico ve «Concretar»), `test_inicio_tecnico` (la línea, «Ver y concretar»), `test_iot_baj_hdw`, `test_iot_baj_sis`, `test_mantenimiento_vistas` y `test_recorrido_mantenimiento` (los textos de las bajas); de otras apps: `produccion/tests/test_prod_cns_bit.py` (el filtro suma «Mantenimiento técnico») y las de `contabilidad` que contaban 19 cuentas.
+11. **`isdigit()` sin `isascii()` en código de IOT-08a** (`iot/views_mantenimiento.py` líneas 46, 148, 157 y 217, y `datos_para_planificar`): dejaba pasar «²» (`int("²")` da `ValueError`, un 500 por una URL o un POST). Se arregló con una prueba por lugar y con `_como_entero`.
+
+### Propuesta para una pasada futura de robustez: el mismo defecto (`isdigit()` sin `isascii()`) en tareas anteriores
+
+`str.isdigit()` acepta dígitos como «²» que `int()` no entiende: un 500 alcanzable por una URL o un POST. Criterio de arreglo: `isascii() and isdigit()` (como `iot/views_comandos.py:40` y `iot/views_monitoreo.py:32`). Sin tocar en IOT-08b (son de tareas anteriores):
+
+| Archivo y línea | Qué recibe |
+|---|---|
+| `iot/views_hardware.py:183` | `tipo_actuador_id` del formulario del equipo |
+| `iot/views_hardware.py:213` | `tipo_actuador_id` (mismo formulario, vuelve a leerlo) |
+| `iot/views_hardware.py:345` | `decision_<id>` de volver a activar |
+| `iot/servicios/reglas.py:500` y `:502` | `sensor_id` y `actuador_id` del filtro de reglas |
+| `iot/servicios/comandos.py:789` | `actuador_id` del filtro de comandos |
+| `iot/servicios/hardware.py:869` | el sector del filtro del hardware |
+| `iot/api/vistas.py:61` | el largo del pedido (`Content-Length`) |
+
+(Las dos últimas filas y `reglas.py:502` / `comandos.py:789` las encontró un `grep` al arreglar lo de IOT-08a; no se verificó cuáles llegan realmente a un `int()` sin otra defensa.)
