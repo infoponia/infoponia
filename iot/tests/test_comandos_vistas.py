@@ -90,7 +90,7 @@ class AccesoAComandosVistaTests(ComandosVistasBase):
     def test_la_pestana_comandos_esta_en_el_modulo_y_activa(self):
         html = self.texto(self.pagina())
         pestanas = re.findall(r'<a class="tab"[^>]*>([^<]+)</a>', html)
-        self.assertEqual(pestanas, ["Monitoreo", "Comandos", "Reglas de actuación", "Hardware", "Sistema IoT", "Tipos de actuador"])
+        self.assertEqual(pestanas, ["Monitoreo", "Comandos", "Reglas de actuación", "Hardware", "Mantenimiento", "Sistema IoT", "Tipos de actuador"])
         self.assertIn('aria-selected="true"', re.search(r'<a class="tab"[^>]*>Comandos</a>', html).group(0))
 
     def test_el_gerente_con_agronomo_activo_solo_consulta_sin_formulario_ni_botones(self):

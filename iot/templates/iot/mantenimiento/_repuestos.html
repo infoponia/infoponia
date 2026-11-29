@@ -1,0 +1,36 @@
+{% load iconos vista %}{% comment %}Los repuestos de «Planificar mantenimiento» (regla 6 de IOT-PNF-MNT): una fila por repuesto (insumo y cantidad, con el libre de hoy en cada opción), «Quitar», «Agregar repuesto» y, con tipo «Reemplazo», «Proponer un repuesto por equipo».
+Es el fragmento que HTMX reemplaza SIN validar (INV-02: nada se valida mientras se escribe): sin JavaScript, cada botón recarga la página con lo escrito. Recibe «datos_para», «valores», «filas», «errores» y «sin_repuesto».{% endcomment %}
+<div class="card-title" id="titulo-repuestos">Repuestos {% if valores.tipo == "reemplazo" %}<span class="muted">(un reemplazo reserva al menos uno)</span>{% else %}<span class="muted">(opcional)</span>{% endif %}</div>
+{% if not datos_para.repuestos %}
+<p class="hint">Este invernadero no tiene repuestos de hardware habilitados: no se puede reservar ninguno.{% if valores.tipo == "reemplazo" %} Un reemplazo necesita al menos uno: habilitalo primero desde «Compras e Inventario».{% endif %}</p>
+{% endif %}
+{% for f in sin_repuesto %}
+<div class="alert alert-warn" role="status" style="margin-bottom:8px">{% icono "warn" 16 %}<div>{{ f.identificador_equipo|default:"El nodo central" }} no tiene su repuesto habilitado en este invernadero: elegí uno a mano o habilitalo primero.</div></div>
+{% endfor %}
+{% for fila in filas %}
+<div class="repuesto-fila" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:8px">
+  <div class="field">
+    <label for="repuesto-insumo-{{ forloop.counter0 }}">Repuesto</label>
+    <select class="field-input" id="repuesto-insumo-{{ forloop.counter0 }}" name="repuesto_insumo" data-desplegable>
+      <option value="">Elegí un repuesto</option>
+      {% for r in datos_para.repuestos %}<option value="{{ r.insumo_invernadero.pk }}"{% if fila.insumo == r.insumo_invernadero.pk|stringformat:"s" %} selected{% endif %}>{{ r.nombre }} · libres hoy: {{ r.libre|floatformat:"-3" }} {{ r.unidad }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="repuesto-cantidad-{{ forloop.counter0 }}">Cantidad</label>
+    <input class="field-input" id="repuesto-cantidad-{{ forloop.counter0 }}" name="repuesto_cantidad" type="text" inputmode="decimal" autocomplete="off" value="{{ fila.cantidad }}">
+  </div>
+  <button class="btn btn-ghost btn-sm" type="submit" name="quitar_{{ forloop.counter0 }}" value="1" formnovalidate
+          hx-post="{% url 'iot:mantenimiento_planificar' %}?invernadero={{ elegido.pk }}" hx-include="closest form" hx-target="#repuestos" hx-swap="innerHTML show:none" data-sin-envio-en-curso
+          aria-label="Quitar el repuesto {{ forloop.counter }}">Quitar</button>
+</div>
+{% endfor %}
+{% if errores.repuestos %}<div class="err" id="error-repuestos" role="alert"{% llevar_vista primero "repuestos" %}>{% for e in errores.repuestos %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+<div class="acts" style="margin-top:4px">
+  <button class="btn btn-ghost btn-sm" type="submit" name="accion" value="agregar" formnovalidate
+          hx-post="{% url 'iot:mantenimiento_planificar' %}?invernadero={{ elegido.pk }}" hx-vals='{"accion": "agregar"}' hx-include="closest form" hx-target="#repuestos" hx-swap="innerHTML show:none" data-sin-envio-en-curso>{% icono "plus" 14 %} Agregar repuesto</button>
+  {% if valores.tipo == "reemplazo" %}
+  <button class="btn btn-ghost btn-sm" type="submit" name="accion" value="proponer" formnovalidate
+          hx-post="{% url 'iot:mantenimiento_planificar' %}?invernadero={{ elegido.pk }}" hx-vals='{"accion": "proponer"}' hx-include="closest form" hx-target="#repuestos" hx-swap="innerHTML show:none" data-sin-envio-en-curso>Proponer un repuesto por equipo</button>
+  {% endif %}
+</div>

@@ -1,0 +1,28 @@
+{% extends "core/base_con_sesion.html" %}{% load iconos estaticos %}
+{% comment %}«IoT» → «Mantenimiento» (IOT-CNS-MNT regla 2): las órdenes de mantenimiento técnico del invernadero elegido, manuales y automáticas, con el filtro por estado y la paginación. «Planificar mantenimiento» solo lo ve
+quien opera el IoT del invernadero (D-30). El filtro son enlaces: sin JavaScript recargan la página; con HTMX reemplazan solo la tabla. Recibe «lista», «estado», «consulta_base», «elegido» y «opera».{% endcomment %}
+{% block titulo %}Mantenimiento · IoT · InfoPonia{% endblock %}
+{% block contenido %}
+<link rel="stylesheet" href="{% static_v 'iot/css/iot.css' %}">
+<script src="{% static_v 'iot/js/iot.js' %}" defer></script>
+<div class="page">
+  <div class="page-h">
+    <h1>IoT</h1>
+    <span class="spacer"></span>
+    {% if opera %}<a class="btn btn-primary" href="{% url 'iot:mantenimiento_planificar' %}?invernadero={{ elegido.pk }}">{% icono "plus" 14 %} Planificar mantenimiento</a>{% endif %}
+  </div>
+  {% include "iot/_marco_invernadero.html" %}
+  {% if not elegido %}
+  <div class="card"><div class="card-b vacio">{% icono "router" 32 %}<h2>No hay invernaderos para mostrar</h2><p class="muted">Cuando haya un invernadero a tu alcance, vas a ver acá sus órdenes de mantenimiento.</p></div></div>
+  {% else %}
+  <p class="muted" style="margin-bottom:14px">Órdenes de mantenimiento técnico de los equipos del invernadero, las que planifica el Agrónomo y las que crea InfoPonia cuando un comando falla.</p>
+  <nav class="chips" aria-label="Filtrar por estado" style="margin-bottom:14px">
+    <a class="chip" href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}" hx-get="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}" hx-target="#tabla-de-mantenimientos" hx-push-url="true"{% if not estado %} aria-current="page"{% endif %}>Todas</a>
+    <a class="chip" href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}&amp;estado=a_realizar" hx-get="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}&amp;estado=a_realizar" hx-target="#tabla-de-mantenimientos" hx-push-url="true"{% if estado == "a_realizar" %} aria-current="page"{% endif %}>A realizar</a>
+    <a class="chip" href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}&amp;estado=concretada" hx-get="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}&amp;estado=concretada" hx-target="#tabla-de-mantenimientos" hx-push-url="true"{% if estado == "concretada" %} aria-current="page"{% endif %}>Concretadas</a>
+    <a class="chip" href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}&amp;estado=cancelada" hx-get="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}&amp;estado=cancelada" hx-target="#tabla-de-mantenimientos" hx-push-url="true"{% if estado == "cancelada" %} aria-current="page"{% endif %}>Canceladas</a>
+  </nav>
+  <div id="tabla-de-mantenimientos">{% include "iot/mantenimiento/_tabla.html" %}</div>
+  {% endif %}
+</div>
+{% endblock %}

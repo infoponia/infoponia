@@ -118,12 +118,18 @@ class PlantillaTests(InicioDelTecnicoBase):
     def test_regla_la_linea_de_quien_las_cierra(self):
         self.assertIn("Las órdenes las cierra el Agrónomo: cancelándolas o volviendo a activar el equipo.", self.html())
 
-    def test_regla_sin_botones_ni_enlaces(self):
-        """El Técnico no tiene pantallas del IoT: la sección no lleva `<a`, `<button` ni `<form`, y no nombra una URL del módulo."""
-        self.orden(-1)
+    def test_regla_sin_botones_ni_formularios_y_un_solo_enlace_por_orden_a_su_ficha(self):
+        """IOT-08a (D-111, punto 16, que enmienda el punto 4 de D-79): la sección ya no es de solo lectura sin enlaces. Cada orden lleva UN enlace «Ver» a su ficha y nada más: ni `<button` ni `<form`, y ninguna
+        otra URL del módulo."""
+        primera, segunda = self.orden(-1), self.orden(1)
         html = self.html()
-        for etiqueta in ("<a ", "<button", "<form", "/iot/"):
+        for etiqueta in ("<button", "<form"):
             self.assertNotIn(etiqueta, html)
+        self.assertEqual(html.count("<a "), 2)
+        self.assertEqual(html.count("/iot/"), 2)
+        for orden in (primera, segunda):
+            self.assertIn(f'href="/iot/mantenimientos/{orden.pk}/"', html)
+        self.assertEqual(html.count(">Ver</a>"), 2)
 
     def test_regla_la_descripcion_se_escapa(self):
         self.orden(descripcion_orden="<script>alert(1)</script>")

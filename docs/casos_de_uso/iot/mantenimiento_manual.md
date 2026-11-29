@@ -321,13 +321,14 @@ Errores como en el resto del IoT: `ValidationError` con código, de campo o gene
 |---|---|
 | `datos_para_planificar(actor, invernadero_id, equipo_id=None) -> DatosParaPlanificar` | Lectura. `invernadero`, `tecnico` (o `None`: extensión 2a), `tecnico_inactivo`, `equipos` (regla 4, con su clase, identificador, nombre o descripción, estado y sector), `repuestos` (regla 6: `InsumoInvernadero` con nombre, unidad y stock libre a hoy), `tipos`, `prioridades`, `hoy` y `preelegido` (`equipo_id` si se puede incluir). Sin consultas por fila |
 | `resumir_planificacion(actor, datos) -> ResumenDePlanificacion` | Las mismas validaciones que `planificar_mantenimiento`, sin bloquear ni escribir (paso 5): equipos, Técnico, repuestos con libre a la fecha programada, `fuera_de_servicio` (los que pasarían) y avisos. Los errores, juntos (UI-06) |
-| `propuesta_de_reemplazo(actor, invernadero_id, equipo_ids) -> list[(insumo_invernadero_id, Decimal)]` | Regla 6: una unidad del insumo de cada equipo (sumadas si dos equipos tienen el mismo), solo los habilitados y activos en el invernadero; el resto lo avisa |
+| `propuesta_de_reemplazo(actor, invernadero_id, equipo_ids) -> PropuestaDeReemplazo(repuestos, sin_repuesto)` | Regla 6: `repuestos = [(insumo_invernadero_id, Decimal)]`, una unidad del insumo de cada equipo (sumadas si dos equipos tienen el mismo), solo los habilitados y activos en el invernadero; `sin_repuesto` son los equipos cuyo insumo no se puede reservar, para avisarlo (corregido el 29/11/2026 por IOT-08a: antes devolvía solo la lista) |
 | `planificar_mantenimiento(actor, datos) -> MantenimientoTecnico` | IOT-PNF-MNT completo (abajo) |
 | `lista_de_mantenimientos(actor, invernadero_id, estado=None, pagina=1)` | IOT-CNS-MNT regla 2. Una consulta por tabla (con `prefetch_related("hardware")`) |
 | `ficha_de_mantenimiento(actor, orden_id) -> FichaDeMantenimiento` | IOT-CNS-MNT reglas 3 y 4: la orden, reservas, alerta, `puede_cancelar`, `puede_concretar` (IOT-08a lo deja en `False` hasta IOT-08b) y, si está concretada, el registro de bitácora y los consumos |
 
-`datos` de planificar: `DatosDeMantenimiento(invernadero_id, equipo_ids, tipo, prioridad, fecha_programada, descripcion, repuestos, sacar_de_servicio)`,
-con `repuestos = [(insumo_invernadero_id, cantidad)]`.
+`datos` de planificar: `DatosDeMantenimiento(invernadero_id, equipo_ids, tipo, prioridad, fecha_programada, descripcion, repuestos, sacar_de_servicio, tecnico_id=None)`,
+con `repuestos = [(insumo_invernadero_id, cantidad)]` y `DatosDeMantenimiento.desde_post(post, invernadero_id)` para el formulario. `tecnico_id` (corregido el 29/11/2026 por IOT-08a) es el Técnico que mostró el
+resumen: **solo se compara** con el del invernadero ya bloqueado (extensión 7a: uno vacío, que no es un número o de otra cuenta da `cambio_simultaneo`) y **nunca se usa para asignar**; `None` es «no vino» y no se compara.
 
 **`planificar_mantenimiento`, en este orden:**
 
@@ -348,9 +349,10 @@ con `repuestos = [(insumo_invernadero_id, cantidad)]`.
 7. Aviso al Técnico (`notificaciones.notificar_a_varios([tecnico], titulo, detalle, excluir=actor)`, solo si está activo): título «Nueva
    orden de mantenimiento OT-0231», detalle «{Tipo} de {equipos} en {invernadero}, para el {fecha}. Prioridad {prioridad}.».
 8. Un registro de auditoría `planificacion_mantenimiento` (D-36): entidad la orden; afectados la orden, las reservas y los equipos que
-   cambiaron; en `datos`, `equipos` (identificadores), `tipo_mantenimiento`, `prioridad_orden`, `fecha_programada_orden`, `repuestos`
-   (nombre y cantidad, como texto) y, si hubo, `fuera_de_servicio` (identificadores). Revisá las claves en `RegistroAuditoria.ETIQUETAS` y
-   no reuses una con otro sentido (tema «Claves de auditoría del extracto» de `docs/temas_abiertos.md`).
+   cambiaron; en `datos` (corregido el 29/11/2026 por IOT-08a): `invernadero` y `tecnico` (referencias), `equipos_de_la_orden` (referencias; **no** `equipos`, que ya existe en
+   `ETIQUETAS` con otro sentido, «Equipos dados de baja»), `tipo_mantenimiento` (con sus textos en `VALORES_VISIBLES`), `prioridad_orden`, `fecha_programada_orden` (dd/mm/aaaa), `repuestos`
+   (una línea de texto «Relé 5 V: 2 unidad» por repuesto) y, si hubo, `fuera_de_servicio` (referencias) con `cambios.estado_hardware` (listas «identificador: Activo» → «identificador: Fuera de servicio»).
+   Revisá las claves en `RegistroAuditoria.ETIQUETAS` y no reuses una con otro sentido (tema «Claves de auditoría del extracto» de `docs/temas_abiertos.md`).
 
 **IOT-08b:**
 
@@ -445,3 +447,24 @@ botón); la ficha, además el Técnico de la orden; concretar, solo el Técnico 
 Sin cambios: «Consumo de insumos» de las estadísticas de producción ya suma todos los `Consumo` del invernadero, así que los repuestos de un
 mantenimiento aparecen en la categoría «Repuestos de hardware». El plan de cuentas y el libro muestran la cuenta 5.1.08 sin tocar nada (se
 leen de la tabla de cuentas). Si una prueba de `estadisticas` fija la lista de cuentas, avisá antes de cambiarla.
+
+---
+
+## Correcciones de la aplicación de IOT-08a (corregido el 29/11/2026 por IOT-08a)
+
+Lo que el código hace distinto de lo escrito arriba (decidido con el estudiante al programar IOT-08a; también en el «Cierre» de la tarea):
+
+1. **Errores nuevos de `planificar_mantenimiento` y `resumir_planificacion`:** `sin_sistema` (general: el invernadero no tiene un sistema IoT activo o desconectado, también vuelto a verificar después de bloquear), `equipos_obligatorios`, `tipo_invalido`, `prioridad_invalida`,
+   `fecha_invalida`, `descripcion_obligatoria`, `descripcion_larga`, `repuesto_repetido`, `cantidad_invalida` (incluye más decimales de los que admite la unidad) y `reemplazo_sin_repuestos`. Los errores de campo van juntos (UI-06); una fila de repuesto sin insumo o sin cantidad es `repuesto_invalido` o `cantidad_invalida`.
+2. **Quien solo consulta:** `datos_para_planificar` y `propuesta_de_reemplazo` dan `PermissionDenied` (la vista lo atrapa: avisa «Solo consultás el IoT de este invernadero: lo opera su Agrónomo.» y vuelve a la lista, nunca un 403 pelado); `resumir_planificacion` y `planificar_mantenimiento`
+   dan el error general `fuera_de_alcance`, como la cancelación (cubre también a quien dejó de operar entre el resumen y la confirmación).
+3. **«Quién la planificó» (ficha):** se decide por la alerta y no por el Agrónomo nulo: con Agrónomo, él; sin Agrónomo y con alerta, «InfoPonia»; sin alerta y sin Agrónomo, el Gerente, leído del registro de auditoría `planificacion_mantenimiento` de esa orden; sin dato, «—»
+   (mejora futura: un campo propio, `docs/temas_abiertos.md`).
+4. **Lecturas:** `ResumenDePlanificacion(invernadero, tecnico, tecnico_inactivo, equipos, tipo_texto, prioridad_texto, fecha_programada, descripcion, repuestos, fuera_de_servicio, avisos)`; `DatosParaPlanificar` suma `sistema`; `FichaDeMantenimiento` trae `planifico`, `automatica`, `vencida`.
+   Los equipos salen agrupados (nodo, sensores, actuadores), cada grupo por identificador; el nodo se nombra con su nombre, como la ficha del sistema IoT.
+5. **Aviso al Técnico:** título «Nueva orden de mantenimiento OT-0231»; detalle «{Tipo} de {equipos} en {invernadero}, para el {dd/mm/aaaa}. Prioridad alta.» (la prioridad en minúscula, como la orden automática), hasta 500 con «…».
+6. **Pantallas:** el resumen es la misma página con los datos en campos ocultos («Cambiar datos» vuelve al formulario); el cambio de **tipo** redibuja los repuestos sin validar (el de equipos no: «Proponer un repuesto por equipo» lee los equipos tildados al tocarlo);
+   cada opción de repuesto trae su «libres hoy» (en vez de una etiqueta por fila); «Quitar» es un botón por fila. El filtro por estado son chips-enlace con `aria-current`.
+7. **Cancelar desde la ficha de la orden** (`iot:mantenimiento_cancelar`): el aviso «La alerta «comando fallido» sigue activa…» de la ventana (y del mensaje de éxito) solo sale si la orden tiene esa alerta y sigue activa; una planificada dice «Los equipos conservan su estado: si alguno quedó fuera de servicio, volvé a activarlo desde su ficha.».
+   `mantenimiento_automatico.md` («Cancelar la orden desde la ficha», «el resumen») queda por actualizar a ese texto.
+8. **La auditoría de la cancelación:** `cancelada_desde = iot` se muestra «IoT» (antes «Ficha del equipo (IoT)»), porque ahora también se cancela desde la ficha de la orden.

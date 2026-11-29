@@ -870,6 +870,8 @@ class RegistroAuditoria(models.Model):
         CORRECCION_RECEPCION = "correccion_recepcion", "Corrección de recepción"
         EMISION_RECLAMO = "emision_reclamo", "Emisión de reclamo a proveedor"
         CIERRE_RECLAMO = "cierre_reclamo", "Cierre de reclamo a proveedor"
+        # IOT-08a (D-111 punto 15): planificar un mantenimiento técnico manual (IOT-PNF-MNT). La concreción suma la suya en IOT-08b.
+        PLANIFICACION_MANTENIMIENTO = "planificacion_mantenimiento", "Planificación de mantenimiento"
 
     # D-36: nombre visible de cada campo de «cambios» y de cada clave de «datos». El orden de este diccionario
     # es el orden en que se muestran las filas (jsonb no conserva el orden de las claves); lo que no figura va
@@ -1171,6 +1173,10 @@ class RegistroAuditoria(models.Model):
         # Orden de mantenimiento automática (IOT-07). «desde» y «equipos» ya existen con otro sentido (reactivación y baja del sistema): por eso las claves propias.
         "cancelada_desde": "Cancelada desde",
         "equipos_de_la_orden": "Equipos de la orden",
+        # Planificación de mantenimiento (IOT-08a, D-111): «equipos» ya existe con otro sentido (baja del sistema), por eso la planificación usa «equipos_de_la_orden».
+        "tipo_mantenimiento": "Tipo de mantenimiento",
+        "repuestos": "Repuestos reservados",
+        "fuera_de_servicio": "Equipos sacados de servicio",
         "orden_mantenimiento": "Orden de mantenimiento",
         "sin_orden": "Sin orden de mantenimiento",
         "ordenes_canceladas": "Órdenes de mantenimiento canceladas",
@@ -1368,7 +1374,15 @@ class RegistroAuditoria(models.Model):
         "desde": {"fuera_de_servicio": "Fuera de servicio", "inactivo": "Dado de baja"},
         # IOT-07: por qué no se creó la orden automática y desde dónde se canceló una orden de mantenimiento.
         "sin_orden": {"sin_tecnico": "El invernadero no tiene Técnico", "orden_existente": "Ya había una orden a realizar"},
-        "cancelada_desde": {"iot": "Ficha del equipo (IoT)"},
+        # IOT-08a (D-111 punto 16): la orden también se cancela desde su ficha, así que el texto ya no dice «Ficha del equipo».
+        "cancelada_desde": {"iot": "IoT"},
+        "tipo_mantenimiento": {
+            "revision": "Revisión",
+            "reparacion": "Reparación",
+            "calibracion": "Calibración",
+            "reemplazo": "Reemplazo",
+            "mantenimiento_general": "Mantenimiento general",
+        },
         "clase": {"sensor": "Sensor", "actuador": "Actuador"},
         # CMP-01: `core` no importa `compras` (A1 de D-37), así que la lista cerrada se repite acá.
         "tipo_proveedor": {"juridica": "Persona jurídica", "fisica": "Persona física"},
@@ -1736,7 +1750,7 @@ ACCIONES_DE_NEGOCIO = frozenset(
         RegistroAuditoria.Accion.CORRECCION_RECEPCION,  # CMP-06
         RegistroAuditoria.Accion.EMISION_RECLAMO,
         RegistroAuditoria.Accion.CIERRE_RECLAMO,
-
+        RegistroAuditoria.Accion.PLANIFICACION_MANTENIMIENTO,  # IOT-08a
     }
 )
 

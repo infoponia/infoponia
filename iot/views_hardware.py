@@ -23,7 +23,7 @@ from core.acceso import rol_requerido
 from core.models import Usuario
 from core.obligatorios import sumar_faltantes
 from iot.contexto import codigos_del_servicio, contexto_del_modulo, errores_del_servicio, es_htmx
-from iot.models import ReglaActuacion, Sensor, TipoActuador
+from iot.models import Hardware, ReglaActuacion, Sensor, SistemaIoT, TipoActuador
 from iot.servicios import comandos as api_comandos
 from iot.servicios import compatibilidad as api_compatibilidad
 from iot.servicios import hardware as api
@@ -31,6 +31,7 @@ from iot.servicios import mantenimiento as api_mantenimiento
 from iot.servicios import reglas as api_reglas
 from iot.servicios import sistemas as api_sistemas
 from iot.textos import estado_legible, lectura_legible
+from iot.views_mantenimiento import mensaje_de_cancelacion
 
 GERENTE, AGRONOMO = Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO
 VENTANA_VOLVER_A_ACTIVAR = "iot/hardware/_ventana_volver_a_activar.html"
@@ -113,9 +114,19 @@ def _contexto_de_la_ficha(request, equipo, **extra):
     if equipo.clase == "actuador":  # IOT-05: el historial de comandos, «Emitir comando» y «Cancelar» (IOT-CNS-HDW regla 6; IOT-CNL-CMD regla 6)
         filas, total = api_comandos.historial_del_actuador(request.user, equipo, timezone.now())
         comandos = {"historial": filas, "historial_total": total, "puede_emitir": api_comandos.puede_emitir_a(request.user, equipo)}
+    mantenimientos = api_mantenimiento.mantenimientos_del_equipo(equipo)
+    # IOT-08a, regla 5 de IOT-CNS-MNT: «Planificar mantenimiento» si quien mira opera el IoT y el equipo se puede incluir (regla 4 de IOT-PNF-MNT: activo o fuera de servicio, con el sistema no dado de baja y
+    # sin una orden «a realizar»). Sale de las órdenes que la ficha ya trae: sin consultas de más. Ningún botón lleva a un 403 (D-30).
+    puede_planificar = (
+        contexto["opera"]
+        and equipo.estado_hardware in (Hardware.Estado.ACTIVO, Hardware.Estado.FUERA_DE_SERVICIO)
+        and equipo.sistema.estado_sistema != SistemaIoT.Estado.INACTIVO
+        and not any(orden.estado_orden == api_mantenimiento.A_REALIZAR for orden in mantenimientos)
+    )
     return contexto | comandos | {
         "reglas_activas": _reglas_activas_del_equipo(equipo),
-        "mantenimientos": api_mantenimiento.mantenimientos_del_equipo(equipo),  # IOT-07, regla 6 de IOT-CNS-HDW: «Cancelar orden» solo lo ve quien opera (D-30)
+        "mantenimientos": mantenimientos,  # IOT-07, regla 6 de IOT-CNS-HDW: «Cancelar orden» solo lo ve quien opera (D-30)
+        "puede_planificar": puede_planificar,
         "equipo": equipo,
         "situacion": api.situacion_de(equipo, resumen.alertas),
         "ultimo": ultimo,
@@ -397,7 +408,7 @@ def hardware_cancelar_orden(request, equipo_id, orden_id):
                 messages.error(request, generales[0])
                 return _a_la_ficha(equipo)
         else:
-            messages.success(request, f"{resumen.orden.codigo} cancelada. El equipo sigue fuera de servicio y la alerta «comando fallido» sigue activa hasta que vuelva a estar activo.")
+            messages.success(request, mensaje_de_cancelacion(resumen.orden))  # con la alerta «comando fallido» activa (la automática) o sin ella (una planificada, IOT-08a)
             return _a_la_ficha(equipo)
     return _ventana(request, equipo, VENTANA_CANCELAR_ORDEN, resumen=resumen, motivo=motivo, errores=errores)
 
