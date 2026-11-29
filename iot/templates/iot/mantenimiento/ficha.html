@@ -1,0 +1,78 @@
+{% extends "core/base_con_sesion.html" %}{% load iconos estaticos %}
+{% comment %}La ficha de una orden de mantenimiento (IOT-CNS-MNT reglas 3 y 4): código, estado («Vencida» si corresponde), tipo, prioridad, fechas, Técnico, quién la planificó (con el enlace a la alerta si es automática), descripción, equipos, repuestos
+reservados y, si está cancelada, el motivo y la fecha. «Cancelar orden» solo lo ve quien opera el IoT del invernadero y si está «a realizar» (D-30). El Técnico de la orden la ve sin marco del invernadero ni acciones (concretar llega después).
+Sin JavaScript, la ventana de cancelar es esta página con la ventana abierta («plantilla_de_ventana»). Recibe «ficha», «es_tecnico» y, para quien opera el IoT, el contexto del módulo.{% endcomment %}
+{% block titulo %}{{ ficha.orden.codigo }} · Mantenimiento · IoT · InfoPonia{% endblock %}
+{% block contenido %}
+{% with o=ficha.orden %}
+<link rel="stylesheet" href="{% static_v 'iot/css/iot.css' %}">
+<script src="{% static_v 'iot/js/iot.js' %}" defer></script>
+<div class="page">
+  {% if es_tecnico %}<a class="back" href="{% url 'core:inicio' %}">{% icono "back" 14 %} Volver al inicio</a>
+  {% else %}<a class="back" href="{% url 'iot:mantenimientos' %}?invernadero={{ o.invernadero_id }}">{% icono "back" 14 %} Volver a Mantenimiento</a>{% endif %}
+  <div class="page-h">
+    <h1>Orden {{ o.codigo }}</h1>
+    <span class="status-badge {% if o.estado_orden == 'a_realizar' %}status-info{% elif o.estado_orden == 'concretada' %}status-ok{% else %}status-neutral{% endif %}">{{ o.get_estado_orden_display|capfirst }}</span>
+    {% if ficha.vencida %}<span class="status-badge status-danger">Vencida</span>{% endif %}
+    <span class="spacer"></span>
+    {% if ficha.puede_cancelar %}<a class="btn btn-danger" href="{% url 'iot:mantenimiento_cancelar' o.pk %}" hx-get="{% url 'iot:mantenimiento_cancelar' o.pk %}" hx-target="#ventana-confirmar" hx-swap="innerHTML">Cancelar orden</a>{% endif %}
+  </div>
+  {% if not es_tecnico %}{% include "iot/_marco_invernadero.html" %}{% endif %}
+  <div class="card">
+    <div class="facts">
+      <div><span class="k">Tipo</span><span class="v">{{ o.get_tipo_mantenimiento_display }}</span></div>
+      <div><span class="k">Prioridad</span><span class="v">{{ o.get_prioridad_orden_display }}</span></div>
+      <div><span class="k">Programada para</span><span class="v">{{ o.fecha_programada_orden|date:"d/m/Y" }}</span></div>
+      <div><span class="k">Creada el</span><span class="v">{{ o.fecha_creacion_orden|date:"d/m/Y" }}</span></div>
+    </div>
+    <div class="facts">
+      <div><span class="k">Invernadero</span><span class="v">{{ o.invernadero.nombre_invernadero }}</span></div>
+      <div><span class="k">Técnico</span><span class="v">{{ o.tecnico.get_full_name|default:o.tecnico.email }}</span></div>
+      <div><span class="k">La planificó</span><span class="v">{{ ficha.planifico }}</span><span class="d">{% if ficha.automatica %}Orden automática: un comando falló en todos sus intentos{% else %}Orden planificada{% endif %}</span></div>
+      {% if ficha.alerta and not es_tecnico %}<div><span class="k">Alerta</span><span class="v"><a class="link" href="{% url 'alertas:detalle' ficha.alerta.pk %}">Ver la alerta «comando fallido»</a></span></div>{% endif %}
+    </div>
+    {% if o.estado_orden == "cancelada" %}
+    <div class="facts">
+      <div><span class="k">Cancelada el</span><span class="v">{{ o.fecha_resolucion_orden|date:"d/m/Y" }}</span></div>
+      <div><span class="k">Motivo</span><span class="v">{{ o.motivo_cancelacion }}</span></div>
+    </div>
+    {% endif %}
+    <div class="card-b"><div class="k sm muted">Descripción</div><p>{{ o.descripcion_orden|default:"—" }}</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-h"><h2>{% icono "wrench" 16 %} Equipos</h2></div>
+    <div class="tablewrap" style="border:none;box-shadow:none"><table class="data-table tabla-apilable">
+      <caption class="sr-only">Equipos de la orden</caption>
+      <thead><tr><th>Equipo</th><th>Identificador</th><th>Estado</th></tr></thead>
+      <tbody>{% for e in ficha.equipos %}
+        <tr>
+          <td data-rotulo="Equipo">{% if e.clase == "sensor" %}Sensor{% elif e.clase == "actuador" %}Actuador{% else %}Nodo central{% endif %}</td>
+          <td data-rotulo="Identificador">{% if e.clase == "nodo" or es_tecnico %}<span class="id">{{ e.identificador_equipo|default:"Nodo central" }}</span>{% else %}<a class="id" href="{% url 'iot:hardware_ficha' e.pk %}">{{ e.identificador_equipo }}</a>{% endif %}</td>
+          <td data-rotulo="Estado">{% if e.estado_hardware == "activo" %}<span class="status-badge status-ok">Activo</span>{% elif e.estado_hardware == "fuera_de_servicio" %}<span class="status-badge status-danger">Fuera de servicio</span>{% else %}<span class="status-badge status-neutral">Dado de baja</span>{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-h"><h2>{% icono "box" 16 %} Repuestos reservados</h2></div>
+    {% if ficha.reservas %}<div class="tablewrap" style="border:none;box-shadow:none"><table class="data-table tabla-apilable">
+      <caption class="sr-only">Repuestos reservados para la orden</caption>
+      <thead><tr><th>Repuesto</th><th>Reservado</th><th>Estado</th></tr></thead>
+      <tbody>{% for r in ficha.reservas %}
+        <tr>
+          <td data-rotulo="Repuesto">{{ r.insumo_invernadero.insumo.nombre_insumo }}</td>
+          <td data-rotulo="Reservado">{{ r.cantidad_reservada|floatformat:"-3" }} {{ r.insumo_invernadero.insumo.unidad_medida_insumo }}</td>
+          <td data-rotulo="Estado">{{ r.get_estado_display }}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>{% else %}<div class="card-b muted">Sin repuestos reservados.</div>{% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
+
+{% block ventanas %}
+<div id="ventana-confirmar">
+  {% if plantilla_de_ventana %}{% include plantilla_de_ventana %}{% endif %}
+</div>
+{% endblock %}

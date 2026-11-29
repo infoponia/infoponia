@@ -1,0 +1,34 @@
+{% comment %}La tabla de órdenes de mantenimiento y su paginación (IOT-CNS-MNT regla 2): código (enlace a la ficha), tipo, equipos, prioridad, fecha programada («Vencida» si es una orden a realizar anterior a hoy), Técnico, estado y origen
+(«Automática» si nació de un comando fallido; «Planificada» si la planificó una persona). Tabla apilable en el celular (cada celda lleva su «data-rotulo»). Es el fragmento que HTMX reemplaza al filtrar o cambiar de página. Recibe «lista»,
+«estado», «consulta_base» y «elegido».{% endcomment %}
+<div class="tablewrap">
+  <table class="data-table tabla-apilable">
+    <caption class="sr-only">Órdenes de mantenimiento del invernadero</caption>
+    <thead><tr><th>Código</th><th>Tipo</th><th>Equipos</th><th>Prioridad</th><th>Programada</th><th>Técnico</th><th>Estado</th><th>Origen</th></tr></thead>
+    <tbody>
+      {% for f in lista.filas %}{% with o=f.orden %}
+      <tr>
+        <td data-rotulo="Código"><a class="id" href="{% url 'iot:mantenimiento_ficha' o.pk %}">{{ o.codigo }}</a></td>
+        <td data-rotulo="Tipo">{{ o.get_tipo_mantenimiento_display }}</td>
+        <td data-rotulo="Equipos">{% for e in f.equipos %}<span class="id">{{ e.identificador_equipo|default:"Nodo central" }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td data-rotulo="Prioridad">{{ o.get_prioridad_orden_display }}</td>
+        <td data-rotulo="Programada" class="nw">{{ o.fecha_programada_orden|date:"d/m/Y" }}{% if f.vencida %} <span class="status-badge status-danger">Vencida</span>{% endif %}</td>
+        <td data-rotulo="Técnico" class="sm">{{ o.tecnico.get_full_name|default:o.tecnico.email }}</td>
+        <td data-rotulo="Estado"><span class="status-badge {% if o.estado_orden == 'a_realizar' %}status-info{% elif o.estado_orden == 'concretada' %}status-ok{% else %}status-neutral{% endif %}">{{ o.get_estado_orden_display|capfirst }}</span></td>
+        <td data-rotulo="Origen" class="sm">{% if f.automatica %}Automática{% else %}Planificada{% endif %}</td>
+      </tr>
+      {% endwith %}{% empty %}
+      <tr><td colspan="8" class="muted">{% if estado %}No hay órdenes con este estado en el invernadero.{% else %}Todavía no hay órdenes de mantenimiento en este invernadero.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if lista.total %}
+<nav class="pager" aria-label="Páginas de las órdenes de mantenimiento">
+  <span class="muted">{{ lista.total }} {% if lista.total == 1 %}orden{% else %}órdenes{% endif %}</span>
+  <span class="spacer"></span>
+  {% if lista.pagina > 1 %}<a class="btn btn-ghost btn-sm" href="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:-1 }}" hx-get="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:-1 }}" hx-target="#tabla-de-mantenimientos" hx-push-url="true">Anterior</a>{% endif %}
+  <span class="muted">Página {{ lista.pagina }} de {{ lista.paginas }}</span>
+  {% if lista.pagina < lista.paginas %}<a class="btn btn-ghost btn-sm" href="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:1 }}" hx-get="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:1 }}" hx-target="#tabla-de-mantenimientos" hx-push-url="true">Siguiente</a>{% endif %}
+</nav>
+{% endif %}

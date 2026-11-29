@@ -1,0 +1,137 @@
+{% extends "core/base_con_sesion.html" %}{% load iconos estaticos vista %}
+{% comment %}«Planificar mantenimiento» (IOT-PNF-MNT): el formulario (Técnico, equipos, tipo, prioridad, fecha, descripción, repuestos y «Sacar de servicio»), el resumen del paso 5 y la confirmación. Sin Técnico (extensión 2a), sin sistema IoT o sin
+equipos que incluir (2c), informa el camino y no ofrece el formulario. INV-02: nada se valida mientras se escribe; el cambio de tipo y los botones de los repuestos solo vuelven a dibujar «#repuestos» (con HTMX; sin JavaScript recargan la
+página). UI-06: el resumen o el primer error llevan la vista y el foco. Recibe «datos_para», «valores» (lo escrito), «filas», «errores», «resumen» y «elegido».{% endcomment %}
+{% block titulo %}Planificar mantenimiento · IoT · InfoPonia{% endblock %}
+{% block contenido %}
+<link rel="stylesheet" href="{% static_v 'iot/css/iot.css' %}">
+<script src="{% static_v 'iot/js/iot.js' %}" defer></script>
+{% url 'iot:mantenimiento_planificar' as accion_url %}
+<div class="page narrow">
+  <a class="back" href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}">{% icono "back" 14 %} Volver a Mantenimiento</a>
+  <div class="page-h"><h1>Planificar mantenimiento</h1></div>
+  <p class="muted" style="margin-bottom:14px">Invernadero {{ elegido.nombre_invernadero }}. La orden se le asigna sola al Técnico del invernadero.</p>
+  {% if not datos_para.sistema %}
+  <div class="alert alert-warn" role="status">{% icono "warn" 16 %}<div>Este invernadero no tiene un sistema IoT activo o desconectado: registralo o activalo antes de planificar. <a href="{% url 'iot:sistema' %}?invernadero={{ elegido.pk }}">Ir a Sistema IoT</a></div></div>
+  {% elif not datos_para.tecnico %}
+  <div class="alert alert-warn" role="status">{% icono "warn" 16 %}<div>El invernadero no tiene Técnico: asignale uno modificando el invernadero para poder planificar. <a href="{% url 'maestros:invernadero_modificar' elegido.pk %}">Modificar el invernadero</a></div></div>
+  {% elif not datos_para.equipos %}
+  <div class="alert alert-info" role="status">{% icono "info" 16 %}<div>No hay equipos que se puedan incluir: todos están dados de baja o ya están en una orden de mantenimiento a realizar. <a href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}&amp;estado=a_realizar">Ver las órdenes a realizar</a></div></div>
+  {% elif resumen %}
+  {# ---- el resumen (paso 5): los datos viajan en campos ocultos del mismo formulario ---- #}
+  <form method="post" action="{{ accion_url }}?invernadero={{ elegido.pk }}">
+    {% csrf_token %}
+    <div class="card resumen" role="region" aria-label="Resumen de la planificación" data-llevar-vista tabindex="-1"><div class="card-b">
+      <h2>Revisá la orden</h2>
+      <dl>
+        <dt>Invernadero</dt><dd>{{ resumen.invernadero.nombre_invernadero }}</dd>
+        <dt>Técnico</dt><dd>{{ resumen.tecnico.get_full_name|default:resumen.tecnico.email }}</dd>
+        <dt>Tipo</dt><dd>{{ resumen.tipo_texto }}</dd>
+        <dt>Prioridad</dt><dd>{{ resumen.prioridad_texto }}</dd>
+        <dt>Fecha programada</dt><dd>{{ resumen.fecha_programada|date:"d/m/Y" }}</dd>
+        <dt>Equipos</dt><dd>{% for e in resumen.equipos %}<span class="id">{{ e.identificador_equipo|default:"Nodo central" }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+        <dt>Descripción</dt><dd>{{ resumen.descripcion }}</dd>
+        <dt>Repuestos</dt>
+        <dd>{% for l in resumen.repuestos %}{{ l.nombre }}: {{ l.cantidad|floatformat:"-3" }} {{ l.unidad }} <span class="muted sm">(libres para el {{ resumen.fecha_programada|date:"d/m/Y" }}: {{ l.libre|floatformat:"-3" }})</span>{% if not forloop.last %}<br>{% endif %}{% empty %}Sin repuestos reservados{% endfor %}</dd>
+        <dt>Sacar de servicio</dt>
+        <dd>{% if resumen.fuera_de_servicio %}{% for e in resumen.fuera_de_servicio %}<span class="id">{{ e.identificador_equipo }}</span>: {% if e.clase == "sensor" %}dejará de generar alertas{% else %}no recibirá comandos y se dejarán de evaluar sus reglas de actuación{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% else %}Ninguno: los equipos conservan su estado{% endif %}</dd>
+      </dl>
+      {% for aviso in resumen.avisos %}<div class="alert alert-warn" role="status" style="margin-bottom:10px">{% icono "warn" 16 %}<div>{{ aviso }}</div></div>{% endfor %}
+      <input type="hidden" name="tecnico_id" value="{{ resumen.tecnico.pk }}">
+      {% for e in valores.equipo_ids %}<input type="hidden" name="equipos" value="{{ e }}">{% endfor %}
+      <input type="hidden" name="tipo" value="{{ valores.tipo }}">
+      <input type="hidden" name="prioridad" value="{{ valores.prioridad }}">
+      <input type="hidden" name="fecha_programada" value="{{ valores.fecha_programada }}">
+      <input type="hidden" name="descripcion" value="{{ valores.descripcion }}">
+      {% for fila in filas %}<input type="hidden" name="repuesto_insumo" value="{{ fila.insumo }}"><input type="hidden" name="repuesto_cantidad" value="{{ fila.cantidad }}">{% endfor %}
+      {% if valores.sacar_de_servicio %}<input type="hidden" name="sacar_de_servicio" value="on">{% endif %}
+      <div class="acts">
+        <button class="btn btn-primary" type="submit" name="accion" value="confirmar" data-enviando="Planificando…">Planificar</button>
+        <button class="btn btn-ghost" type="submit" name="accion" value="editar">Cambiar datos</button>
+        <a class="btn btn-ghost" href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}">Cancelar</a>
+      </div>
+    </div></div>
+  </form>
+  {% else %}
+  {# ---- el formulario ---- #}
+  {% primer_error errores "general" "equipos" "tipo" "prioridad" "fecha_programada" "descripcion" "repuestos" "sacar_de_servicio" as primero %}
+  <form method="post" action="{{ accion_url }}?invernadero={{ elegido.pk }}" id="formulario-de-planificar" novalidate>
+    {% csrf_token %}
+    {# Con Enter, el primer botón del formulario es «Ver resumen» (y no un «Quitar» de los repuestos). #}
+    <button class="sr-only" type="submit" name="accion" value="resumen" tabindex="-1" aria-hidden="true">Ver resumen</button>
+    <input type="hidden" name="tecnico_id" value="{{ datos_para.tecnico.pk }}">
+    {% if errores.general %}<div class="alert alert-danger" role="alert"{% llevar_vista primero "general" %}>{% icono "warn" 16 %}<div>{% for e in errores.general %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div></div>{% endif %}
+    <div class="card"><div class="card-b">
+      <div class="card-title">Técnico</div>
+      <p><b>{{ datos_para.tecnico.get_full_name|default:datos_para.tecnico.email }}</b></p>
+      {% if datos_para.tecnico_inactivo %}<div class="alert alert-warn" role="status">{% icono "warn" 16 %}<div>La cuenta de {{ datos_para.tecnico.get_full_name|default:datos_para.tecnico.email }} está inactiva: verá la orden cuando se reactive, o pasará a quien el Gerente asigne.</div></div>{% endif %}
+    </div></div>
+    <div class="card" style="margin-top:14px"><div class="card-b">
+      <fieldset class="field{% if errores.equipos %} has-error{% endif %}" style="border:0;padding:0;margin:0">
+        <legend class="card-title">Equipos</legend>
+        {% regroup datos_para.equipos by clase as grupos %}
+        {% for grupo in grupos %}
+        <div class="sm muted" style="margin:8px 0 4px">{% if grupo.grouper == "nodo" %}Nodo central{% elif grupo.grouper == "sensor" %}Sensores{% else %}Actuadores{% endif %}</div>
+        {% for f in grupo.list %}
+        <label class="check" for="equipo-{{ f.equipo.pk }}" style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+          <input type="checkbox" id="equipo-{{ f.equipo.pk }}" name="equipos" value="{{ f.equipo.pk }}"{% if f.equipo.pk|stringformat:"s" in equipos_elegidos or f.equipo.pk == datos_para.preelegido and not valores.equipo_ids %} checked{% endif %}>
+          <span><span class="id">{{ f.identificador }}</span> · {{ f.nombre }} · {% if f.estado == "activo" %}Activo{% else %}Fuera de servicio{% endif %} · {% if f.sector %}{{ f.sector.nombre_sector }}{% else %}General{% endif %}</span>
+        </label>
+        {% endfor %}
+        {% endfor %}
+        {% for e in errores.equipos %}<div class="err"{% llevar_vista primero "equipos" %}>{{ e }}</div>{% endfor %}
+      </fieldset>
+    </div></div>
+    <div class="card" style="margin-top:14px"><div class="card-b">
+      <div class="card-title">Datos de la orden</div>
+      <div class="field{% if errores.tipo %} has-error{% endif %}">
+        <label for="tipo">Tipo de mantenimiento</label>
+        <select class="field-input" id="tipo" name="tipo" data-desplegable
+                hx-post="{{ accion_url }}?invernadero={{ elegido.pk }}" hx-vals='{"accion": "refrescar"}' hx-trigger="change" hx-include="closest form" hx-target="#repuestos" hx-swap="innerHTML show:none" data-sin-envio-en-curso>
+          <option value="">Elegí el tipo</option>
+          {% for valor, texto in datos_para.tipos %}<option value="{{ valor }}"{% if valores.tipo == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn btn-ghost btn-sm" type="submit" name="accion" value="refrescar" formnovalidate>Actualizar repuestos</button></noscript>
+        {% for e in errores.tipo %}<div class="err"{% llevar_vista primero "tipo" %}>{{ e }}</div>{% endfor %}
+      </div>
+      <div class="field{% if errores.prioridad %} has-error{% endif %}">
+        <label for="prioridad">Prioridad</label>
+        <select class="field-input" id="prioridad" name="prioridad" data-desplegable>
+          <option value="">Elegí la prioridad</option>
+          {% for valor, texto in datos_para.prioridades %}<option value="{{ valor }}"{% if valores.prioridad == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+        </select>
+        {% for e in errores.prioridad %}<div class="err"{% llevar_vista primero "prioridad" %}>{{ e }}</div>{% endfor %}
+      </div>
+      <div class="field{% if errores.fecha_programada %} has-error{% endif %}">
+        <label for="fecha_programada">Fecha programada</label>
+        <input class="field-input" id="fecha_programada" name="fecha_programada" type="date" min="{{ datos_para.hoy|date:'Y-m-d' }}" value="{{ valores.fecha_programada }}"{% if errores.fecha_programada %} aria-invalid="true"{% endif %}>
+        {% for e in errores.fecha_programada %}<div class="err"{% llevar_vista primero "fecha_programada" %}>{{ e }}</div>{% endfor %}
+      </div>
+      <div class="field{% if errores.descripcion %} has-error{% endif %}">
+        <label for="descripcion">Descripción del problema</label>
+        <textarea class="field-input" id="descripcion" name="descripcion" rows="3" maxlength="500"{% if errores.descripcion %} aria-invalid="true"{% endif %}>{{ valores.descripcion }}</textarea>
+        <div class="hint">Hasta 500 caracteres. El Técnico la recibe en el aviso.</div>
+        {% for e in errores.descripcion %}<div class="err"{% llevar_vista primero "descripcion" %}>{{ e }}</div>{% endfor %}
+      </div>
+    </div></div>
+    <div class="card" style="margin-top:14px"><div class="card-b" id="repuestos">
+      {% include "iot/mantenimiento/_repuestos.html" %}
+    </div></div>
+    <div class="card" style="margin-top:14px"><div class="card-b">
+      <div class="field{% if errores.sacar_de_servicio %} has-error{% endif %}">
+        <label class="check" for="sacar_de_servicio" style="display:flex;gap:8px;align-items:center">
+          <input type="checkbox" id="sacar_de_servicio" name="sacar_de_servicio" value="on"{% if valores.sacar_de_servicio %} checked{% endif %} aria-describedby="ayuda-sacar">
+          <span>Sacar de servicio los equipos ahora</span>
+        </label>
+        <div class="hint" id="ayuda-sacar">Un sensor fuera de servicio no genera alertas y un actuador fuera de servicio no recibe comandos ni se evalúan sus reglas de actuación. Si no lo marcás, los equipos siguen como están. El nodo central nunca se saca de servicio.</div>
+        {% for e in errores.sacar_de_servicio %}<div class="err"{% llevar_vista primero "sacar_de_servicio" %}>{{ e }}</div>{% endfor %}
+      </div>
+    </div></div>
+    <div class="acts" style="margin-top:14px">
+      <button class="btn btn-primary" type="submit" name="accion" value="resumen" data-enviando="Calculando…">Ver resumen</button>
+      <a class="btn btn-ghost" href="{% url 'iot:mantenimientos' %}?invernadero={{ elegido.pk }}">Cancelar</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

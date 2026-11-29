@@ -1101,3 +1101,20 @@ Diferencias con la documentación:
 | Textos para «CU extendidos» | IOT-PNF-MNT, IOT-CNS-MNT e IOT-CNC-MNT completos; la marca de la regla 7 de IOT-MOD-HDW; los dos temas abiertos resueltos de PROD-CNL-ORD; la línea de la etapa 1 de IOT-RSV-CMD | Ya (D-111 aprobada) |
 | pendientes_MD | La cuenta 5.1.08 en el plan (MD-118); R056 de 1 a 0..1 del lado del mantenimiento; el tipo de evento «Mantenimiento técnico» de la bitácora; las reglas «un equipo en una sola orden a realizar», «calibración solo sensores» y «el reemplazo reserva una unidad del insumo del equipo» (R072) | Ya (D-111 aprobada) |
 | Historial del Técnico | El Técnico ve solo lo «a realizar» (en su Inicio); lo concretado lo ve el Agrónomo en la pestaña «Mantenimiento» | Mejora futura |
+
+## IOT-08a (planificar y consultar mantenimientos técnicos; 29/11/2026): lo que se implementó distinto de lo escrito
+
+Ya corregido en `docs/casos_de_uso/iot/mantenimiento_manual.md` («Correcciones de la aplicación de IOT-08a») y en el punto 15 de D-111; queda por trasladar a «CU extendidos» (Drive).
+
+1. **Auditoría:** `datos.equipos_de_la_orden` (referencias) y no `equipos` (esa clave ya significa «Equipos dados de baja»); `cambios.estado_hardware` para los equipos sacados de servicio.
+2. **`DatosDeMantenimiento`** suma `tecnico_id` (solo se compara con el Técnico del invernadero ya bloqueado; nunca asigna) y `desde_post`.
+3. **`propuesta_de_reemplazo`** devuelve `PropuestaDeReemplazo(repuestos, sin_repuesto)` y no una lista.
+4. **Códigos de error nuevos:** `sin_sistema`, `equipos_obligatorios`, `tipo_invalido`, `prioridad_invalida`, `fecha_invalida`, `descripcion_obligatoria`, `descripcion_larga`, `repuesto_repetido`, `cantidad_invalida` y `reemplazo_sin_repuestos`.
+5. **Quien solo consulta:** las lecturas dan `PermissionDenied` (la vista avisa y vuelve a la lista); planificar y su resumen dan `fuera_de_alcance`, como la cancelación.
+6. **«Quién la planificó» (Gerente)** se lee del registro de auditoría porque `agronomo` es nulo si planifica el Gerente (D-111, punto 2); una mejora futura sería un campo propio.
+7. **El aviso al Técnico** escribe la prioridad en minúscula («Prioridad alta.»), como la orden automática.
+8. **El cambio de equipos no redibuja los repuestos** (solo el de tipo); «Proponer un repuesto por equipo» lee los equipos tildados al tocarlo.
+9. **`mantenimiento_automatico.md`** («Cancelar la orden desde la ficha», el resumen con el aviso de la alerta) queda por actualizar: ahora el aviso «La alerta «comando fallido» sigue activa…» solo sale si la orden tiene esa alerta y sigue activa (no estaba en «Permitido fuera de la app»).
+10. **`VALORES_VISIBLES["cancelada_desde"]["iot"]`** pasa de «Ficha del equipo (IoT)» a «IoT» (la orden también se cancela desde su ficha).
+11. **Concurrencia:** ninguna prueba discrimina el orden de bloqueo de los repuestos respecto del invernadero (con el orden invertido a propósito siguieron pasando: las cuentas del actor serializan antes, igual que el traspaso de IOT-07); queda garantizado por el código y por `docs/patrones/bloqueos.md`.
+12. **Pruebas de IOT-02 a IOT-07 actualizadas** (autorizado, ninguna debilitada): `test_inicio_tecnico`, `test_mantenimiento_vistas`, y la lista exacta de pestañas en `test_comandos_vistas` y `test_monitoreo_vistas`.

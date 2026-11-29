@@ -102,6 +102,38 @@ def _orden_existente(actuador):
     return MantenimientoTecnico.objects.get(pk=bloqueadas[0].pk) if bloqueadas else None
 
 
+def _crear_orden(invernadero, tecnico, agronomo_id, tipo, prioridad, fecha_creacion, fecha_programada, descripcion, equipos):
+    """Crea una orden de mantenimiento «a realizar» con su número correlativo (``siguiente_numero``: nunca a mano) y sus equipos (R057). La usan la orden automática (IOT-07) y planificar (IOT-08a): lo único
+    que cambia entre las dos son los datos. No bloquea, no reserva y no avisa: eso lo hace quien llama."""
+    orden = MantenimientoTecnico.objects.create(
+        numero=ordenes_de_produccion.siguiente_numero(),
+        invernadero=invernadero,
+        tecnico=tecnico,
+        agronomo_id=agronomo_id,
+        tipo_mantenimiento=tipo,
+        prioridad_orden=prioridad,
+        fecha_creacion_orden=fecha_creacion,
+        fecha_programada_orden=fecha_programada,
+        descripcion_orden=descripcion,
+    )
+    orden.hardware.set(equipos)
+    return orden
+
+
+def ordenes_a_realizar_de(equipo_ids):
+    """Regla 4 de IOT-PNF-MNT: ``{equipo_id: orden}`` con la orden de mantenimiento «a realizar» (la manual o la automática) que incluye a cada equipo de ``equipo_ids``. Si un equipo estuviera en más de una
+    (los datos viejos no lo impedían), queda la de menor número. Dos consultas, sin consultas por fila; los equipos libres no figuran."""
+    equipo_ids = list(equipo_ids)
+    if not equipo_ids:
+        return {}
+    enlaces = MantenimientoTecnico.hardware.through.objects.filter(hardware_id__in=equipo_ids, mantenimientotecnico__estado_orden=A_REALIZAR).values_list("hardware_id", "mantenimientotecnico_id")
+    por_equipo = {}
+    for equipo_id, orden_id in enlaces:
+        por_equipo.setdefault(equipo_id, []).append(orden_id)
+    ordenes = MantenimientoTecnico.objects.in_bulk({o for ids in por_equipo.values() for o in ids})
+    return {equipo_id: min((ordenes[o] for o in ids), key=lambda orden: orden.numero) for equipo_id, ids in por_equipo.items()}
+
+
 def crear_orden_automatica(comando, ahora):
     """Extensión 4b.4 de IOT-RSV-CMD: crea la orden de mantenimiento «revisión» del actuador del ``comando`` para el Técnico del invernadero y se la avisa. Devuelve ``OrdenAutomatica``.
 
@@ -123,18 +155,17 @@ def crear_orden_automatica(comando, ahora):
         ultimo = "Sin respuesta"
     else:
         ultimo = f"Falló: {comando.detalle_resultado}" if comando.detalle_resultado else "Falló"
-    orden = MantenimientoTecnico.objects.create(
-        numero=ordenes_de_produccion.siguiente_numero(),
+    orden = _crear_orden(
         invernadero=invernadero,
         tecnico=tecnico,
-        agronomo=None,
-        tipo_mantenimiento=MantenimientoTecnico.TipoMantenimiento.REVISION,
-        prioridad_orden=OrdenTrabajo.Prioridad.ALTA,
-        fecha_creacion_orden=hoy,
-        fecha_programada_orden=hoy,
-        descripcion_orden=_descripcion_de_la_orden(comando, ultimo),
+        agronomo_id=None,
+        tipo=MantenimientoTecnico.TipoMantenimiento.REVISION,
+        prioridad=OrdenTrabajo.Prioridad.ALTA,
+        fecha_creacion=hoy,
+        fecha_programada=hoy,
+        descripcion=_descripcion_de_la_orden(comando, ultimo),
+        equipos=[actuador],
     )
-    orden.hardware.add(actuador)
     if tecnico.is_active:
         notificaciones.notificar(
             tecnico,
@@ -198,6 +229,28 @@ def _previo(actor, orden_id):
     return fila
 
 
+def _bloquear_hasta_los_equipos(actor, cuentas_ids, invernadero_id, sistema_ids, equipo_ids):
+    """Los tres primeros niveles del orden de bloqueo del mantenimiento (docs/patrones/bloqueos.md, «IoT: mantenimiento manual»), siempre ``FOR NO KEY UPDATE`` y dentro de ``transaction.atomic()``: las cuentas
+    (una consulta, por ``id``; después, que ``actor`` siga activo) → el invernadero (y que ``actor`` lo opere: si no, ``fuera_de_alcance``) → los sistemas y los equipos, cada grupo por ``id``. La usan cancelar y
+    planificar un mantenimiento. Devuelve ``(invernadero, sistemas, equipos)``."""
+    list(Usuario.objects.select_for_update(no_key=True).filter(pk__in=set(cuentas_ids)).order_by("pk"))
+    _actor_sigue_activo(actor)
+    invernadero = api_alertas.bloquear_invernadero_para_alertas(invernadero_id)
+    if not puede_operar(actor, invernadero):
+        raise _error_de_alcance(actor, invernadero)
+    sistemas = list(SistemaIoT.objects.select_for_update(no_key=True).filter(pk__in=sistema_ids).order_by("pk"))
+    equipos = list(Hardware.objects.select_for_update(no_key=True).filter(pk__in=equipo_ids).order_by("pk"))
+    return invernadero, sistemas, equipos
+
+
+def _avisar_al_tecnico(tecnico, actor, texto):
+    """El aviso al Técnico de una orden (cancelada o planificada), solo si su cuenta está activa (extensión 9a de PROD-CNL-ORD; extensión 2b de IOT-PNF-MNT). ``texto`` es una función sin argumentos que devuelve
+    ``(título, detalle)``: así no se arma el texto de un aviso que no se manda."""
+    if tecnico.is_active:
+        titulo, detalle = texto()
+        notificaciones.notificar_a_varios([tecnico], titulo, detalle, excluir=actor)
+
+
 def resumen_de_cancelacion_de_mantenimiento(actor, orden_id):
     """Paso 4d y 6 de PROD-CNL-ORD para un mantenimiento: lo que muestra la ventana «Cancelar orden». No escribe ni bloquea. Quien solo consulta (el Gerente con un Agrónomo activo) recibe
     ``PermissionDenied``; una orden que ya no está «a realizar», ``orden_no_pendiente``."""
@@ -228,13 +281,7 @@ def cancelar_mantenimiento(actor, orden_id, motivo):
     equipo_ids = sorted(MantenimientoTecnico.hardware.through.objects.filter(mantenimientotecnico_id=orden_id).values_list("hardware_id", flat=True))
     sistema_ids = sorted(set(Hardware.objects.filter(pk__in=equipo_ids).values_list("sistema_id", flat=True)))
     with transaction.atomic():
-        list(Usuario.objects.select_for_update(no_key=True).filter(pk__in={actor.pk, previo["tecnico_id"]}).order_by("pk"))
-        _actor_sigue_activo(actor)
-        invernadero = api_alertas.bloquear_invernadero_para_alertas(previo["invernadero_id"])
-        if not puede_operar(actor, invernadero):
-            raise _error_de_alcance(actor, invernadero)
-        list(SistemaIoT.objects.select_for_update(no_key=True).filter(pk__in=sistema_ids).order_by("pk"))
-        equipos = list(Hardware.objects.select_for_update(no_key=True).filter(pk__in=equipo_ids).order_by("pk"))
+        _invernadero, _sistemas, equipos = _bloquear_hasta_los_equipos(actor, {actor.pk, previo["tecnico_id"]}, previo["invernadero_id"], sistema_ids, equipo_ids)
         orden = MantenimientoTecnico.objects.select_related("invernadero", "tecnico").get(pk=orden_id)
         if orden.estado_orden != A_REALIZAR:
             raise _error_general(ORDEN_YA_NO_PENDIENTE, "orden_no_pendiente")
@@ -246,9 +293,7 @@ def cancelar_mantenimiento(actor, orden_id, motivo):
             if error.codigo == "orden_no_pendiente":
                 raise _error_general(ORDEN_YA_NO_PENDIENTE, "orden_no_pendiente") from error
             raise
-        if orden.tecnico.is_active:  # extensión 9a: sin Técnico activo no se avisa
-            titulo, detalle = ordenes_de_produccion.texto_de_cancelacion(orden, motivo, actor)
-            notificaciones.notificar_a_varios([orden.tecnico], titulo, detalle, excluir=actor)
+        _avisar_al_tecnico(orden.tecnico, actor, lambda: ordenes_de_produccion.texto_de_cancelacion(orden, motivo, actor))  # extensión 9a: sin Técnico activo no se avisa
         datos = {"cancelada_desde": "iot", "equipos_de_la_orden": [referencia(equipo) for equipo in equipos]}
         if resultado.alertas_resueltas:
             datos["alertas_resueltas"] = [referencia(alerta) for alerta in resultado.alertas_resueltas]

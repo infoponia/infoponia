@@ -98,8 +98,7 @@ como límite conocido (estudiante, 29/11/2026).
 
 | ID | Título | App | Estado | Depende de / espera | Archivo |
 |---|---|---|---|---|---|
-| IOT-08a | Planificar y consultar mantenimientos técnicos (IOT-PNF-MNT, IOT-CNS-MNT) | iot (y una migración en core) | pendiente | IOT-07, COM-05a2, COM-04a | `iot/IOT-08a-planificar-y-consultar-mantenimiento.md` |
-| IOT-08b | Concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento (IOT-CNC-MNT) | iot (y migraciones en core, produccion y contabilidad) | pendiente | IOT-08a, CON-04a, CON-05 | `iot/IOT-08b-concretar-mantenimiento.md` |
+| IOT-08b | Concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento (IOT-CNC-MNT) | iot (y migraciones en core, produccion y contabilidad) | pendiente | CON-04a, CON-05 (IOT-08a, hecha) | `iot/IOT-08b-concretar-mantenimiento.md` |
 
 ## Tareas hechas antes del traspaso (18/11/2026)
 

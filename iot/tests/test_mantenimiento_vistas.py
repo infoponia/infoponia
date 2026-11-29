@@ -10,6 +10,7 @@ from django.urls import reverse
 from core.models import Notificacion
 from core.tests.fabricas import crear_capataz
 from iot.models import Actuador, Comando, MantenimientoTecnico
+from iot.servicios import alertas_iot
 from iot.tests import fabricas
 from iot.tests.test_iot_rsv_cmd_mantenimiento import AHORA, Escena
 from maestros.tests.fabricas import crear_agronomo, crear_capataz_activo
@@ -27,7 +28,11 @@ class Base(Escena, TestCase):
         super().setUp()
         Actuador.objects.filter(pk=self.actuador.pk).update(estado_hardware="fuera_de_servicio")
         Comando.objects.filter(pk=self.comando.pk).update(estado_comando="fallido", resuelto_en=AHORA)
-        self.orden = fabricas.mantenimiento_tecnico(self.norte, self.tecnico, [self.actuador], descripcion_orden="CMD-1 · Encender no se ejecutó en 4 intentos.")
+        # IOT-08a: el aviso «la alerta sigue activa» de la ventana de cancelar solo sale si la orden tiene su alerta activa; esta es una automática, con la suya.
+        self.alerta_fallida = alertas_iot.asegurar_alerta_iot(
+            self.norte.pk, self.sistema, "iot_comando_fallido", f"hw:{self.actuador.pk}", "norte/extractor · Encender no se ejecutó", hardware=self.actuador
+        ).alerta
+        self.orden = fabricas.mantenimiento_tecnico(self.norte, self.tecnico, [self.actuador], alerta=self.alerta_fallida, descripcion_orden="CMD-1 · Encender no se ejecutó en 4 intentos.")
         self.client.force_login(self.laura)
 
     def url(self, nombre, *args):

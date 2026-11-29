@@ -3,7 +3,7 @@
 
 from django.urls import path
 
-from iot import views, views_comandos, views_hardware, views_monitoreo, views_reglas, views_sistema
+from iot import views, views_comandos, views_hardware, views_mantenimiento, views_monitoreo, views_reglas, views_sistema
 
 app_name = "iot"
 
@@ -39,6 +39,11 @@ urlpatterns = [
     path("hardware/<int:equipo_id>/reactivar/", views_hardware.hardware_reactivar, name="hardware_reactivar"),
     path("hardware/<int:equipo_id>/ordenes/<int:orden_id>/cancelar/", views_hardware.hardware_cancelar_orden, name="hardware_cancelar_orden"),  # IOT-07
     path("hardware/<int:equipo_id>/baja/", views_hardware.hardware_baja, name="hardware_baja"),
+    # IOT-08a: Mantenimiento técnico manual (IOT-PNF-MNT, IOT-CNS-MNT; la cancelación desde la ficha de la orden)
+    path("mantenimientos/", views_mantenimiento.mantenimientos, name="mantenimientos"),
+    path("mantenimientos/planificar/", views_mantenimiento.mantenimiento_planificar, name="mantenimiento_planificar"),
+    path("mantenimientos/<int:orden_id>/", views_mantenimiento.mantenimiento_ficha, name="mantenimiento_ficha"),
+    path("mantenimientos/<int:orden_id>/cancelar/", views_mantenimiento.mantenimiento_cancelar, name="mantenimiento_cancelar"),
     # IOT-01: Tipos de actuador
     path("tipos/", views.tipos, name="tipos"),
     path("tipos/nuevo/", views.tipo_nuevo, name="tipo_nuevo"),
