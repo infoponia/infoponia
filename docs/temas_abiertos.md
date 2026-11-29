@@ -1081,3 +1081,14 @@ Diferencias con la documentación:
 7. **Quedaron afuera de «obligatorios juntos»** (decisión del estudiante): la fecha de «Poner fuera de servicio» (viene cargada) y el medio de pago de «Cancelar compra-venta» (depende de que haya cobro: repetiría una regla del servicio).
 8. **Pruebas con `--keepdb`:** la numeración de órdenes de la base de pruebas se acumula entre corridas completas y, pasadas unas diez, un código llega a 5 dígitos. Tres pruebas existentes comprobaban exactamente 4 (`test_com_reg_cbr.py`, `test_modelos_cobranza.py`, `test_prod_asg_stk.py`) y pasaron a `\d{4,5}` a pedido del estudiante.
    Si aparece otra, recrear la base de pruebas (`--noinput`, sin `--keepdb`).
+
+## Abiertos desde el lote de mantenimiento técnico manual (29/11/2026, D-111)
+
+| Tema | Qué falta | Cuándo |
+|---|---|---|
+| Orden de trabajo genérica (sin hija) | `OrdenTrabajo` no es abstracta en el modelo, pero ningún caso de uso crea una sin hija (por ejemplo, una limpieza). **Límite conocido** por elección del estudiante (29/11/2026): alcanzan «sector fuera de servicio» (PROD-PNR-FDS) y «Otro evento» de la bitácora (PROD-REG-EVT). Hay que dejarlo escrito en el informe como límite | Informe final |
+| ~~D-111, a validar~~ | ~~Los puntos que se apartan de CU-05 y CU-06 preliminares~~ **Validados por el estudiante el 29/11/2026** (puntos 5, 9, 10 y 13, con la cuenta nueva 5.1.08) | — |
+| D-112, a validar | Cómo se agrupan las acciones de «Producción»: Envasado aparte dentro de «Nueva orden», el lote existente en «Nuevo registro», la bandeja del Capataz sin cambios | Antes de UI-10 |
+| Textos para «CU extendidos» | IOT-PNF-MNT, IOT-CNS-MNT e IOT-CNC-MNT completos; la marca de la regla 7 de IOT-MOD-HDW; los dos temas abiertos resueltos de PROD-CNL-ORD; la línea de la etapa 1 de IOT-RSV-CMD | Ya (D-111 aprobada) |
+| pendientes_MD | La cuenta 5.1.08 en el plan (MD-118); R056 de 1 a 0..1 del lado del mantenimiento; el tipo de evento «Mantenimiento técnico» de la bitácora; las reglas «un equipo en una sola orden a realizar», «calibración solo sensores» y «el reemplazo reserva una unidad del insumo del equipo» (R072) | Ya (D-111 aprobada) |
+| Historial del Técnico | El Técnico ve solo lo «a realizar» (en su Inicio); lo concretado lo ve el Agrónomo en la pestaña «Mantenimiento» | Mejora futura |

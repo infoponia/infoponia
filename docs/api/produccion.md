@@ -231,6 +231,13 @@ viene.
 Pruebas en `produccion/tests/test_reservas_nucleo.py` (las tres funciones: cada efecto, cada error, sin transacción, que no auditan). Los
 filtros por tipo y lo demás de la tabla de PRD-01 **no** se vuelven a probar: ya tienen sus pruebas en PRD-01.
 
+### El mantenimiento técnico manual (IOT-08a e IOT-08b, D-111)
+
+`iot` usa estas funciones **sin cambiarlas** para un mantenimiento (`tipo_orden = mantenimiento`): `reservas.reservar` al planificar (los
+repuestos, IOT-08a), y `consumos.registrar_consumo_de_orden` y `consumos.cerrar_reserva` al concretar (IOT-08b; sección 10). Lo único que
+`iot` suma en `produccion` es el valor `mantenimiento` de `Bitacora.TipoEvento` con su restricción y su lugar en `bitacora.TIPOS_DE_FILTRO`
+(IOT-08b). La bandeja, las listas y `cancelar_orden` siguen sin mostrar ni aceptar mantenimientos (D-79, punto 1).
+
 ## 10. Lo que COM-04a deja hecho para la concreción de una entrega (D-68, punto 3)
 
 Lo escribe **COM-04a**, en su única migración de `produccion`, aunque lo use **COM-06a** (COM-CNC-ENT): así `produccion` recibe todos sus

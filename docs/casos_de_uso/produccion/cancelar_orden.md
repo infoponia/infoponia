@@ -373,11 +373,16 @@ Baja: algunas cancelaciones por mes en cada invernadero, más las que se ejecuta
    (sectores fuera de servicio, cancelaciones o resoluciones de contratos). A confirmar con el Jardín Botánico.
 
 Temas abiertos
-- Estado del hardware en mantenimiento: si Planificar Mantenimiento técnico (CU-05) cambia el estado del hardware (por
+- ~~Estado del hardware en mantenimiento: si Planificar Mantenimiento técnico (CU-05) cambia el estado del hardware (por
    ejemplo, a «en mantenimiento»), este caso de uso debe devolverlo a su estado anterior. Hoy el modelo no define los
-   valores de estadoHardware. Hay que resolverlo al especificar CU-05.
-- Alerta que originó un mantenimiento: un mantenimiento puede originarse en una alerta por comando fallido (R048).
-   ¿Esa alerta sigue activa al cancelarse el mantenimiento? Hay que resolverlo con CU-05 y CU-06.
+   valores de estadoHardware. Hay que resolverlo al especificar CU-05.~~ **Resuelto el 29/11/2026 (D-111, punto 5):** no
+   hay estado «en mantenimiento». Planificar (IOT-PNF-MNT) solo saca de servicio los equipos si el actor lo pide, y al
+   cancelar el equipo conserva su estado (extensión 8e y postcondición j de este caso de uso, como en D-73); se vuelve a
+   activar con IOT-MOD-HDW.
+- ~~Alerta que originó un mantenimiento: un mantenimiento puede originarse en una alerta por comando fallido (R048).
+   ¿Esa alerta sigue activa al cancelarse el mantenimiento? Hay que resolverlo con CU-05 y CU-06.~~ **Resuelto:** al
+   cancelar, sigue activa (D-73, punto 4); al concretar, se resuelve si el actuador quedó funcionando (IOT-CNC-MNT, regla 8;
+   D-111, punto 10). Hay que pasarlo a «CU extendidos».
 - Período de suministro sin reservas: si la cosecha cancelada era la única reserva de un período y PROD-ASG-STK no
    cubre nada, el período queda sin reservas y COM-PNF-ENT nunca planifica su entrega. ¿Debe Planificar Cosecha por
    Contrato volver a intentar cubrirlo en su ejecución diaria? Es el mismo caso que deja PROD-CNC-CSC (extensión 13a).

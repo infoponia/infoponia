@@ -358,8 +358,9 @@ El fotoperíodo usa un código propio porque su origen es el sensor y no una lec
 
 ## MantenimientoTecnico (IOT-07)
 
-Hija de `produccion.OrdenTrabajo` **sin** `ConCapataz` (D-53). En esta ronda solo la crea InfoPonia al fallar un comando
-(IOT-RSV-CMD, extensión 4b). Planificarla y concretarla son CU-05 y CU-06, de la etapa 2 (fuera de la ronda; D-73).
+Hija de `produccion.OrdenTrabajo` **sin** `ConCapataz` (D-53). En la ronda «IoT 1» solo la crea InfoPonia al fallar un comando
+(IOT-RSV-CMD, extensión 4b). Desde la ronda «IoT 2» (D-111) también la planifica el Agrónomo o el Gerente (IOT-PNF-MNT, IOT-08a) y la
+concreta el Técnico (IOT-CNC-MNT, IOT-08b): `docs/casos_de_uso/iot/mantenimiento_manual.md`.
 
 | Atributo | Valores | Nota |
 |---|---|---|
@@ -371,7 +372,10 @@ Hija de `produccion.OrdenTrabajo` **sin** `ConCapataz` (D-53). En esta ronda sol
 | R047 | Técnico | 1 | `tecnico`, FK a `core.Tecnico`, `PROTECT` |
 | R057 | Hardware | 1..\* | `hardware`, `ManyToManyField` a `Hardware` |
 | R048 | Alerta | 0..1 – 0..1 | `alerta`, `OneToOneField` nulo a `maestros.Alerta` |
-| R056, R135 | Bitácora, Consumo | — | Etapa 2 (concretar el mantenimiento) |
+| R046 | Agrónomo (del padre) | 0..1 | `agronomo` del padre: el actor si planifica un Agrónomo; nulo en la automática y si planifica el Gerente (D-111, punto 2) |
+| R056 | Bitácora | 0..1 (el modelo dice 1: pendientes_MD) | `registro_bitacora`, `OneToOneField` nulo a `produccion.Bitacora`, `PROTECT`, `related_name="mantenimiento_tecnico"` (IOT-08b). Lo llena la concreción con un registro de tipo `mantenimiento`; una orden a realizar o cancelada no tiene (D-111, punto 11) |
+| R135 | Consumo | 0..\* | Por `produccion.Consumo.orden` (la FK genérica a `OrdenTrabajo` de D-68, punto 3), `related_name="consumos_de_orden"`: un consumo por repuesto usado al concretar (IOT-08b; D-111, punto 12) |
+| R138 | ReservaInsumo (del padre) | 0..\* | `reservas` del padre: los repuestos que reserva IOT-PNF-MNT (IOT-08a; D-111, punto 6) |
 
 `OrdenTrabajo.Tipo` ya tiene `mantenimiento` desde PRD-01 (D-67, punto 1). La orden automática: `agronomo` nulo, `invernadero` el del sistema, prioridad `alta`, fecha
 programada hoy y la descripción con el comando, la acción, los intentos y el último resultado. Los nombres en el código (`related_name`, la
@@ -442,6 +446,6 @@ tiene la sección 8.24.
 | 5 | `unidadMedidaSensor`, `requiereValor` | Atributos del diagrama | Derivados (MD-101, MD-103): no se guardan |
 | 6 | R053 | `Alerta → Telemetría` | En `AlertaIot`, no en una columna de `Telemetria` (D-72) |
 | 7 | Capacidad | MD-103: «clase de catálogo» | Tablas `Capacidad` y `ComandoCatalogo` por migración; las unidades, constantes en el código |
-| 8 | R056, R135 | Bitácora y consumo del mantenimiento | Etapa 2 (D-73) |
+| 8 | R056, R135 | Bitácora y consumo del mantenimiento | ~~Etapa 2 (D-73)~~ IOT-08b (D-111, puntos 11 y 12): `registro_bitacora` y `Consumo.orden` |
 | 9 | Telemetria | El modelo no dice si dos lecturas del mismo sensor pueden tener la misma fecha y hora | Índice único `(sensor, medida_en)` (D-74, punto 6) |
 | 10 | AlertaIot | El caso de uso pide resolver «no registrado» sin mensajes recientes, y nada guarda cuándo llegó el último | `AlertaIot.ultimo_mensaje_en` (D-76, punto 3) |

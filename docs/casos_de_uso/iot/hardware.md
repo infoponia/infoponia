@@ -123,7 +123,7 @@ e. Se creó un log de auditoría con usuario, rol, fecha, hora, identificador de
 
 6. El cambio del rango de calibración rige desde la próxima lectura: no vuelve a evaluar las lecturas anteriores.
 
-7. Volver a activar un equipo fuera de servicio se hace a mano con este caso de uso, por ejemplo cuando el equipo vuelve a funcionar sin un mantenimiento formal. Cuando exista Concretar Mantenimiento técnico, un mantenimiento exitoso también lo hará, y esta vía manual se mantiene.
+7. Volver a activar un equipo fuera de servicio se hace a mano con este caso de uso, por ejemplo cuando el equipo vuelve a funcionar sin un mantenimiento formal. Cuando exista Concretar Mantenimiento técnico, un mantenimiento exitoso también lo hará, y esta vía manual se mantiene. *(Desde el 29/11/2026, D-111: lo hace Concretar Mantenimiento Técnico, IOT-CNC-MNT, cuando el Técnico marca el equipo «Quedó funcionando»; tarea IOT-08b, `mantenimiento_manual.md`. Hay que pasarlo a «CU extendidos».)*
 
 8. Al volver a activar un equipo fuera de servicio, el Sistema muestra las órdenes de mantenimiento a realizar que lo incluyen, y por cada una el actor elige cancelarla o mantenerla. Si la orden incluye otros equipos que siguen fuera de servicio, no se ofrece cancelarla. La cancelación sigue a Cancelar Orden: libera las reservas, si las hubiera.
 
@@ -287,6 +287,8 @@ de aplicación:
   - Ficha (regla 6): insumo, fecha de instalación, calibración o estado informado y compatibilidad, sus alertas activas y las reglas activas
     que lo usan (**IOT-06**), sus órdenes de mantenimiento (**IOT-07**) y el historial de comandos (**IOT-05**). D-25: lo que todavía no existe
     no se muestra.
+    **IOT-08a** (D-111): cada código de orden enlaza a la ficha de la orden, y la sección suma «Planificar mantenimiento» si quien mira opera
+    el IoT y el equipo se puede incluir (regla 5 de IOT-CNS-MNT, `mantenimiento_manual.md`).
 - **Conexión con `maestros` (IOT-02).** `IotConfig.ready()` registra:
   - `registrar_impedimento_de_baja_de_sector`: código `hardware_activo` si el sector tiene equipos no dados de baja; texto «Tiene {n}
     equipo(s) del sistema IoT: {lista}.», `como_resolver` «Quitales el sector o dalos de baja desde IoT · Hardware.» (regla 3 de

@@ -17,6 +17,8 @@ Actualizado: 28/11/2026 (UI-06 en rama; UI-05 mergeada, #109; UI-03 mergeada, #1
 ## Siguiente
 
 - Rondas A0 aprobadas: Contabilidad 1–2, Compras 1, Estadísticas 1 (D-84–D-93). Orden: `docs/tareas/orden_de_implementacion.md`.
+- **Mantenimiento técnico manual (D-111, aprobada el 29/11/2026):** IOT-08a y después IOT-08b, antes de UI-08h (`docs/tareas/README.md`, ronda «IoT 2»).
+- **UI-10** (cabecera de «Producción» con tres acciones y «volver» en la bitácora; D-112, a validar): antes de UI-08d.
 - USR-09b y AUD-02. Retirar `eliminar_ejercicio_sin_apertura` después de correrlo en producción.
 - Procesos: `proceso_diario` (D-56; pasos 5, 10, 20, 25, 27, 30, 33, 35, 40, 50, 60–63) en el cron `infoponia-proceso-diario` (6:00) y `revision_iot` (D-71) en `infoponia-revision-iot` (cada 5 min, suspendido salvo presentaciones); dos crons (D-108).
 

@@ -185,7 +185,7 @@ b. Existe al menos un comando pendiente de un actuador de ese sistema.
       - es de tipo «revisión», porque la causa de la falla no se conoce: puede ser el actuador, el cableado o el nodo;
       - tiene prioridad alta, fecha programada igual a la fecha actual y no tiene Agrónomo (R046 en 0..1);
       - se asigna al Técnico del invernadero (R134), aunque esté inactivo, porque se reasigna al asignar otro (regla 3 de 8.22). El modelo tiene un único Técnico por invernadero, así que no hay que elegir un «técnico disponible»;
-      - en la etapa 1 no reserva repuestos. Cuando exista Planificar Mantenimiento técnico, la orden automática sigue sus reglas;
+      - en la etapa 1 no reserva repuestos. Cuando exista Planificar Mantenimiento técnico, la orden automática sigue sus reglas; *(29/11/2026, D-111: Planificar Mantenimiento Técnico, IOT-PNF-MNT, no cambia la orden automática: se sigue creando sin repuestos, la regla «un equipo en una sola orden a realizar» es la misma de 4b.4b, y el Técnico la concreta con IOT-CNC-MNT, donde puede declarar repuestos usados; `mantenimiento_manual.md`)*;
       - si el invernadero no tiene ningún Técnico asignado, o si el actuador ya tiene una orden a realizar, no se crea. (Extensiones 4b, 4b.4a y 4b.4b)
   - **Alerta «comando fallido»:** con origen en el actuador (R052), asociada a la orden de mantenimiento si se creó (R048). La recibe el Agrónomo del invernadero o, si no tiene un Agrónomo activo, el Gerente. Es de severidad crítica y se notifica por correo una sola vez, dentro de los 5 minutos siguientes, por la revisión periódica. *(corregido el 22/11/2026, D-71: antes decía «al generarse»)* No se resuelve a mano: se resuelve cuando el actuador vuelve a «activo». (Extensión 4b)
   - **Ejecución:** un comando ejecutado confirma que el actuador funciona: el actuador deja de estar «sin confirmar» y se resuelve su alerta «dispositivo sin actividad». Si la acción no cambió nada en el equipo, porque ya estaba en ese estado, el nodo la informa igual como ejecutada. Si el nodo informa el estado en que quedó el actuador, ese pasa a ser su estado informado (IOT-ENT-INF). (Paso 5)
@@ -197,7 +197,7 @@ b. Existe al menos un comando pendiente de un actuador de ese sistema.
 
   - **Cambios de modelo pendientes de registrar en pendientes_MD:**
 
-      - MantenimientoTecnico.tipoMantenimiento pasa a lista de valores: revisión / reparación / calibración / reemplazo / mantenimiento general. Una orden de calibración solo incluye sensores, y una de reemplazo reserva una unidad del insumo del equipo (R072). El detalle se especifica en Planificar Mantenimiento técnico;
+      - MantenimientoTecnico.tipoMantenimiento pasa a lista de valores: revisión / reparación / calibración / reemplazo / mantenimiento general *(el detalle quedó especificado el 29/11/2026 en IOT-PNF-MNT, reglas 5 y 6, D-111)*. Una orden de calibración solo incluye sensores, y una de reemplazo reserva una unidad del insumo del equipo (R072). El detalle se especifica en Planificar Mantenimiento técnico;
       - Alerta.nivelSeveridad toma los valores crítica, advertencia e informativa, que fija el tipo de alerta (se conserva el atributo que ya existe en el modelo). La severidad indica la importancia de la alerta; la urgencia de lo que hay que hacer la expresa la prioridad de la orden de trabajo, que es otro concepto;
       - Alerta.tipoAlerta suma «configuración incompatible»;
       - marca de acción incompatible por actuador (asociación entre Actuador y Accion);

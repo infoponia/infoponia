@@ -30,3 +30,15 @@ el núcleo contable primero; Estadísticas, último, porque solo lee lo que ya e
 **Paralelismo.** 1 a 4 y 5 a 8 pueden empezar ya, en dos líneas paralelas: la contable y la de compras (la orden de compra no asienta).
 Se juntan en 9 (la recepción necesita CON-02) y 10 (el pago necesita además USR-11). 12 a 14 pueden ir apenas esté 2; 15 y 16 esperan a Comercial, y si 2 llega antes
 que cada tarea de Comercial, esa tarea ya trae su asiento (D-92 punto 9). 17 a 19 van últimas; 19 espera a COM-08c.
+
+## Después de las tres rondas: el mantenimiento técnico (D-111)
+
+| # | Tarea | Qué entrega | Depende de | Ronda | Lote | Archivo |
+|---|---|---|---|---|---|---|
+| 21 | IOT-08a | Planificar y consultar mantenimientos técnicos | IOT-07 (hecha) | IoT 2 | Mantenimiento | `iot/IOT-08a-planificar-y-consultar-mantenimiento.md` |
+| 22 | IOT-08b | Concretar un mantenimiento técnico (con asiento en la cuenta nueva 5.1.08) | 21, 14 y 20 (hechas) | IoT 2 | Mantenimiento | `iot/IOT-08b-concretar-mantenimiento.md` |
+
+**Con la revisión de interfaz (D-109, D-110).** 21 y 22 van **antes de UI-08h** (el sistema de diseño de `iot`), para que esa subtarea
+ordene también sus pantallas. Pueden ir en paralelo con UI-04, UI-07 y UI-09 si no tocan los mismos archivos de `iot`
+(`_inicio_mantenimientos.html`, la ficha del equipo y `_pestanas.html`): revisalo al empezar y, si coinciden, primero la que esté más
+avanzada.

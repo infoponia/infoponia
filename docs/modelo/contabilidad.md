@@ -152,6 +152,7 @@ consulta (CON-CNS-PCT). Mejora futura: ABM de cuentas.
 | 5.1.05 | Indemnizaciones por Resolución de Contratos | Resultado negativo | deudor |
 | 5.1.06 | Diferencias de Inventario de Insumos | Resultado negativo (**puede quedar acreedora**) | deudor |
 | 5.1.07 | Gastos Generales | Resultado negativo | deudor |
+| 5.1.08 | Gastos de Mantenimiento de Hardware | Resultado negativo | deudor |
 
 Rubros del árbol: 1 «Activo», 2 «Pasivo», 3 «Patrimonio neto», 4 «Ingresos», 5 «Egresos»; subrubros: 1.1 «Activo corriente», 2.1 «Pasivo
 corriente», 3.1 «Capital», 4.1 «Ingresos operativos», 5.1 «Egresos operativos».
@@ -160,10 +161,10 @@ corriente», 3.1 «Capital», 4.1 «Ingresos operativos», 5.1 «Egresos operati
 positivo, acreedor (Haber − Debe). Un saldo contrario a su naturaleza **se marca** en el libro (por ejemplo, la cuenta 5.1.06).
 **5.1.03 «Gastos de Producción»** cierra la parte de gastos de MD-90; **3.1.01 «Capital Inicial»** es el haber de las cargas iniciales
 (MD-119). **2.1.02 «Indemnizaciones a Pagar»** es el haber de la multa por resolución de un suministro (MD-123); la agregó
-Ezequiel el 23/11/2026 (faltaba en H5/H6/H7). La descripción de cada cuenta (regla 3 de CON-CNS-PCT: para qué se usa y qué casos de uso la mueven) **no es una columna**: es el diccionario `DESCRIPCION_DE_CUENTA` de `contabilidad/cuentas.py` (texto de `docs/casos_de_uso/contabilidad/plan_de_cuentas.md`), así reabrir un caso de uso no necesita una migración. Constantes en el código: `contabilidad/cuentas.py` (`CAJA`, `BANCO`, `DEUDORES_POR_VENTAS`, `INSUMOS_EN_STOCK`,
+Ezequiel el 23/11/2026 (faltaba en H5/H6/H7). **5.1.08 «Gastos de Mantenimiento de Hardware»** es el debe de los repuestos usados al concretar un mantenimiento técnico (CU-06; D-111, punto 13; aprobada el 29/11/2026): la suma IOT-08b con una migración de datos de `contabilidad`; hasta que esa tarea se mergee, el plan tiene 19 cuentas. La descripción de cada cuenta (regla 3 de CON-CNS-PCT: para qué se usa y qué casos de uso la mueven) **no es una columna**: es el diccionario `DESCRIPCION_DE_CUENTA` de `contabilidad/cuentas.py` (texto de `docs/casos_de_uso/contabilidad/plan_de_cuentas.md`), así reabrir un caso de uso no necesita una migración. Constantes en el código: `contabilidad/cuentas.py` (`CAJA`, `BANCO`, `DEUDORES_POR_VENTAS`, `INSUMOS_EN_STOCK`,
 `PRODUCTOS_EN_PROCESO`, `PRODUCTOS_TERMINADOS`, `PROVEEDORES`, `INDEMNIZACIONES_A_PAGAR`, `CAPITAL_INICIAL`, `VENTAS`, `INDEMNIZACIONES_POR_ATRASO`,
 `OTROS_INGRESOS`, `COSTO_DE_PRODUCCION_VENDIDA`, `PERDIDAS_POR_MERMAS`, `GASTOS_DE_PRODUCCION`, `INDEMNIZACIONES_POR_INCUMPLIMIENTO`,
-`INDEMNIZACIONES_POR_RESOLUCION`, `DIFERENCIAS_DE_INVENTARIO`, `GASTOS_GENERALES`).
+`INDEMNIZACIONES_POR_RESOLUCION`, `DIFERENCIAS_DE_INVENTARIO`, `GASTOS_GENERALES` y, desde IOT-08b, `GASTOS_DE_MANTENIMIENTO_DE_HARDWARE`).
 
 ## OrigenDocumento
 
