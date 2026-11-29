@@ -1,10 +1,11 @@
 {% extends "core/base_con_sesion.html" %}{% load iconos %}
-{% comment %}«Bitácora» (PRD-03, PROD-CNS-BIT, `bitTab`): página completa. Recibe «invernaderos» (los que puede consultar la cuenta, también los de baja), «invernadero_id» y, con uno elegido, lo de `contexto_de_la_consulta`
+{% comment %}«Bitácora» (PRD-03, PROD-CNS-BIT, `bitTab`; UI-10, D-112 punto 5: con su «volver» a «Producción»): página completa. Recibe «invernaderos» (los que puede consultar la cuenta, también los de baja), «invernadero_id» y, con uno elegido, lo de `contexto_de_la_consulta`
 («pagina», «tipos», «valores», «consulta», «puede_registrar», «error_de_filtro»). El invernadero se elige con un GET común (funciona sin JavaScript); si hay uno solo, viene elegido (regla 1). Los registros, los filtros y la
 paginación están en «_bitacora_listado.html», que también usa la pestaña de la ficha del invernadero.{% endcomment %}
 {% block titulo %}Bitácora · InfoPonia{% endblock %}
 {% block contenido %}
 <div class="page">
+  <a class="back" href="{% url 'produccion:ordenes' %}">{% icono "back" 14 %} Producción</a>
   <div class="page-h"><h1>Bitácora</h1>{% if puede_registrar %}<span class="spacer"></span><a class="btn btn-ghost" href="{% url 'produccion:registrar_evento' %}?invernadero={{ invernadero_id }}">{% icono "plus" 15 %} Registrar evento</a> <a class="btn btn-primary" href="{% url 'produccion:registrar_aplicacion' %}?invernadero={{ invernadero_id }}">{% icono "plus" 15 %} Registrar aplicación</a>{% endif %}</div>
   {% if not invernaderos %}
   <div class="empty"><b>No hay invernaderos para consultar</b><span>La bitácora se consulta de un invernadero por vez.</span></div>

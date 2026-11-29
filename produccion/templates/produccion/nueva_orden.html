@@ -1,0 +1,22 @@
+{% extends "core/base_con_sesion.html" %}{% load iconos %}
+{% comment %}«Nueva orden» (UI-10, D-112 punto 2): el selector de las órdenes que el Agrónomo puede planificar, con el componente `bigopt` de «Nuevo registro». No está en el prototipo: se armó con
+lo que ya existe (D-61). Recibe «entradas» (las de `comercial`, D-64 punto 11): «Cosecha» solo si trae `planificar_cosecha` y «Envasado» solo si trae `envasado`. El Gerente no llega acá (404). Todo se escapa.{% endcomment %}
+{% block titulo %}Nueva orden · InfoPonia{% endblock %}
+{% block contenido %}
+<div class="page narrow">
+  <a class="back" href="{% url 'produccion:ordenes' %}">{% icono "back" 14 %} Producción</a>
+  <div class="page-h"><h1>Nueva orden</h1><div class="sub">Elegí qué orden vas a planificar.</div></div>
+  <div class="bigopt">
+    <a class="opt" href="{% url 'produccion:nueva_siembra' %}"><span class="ico">{% icono "sprout" 20 %}</span><span class="t"><b>Siembra</b><span>Sembrar una variedad en sectores libres de un invernadero, con sus insumos reservados.</span></span>{% icono "right" 16 %}</a>
+    <a class="opt" href="{% url 'produccion:nueva_transicion' %}"><span class="ico">{% icono "move" 20 %}</span><span class="t"><b>Transición de etapa</b><span>Pasar las plantas de un lote a su etapa siguiente.</span></span>{% icono "right" 16 %}</a>
+    {% if entradas.planificar_cosecha %}<a class="opt" href="{{ entradas.planificar_cosecha }}"><span class="ico">{% icono "cut" 20 %}</span><span class="t"><b>Cosecha</b><span>Cosechar un lote que llegó a la maduración.</span></span>{% icono "right" 16 %}</a>{% endif %}
+  </div>
+  {% if entradas.envasado %}
+  <h2 style="margin:24px 0 12px">Órdenes que ya existen</h2>
+  <div class="bigopt">
+    <a class="opt" href="{{ entradas.envasado }}"><span class="ico">{% icono "truck" 20 %}</span><span class="t"><b>Envasado</b><span>Reservar los envases de las entregas a realizar.</span></span>{% icono "right" 16 %}</a>
+  </div>
+  {% endif %}
+  <p class="hint" style="margin-top:16px">Las entregas y las cosechas de los contratos las planifica InfoPonia sola.</p>
+</div>
+{% endblock %}

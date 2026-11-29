@@ -58,8 +58,11 @@ class RecorridoDeLoteExistenteTests(PlanDeCuentasMixin, ConDatosDeInventario, Te
 
         # --- Paso 1 (PROD-REG-LTE, precondición a y extensión 2a): quién ve la acción ---
         cliente.force_login(e.agronomo)
-        self.assertIn("Registrar lote existente", cliente.get(reverse("produccion:ordenes")).content.decode())
+        # UI-10 (D-112 puntos 1, 3 y 7): la acción se mudó de la cabecera de «Producción» a «Nuevo registro» (`produccion:registrar`), con la misma condición.
+        self.assertIn(URL, cliente.get(reverse("produccion:registrar")).content.decode())
+        self.assertNotIn("Registrar lote existente", cliente.get(reverse("produccion:ordenes")).content.decode())
         cliente.force_login(gerente)
+        self.assertEqual(cliente.get(reverse("produccion:registrar")).status_code, 404)  # el Gerente no ve «Nuevo registro»
         self.assertNotIn("Registrar lote existente", cliente.get(reverse("produccion:ordenes")).content.decode())
         self.assertEqual(cliente.get(URL).status_code, 404)  # D-30: el Gerente no ve la pantalla
         cliente.force_login(e.capataz)
@@ -161,7 +164,7 @@ class RecorridoDeLoteExistenteTests(PlanDeCuentasMixin, ConDatosDeInventario, Te
 
         # --- Hecho cuando: concretada una siembra normal, la acción desaparece y no vuelve; la pantalla lo explica y una carga a mano se rechaza ---
         lote_activo(e, cantidad=5)
-        self.assertNotIn("Registrar lote existente", cliente.get(reverse("produccion:ordenes")).content.decode())
+        self.assertNotIn(URL, cliente.get(reverse("produccion:registrar")).content.decode())
         self.assertIn("No hay invernaderos donde cargar un lote existente", cliente.get(URL).content.decode())
         rechazada = cliente.post(URL, {**datos, "accion": "confirmar", "firma": resumen.context["firma"]})
         self.assertIn("invernadero", rechazada.context["errores"])
