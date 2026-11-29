@@ -1,6 +1,6 @@
 {% load iconos %}{% comment %}El panel de monitoreo (IOT-CNS-LEC): lo que se refresca. Es un ``<div id="panel">`` que lleva SUS PROPIOS ``hx-get`` (con el invernadero y el período), ``hx-trigger`` y ``hx-swap="outerHTML"``:
 al reemplazarse a sí mismo, la respuesta vuelve a traerlos y el refresco no se detiene. El disparador espera 30 s, solo con la pestaña visible, y NO refresca mientras haya un ``<details>`` abierto en el
-panel (los parámetros): así no se cierra lo que la persona abrió. Los selectores (invernadero y período) están afuera. Recibe «panel», «filas_de_alertas», «grupos_de_parametros», «elegido», «periodo» y «es_gerente».
+panel (los parámetros): así no se cierra lo que la persona abrió. Los selectores (invernadero y período) están afuera. Recibe «panel», «filas_de_alertas», «grupos_de_parametros», «elegido», «periodo», «es_gerente» y «hay_lecturas».
 Nunca ``|safe`` sobre texto de una persona: lo único que se marca como seguro es el SVG de ``iot/graficos.py``, que escapa lo que lleva.{% endcomment %}
 <div id="panel"{% if panel.sistema %} hx-get="{{ url_del_panel }}" hx-trigger="every 30s [document.visibilityState === 'visible' && !document.querySelector('#panel details[open]')]" hx-swap="outerHTML"{% endif %}>
 {% if not panel.sistema %}
@@ -55,28 +55,35 @@ Nunca ``|safe`` sobre texto de una persona: lo único que se marca como seguro e
     <div class="card-h"><h2>{% icono "activity" 16 %} Sensores</h2></div>
     <div class="card-b">
       {% if panel.resumido %}<p class="xs muted" style="margin-bottom:12px">Más de 24 horas: se grafica el promedio de cada hora (línea) y su mínimo y máximo (franja), con los resúmenes horarios.</p>{% endif %}
+      {# UI-07 (UX-13): un solo aviso si ningún sensor tiene lecturas (`hay_lecturas`, de la vista: la misma para la página y para el refresco), y las tarjetas sin «—», «hace…» ni recuadro vacío por sensor. #}
+      {% if panel.grupos and not hay_lecturas %}<div class="alert alert-info sensores-vacio">{% icono "info" 16 %}<div>Todavía no llegaron lecturas del nodo.</div></div>{% endif %}
+      <div class="sensores">
       {% for g in panel.grupos %}
-      <section class="gcard" aria-label="{{ g.nombre }}">
-        <div class="gh"><b>{{ g.nombre }}</b><span class="xs muted">{{ g.tarjetas|length }} sensor{{ g.tarjetas|length|pluralize:",es" }}</span>
+      <section class="sgrupo" aria-labelledby="sgrupo-{{ g.variable }}" style="--n:{{ g.tarjetas|length }}">
+        <div class="sgrupo-h"><h3 id="sgrupo-{{ g.variable }}">{{ g.nombre }}</h3><span class="xs muted">{{ g.tarjetas|length }} sensor{{ g.tarjetas|length|pluralize:",es" }}</span>
           {% if g.con_problema %}<span class="status-badge status-danger">{{ g.con_problema }}{% if g.variable == "nivel_solucion" %} en nivel bajo{% else %} con problema{% endif %}</span>{% endif %}
           <span class="spacer"></span>{% if g.subtitulo %}<span class="umb">{{ g.subtitulo }}</span>{% endif %}</div>
-        <div class="gb"><div class="sensgrid">{% for t in g.tarjetas %}
+        <div class="sensgrid">{% for t in g.tarjetas %}
           <div class="sens{% if t.situacion.tono == "neutral" %} muted-card{% endif %}">
             <div class="sh"><span class="id">{{ t.sensor.identificador_equipo }}</span><span class="xs muted">{% if t.sensor.sector %}{{ t.sensor.sector.nombre_sector }}{% else %}General{% endif %}</span>
               {% if t.sector_fuera_de_servicio and t.situacion.clave != "sector_fuera_de_servicio" %}<span class="status-badge status-neutral">Sector fuera de servicio</span>{% endif %}
               <span class="spacer"></span><span class="status-badge status-{{ t.situacion.tono }}">{{ t.situacion.texto }}</span></div>
+            {% if hay_lecturas %}
             <div class="big">{{ t.texto_del_valor }}</div>
             {% if t.ultima_lectura %}<div class="xs muted" title="{{ t.ultima_lectura.medida_en|date:'d/m/Y H:i' }}">hace {{ t.hace }}</div>{% endif %}
             {% if t.grafico %}{{ t.grafico }}{% else %}<div class="spark empty nivel{% if t.situacion.clave == "nivel_bajo" %} bad{% endif %}">{{ t.texto_del_nivel }}</div>{% endif %}
+            {% endif %}
             {% if t.fotoperiodo %}<div class="fotline">{% icono "clock" 14 %}<span>{{ t.fotoperiodo.texto }}</span><span class="spacer"></span>
               {% if t.fotoperiodo.estado == "incompleto" %}<span class="status-badge status-neutral">Incompleto</span>
               {% elif t.fotoperiodo.estado == "sin_umbral" %}<span class="status-badge status-neutral">Sin umbral</span>
               {% elif t.fotoperiodo.estado == "en_rango" %}<span class="status-badge status-ok">En rango</span>
               {% elif t.fotoperiodo.estado == "fuera_de_rango" %}<span class="status-badge status-danger">Fuera de rango</span>{% endif %}</div>{% endif %}
           </div>{% endfor %}
-        </div></div>
+        </div>
       </section>
-      {% empty %}<div class="muted">No hay sensores registrados en este invernadero.</div>{% endfor %}
+      {% endfor %}
+      </div>
+      {% if not panel.grupos %}<div class="muted">No hay sensores registrados en este invernadero.</div>{% endif %}
     </div>
   </div>
 

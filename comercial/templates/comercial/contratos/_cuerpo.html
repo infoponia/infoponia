@@ -2,7 +2,7 @@
 resumen a la derecha. Es lo que redibuja HTMX en cada cambio de un selector (`calcular/`): solo los selectores y los botones lo piden, NUNCA un campo de
 texto, de número o de fecha mientras se tipea (.claude/rules/interfaz.md). Sin JavaScript, cada cambio se manda con «Actualizar». Los pasos están bloqueados
 hasta completar el anterior (criterio de interfaz del plan). Recibe «f» (el cálculo de `datos_del_formulario`), «datos», «cliente_q», «encontrados»,
-«busco_sin_resultado», «puede_registrar», «motivo», «es_gerente», «url_para_volver», «hay_variedades_cargadas», «errores_generales» y «aviso_de_stock».{% endcomment %}
+«busco_sin_resultado», «puede_registrar», «motivo», «es_gerente», «url_para_volver», «hay_variedades_cargadas», «errores_generales» y «aviso_de_stock» y «monto_calculado» (UI-07, UX-28: sin calcular, «—» y «Se calcula al tocar «Actualizar»» en vez de «$ 0,00»; la ayuda se ve una vez, en el resumen, y en cada renglón la leen los lectores de pantalla).{% endcomment %}
 {% url 'comercial:compra_venta_calcular' as url_calcular %}
 {% if errores_generales %}
 <div class="alert alert-danger" role="alert" style="margin-bottom:14px"{% llevar_vista_una_vez %}>{% icono "x" 16 %}<div>{% for mensaje in errores_generales %}{{ mensaje }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div></div>
@@ -139,7 +139,7 @@ hasta completar el anterior (criterio de interfaz del plan). Recibe «f» (el c�
               {% if fila.errores.precio %}<div class="err"{% llevar_vista_una_vez %}>{{ fila.errores.precio }}</div>
               {% elif fila.variedad and fila.precio_propuesto is None %}<div class="hint">Nunca se vendió: ingresá el precio.</div>
               {% elif fila.precio_propuesto is not None %}<div class="hint">Último precio: {{ fila.precio_propuesto|pesos }}</div>{% endif %}</td>
-            <td class="right nowrap mono">{{ fila.subtotal|pesos }}</td>
+            <td class="right nowrap mono">{{ fila.subtotal|pesos }}{% if fila.subtotal is None and not fila.renglon.vacio %}<span class="sr"> Se calcula al tocar «Actualizar».</span>{% endif %}</td>
             <td class="right"><button class="btn btn-ghost btn-sm" type="submit" name="quitar" value="{{ fila.renglon.indice }}" aria-label="Quitar este renglón" hx-post="{{ url_calcular }}" hx-target="#cuerpo-cv" hx-swap="innerHTML show:none" data-sin-envio-en-curso>Quitar</button></td>
           </tr>
           {% endfor %}
@@ -160,7 +160,8 @@ hasta completar el anterior (criterio de interfaz del plan). Recibe «f» (el c�
       <dt>Entrega</dt><dd>{% if datos.modalidad == "retiro" %}Retiro{% elif datos.modalidad == "envio" %}Envío{% else %}<span class="muted">—</span>{% endif %}{% if f.fecha %} · {{ f.fecha|date:"d/m/Y" }}{% endif %}</dd>
       <dt>Variedades</dt><dd>{{ f.cargadas|length }}</dd>
     </dl>
-    <div class="monto"><span>Monto estimado</span><b class="mono">{{ f.monto_estimado|pesos }}</b></div>
+    <div class="monto"><span>Monto estimado</span><b class="mono">{% if monto_calculado %}{{ f.monto_estimado|pesos }}{% else %}—{% endif %}</b></div>
+    {% if not monto_calculado and puede_registrar %}<p class="hint">Se calcula al tocar «Actualizar».</p>{% endif %}
     <p class="hint">Al confirmar se reserva el stock y se programan las cosechas necesarias. El cliente paga al recibir.</p>
     {% if not puede_registrar %}
     <div class="alert alert-warn" role="status">{% icono "warn" 16 %}<div>{{ motivo }}</div></div>

@@ -1,4 +1,4 @@
-{% extends "comercial/cliente/base.html" %}{% load iconos comercial vista %}
+{% extends "comercial/cliente/base.html" %}{% load iconos comercial vista estaticos %}
 {% comment %}Confirmar la recepción de una entrega, para el cliente (COM-CNF-ENT pasos 2 a 6; `VIEWS.portal` y `VIEWS.cnf` del prototipo; D-61): la entrega con sus cantidades, precio, monto, total y vencimiento (nunca las plantas perdidas ni los
 costos), el aviso de revisión de un faltante (2b) y de retraso, y la respuesta: «recibí y estoy conforme», «recibí pero tengo quejas» o «no recibí». `paso == "resumen"` es el paso 4 (o 3b.2) con la advertencia de que el enlace
 no podrá volver a usarse. Sin JavaScript: una página, el resumen y un POST. Recibe «datos», «url», «respuesta», «quejas», «errores», «generales», «paso», «resumen» y «ocultas».{% endcomment %}
@@ -67,6 +67,7 @@ no podrá volver a usarse. Sin JavaScript: una página, el resumen y un POST. Re
   </dl>
 </section>
 
+<script src="{% static_v 'comercial/js/confirmacion.js' %}" defer></script>
 <form method="post" action="{{ url }}" novalidate class="portal-form">
   {% csrf_token %}
   <input type="hidden" name="accion" value="revisar">

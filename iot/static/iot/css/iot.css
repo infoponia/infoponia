@@ -35,11 +35,14 @@
 .resumen dd{margin:0;font-weight:550;overflow-wrap:anywhere}
 @media (max-width:760px){.resumen dl{grid-template-columns:1fr}}
 /* IOT-04: panel de monitoreo (estilo de «Diseño v2»; guía: monitoreo, sensCard y spark del prototipo). Los grupos de sensores no se pliegan: el botón del prototipo no se implementa. */
-.gcard{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;background:#fff}
-.gcard .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
-.gcard .gh .umb{font-size:12.5px;color:var(--muted-foreground)}
-.gcard .gb{padding:14px}
-.sensgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+/* UI-07 (UX-13): una tarjeta por variable, y las variables comparten la fila según cuántos sensores tengan (`--n` lo pone la plantilla). A 360 px, una por fila. */
+.sensores{display:flex;flex-wrap:wrap;gap:16px 12px;align-items:flex-start}
+.sensores-vacio{margin-bottom:14px}
+.sgrupo{flex:var(--n,1) 1 calc(var(--n,1)*280px + (var(--n,1) - 1)*12px + 30px);min-width:0;max-width:100%;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.sgrupo-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
+.sgrupo-h h3{margin:0;font-size:14px;font-weight:650}
+.sgrupo-h .umb{font-size:12.5px;color:var(--muted-foreground)}
+.sensgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;padding:14px}
 .sens{border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;background:#fff}
 .sens.muted-card{background:var(--subtle)}
 .sens .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}

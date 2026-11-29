@@ -166,6 +166,9 @@ def _contexto(request, datos, errores=None):
         "hay_variedades_cargadas": any(r.variedad_id.strip() for r in datos.renglones),
         "errores_generales": (formulario.errores or {}).get(NO_CAMPO, []),
         "aviso_de_stock": MENSAJE_DE_STOCK in (formulario.errores or {}).get(NO_CAMPO, []),
+        # D-109 punto 10 y UX-28: solo presentación, no recalcula nada (regla de INV-02). El monto estimado está calculado cuando hay al menos un renglón cargado y todos los cargados tienen
+        # subtotal (cantidad y precio válidos en este redibujo); si no, la pantalla muestra «—» y «Se calcula al tocar «Actualizar»», no un «$ 0,00» que el resumen de confirmación contradice.
+        "monto_calculado": bool(formulario.cargadas) and all(fila.subtotal is not None for fila in formulario.cargadas),
     }
 
 

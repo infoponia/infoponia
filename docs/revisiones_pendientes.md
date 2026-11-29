@@ -1578,3 +1578,29 @@ Los 20 pasos son los de «Verificación a mano» de `docs/tareas/iot/IOT-08a-pla
 - [ ] 18. **Celular, 360 px (opcional).** Con las herramientas del navegador a 360 px de ancho: la barra de siete pestañas se **desliza hacia los costados dentro de su caja** y la página **no** se ensancha; la lista se ve como tarjetas con el rótulo de cada dato; el formulario y el resumen se leen cómodos, con los botones a ancho completo o apilados; la ficha del Técnico, sin desborde.
 - [ ] 19. **La orden automática (opcional, con Node-RED en «Fallar cada intento»).** Que un comando se agote: la lista muestra la orden con origen «Automática»; su ficha dice «La planificó: InfoPonia» y trae el enlace «Ver la alerta «comando fallido»»; al cancelarla, la ventana **sí** dice «La alerta «comando fallido» sigue activa…».
 - [ ] 20. **Navegador real.** Abrí `http://127.0.0.1:8000/` en una **ventana privada** (sin sesión), iniciá sesión como Laura y recorré el paso 7 **enviando los formularios hasta el final** («Ver resumen» y «Planificar»), también desde el celular o a 360 px. Después volvé a abrir la lista: la orden tiene que estar. Si aparece una página «Prohibido (403)» o «Verificación CSRF fallida», o un error en la consola (F12), avisá: lo más probable es un encabezado que el cliente de Django no puede ver. Fijate también que, al cambiar el tipo, la pantalla **no salte** ni te robe el foco.
+
+## UI-07 · Tarea UI-07 (portal del cliente por partes, monto de la compra-venta y Monitoreo por variable)
+
+Los 21 pasos son los de «Verificación a mano» de `docs/tareas/core/UI-07-portal-compra-venta-e-iot.md` (ahí está el detalle, con los datos a crear). Las pruebas ya comprobaron lo que entrega el servidor; acá se mira lo que hace JavaScript, el ancho (1366 px y 360 px) y el refresco. Con `CORREO_CONSOLA=1` para tomar el enlace del portal de la terminal.
+
+- [ ] 1. Portal con JavaScript (ventana privada): sin elegir, ni «Quejas» ni «No recibí» a la vista; «conforme», nada; «con quejas», solo «Quejas»; «no recibí», solo el motivo; sin saltos.
+- [ ] 2. Portal «con quejas» hasta el final (navegador real): resumen, «Cambiar la respuesta» (vuelve con «Quejas» a la vista), envío, «Gracias» con los `SR-…` y el acuse en la terminal; sin 403 ni error de CSRF.
+- [ ] 3. Portal con el motivo de una queja vacío: error junto al campo, vista llevada al error, «Quejas» a la vista y lo elegido marcado.
+- [ ] 4. Portal «No recibí» hasta el final: la entrega sigue «No confirmada» y el Gerente tiene su alerta crítica.
+- [ ] 5. Portal sin JavaScript (obligatorio): las dos partes a la vez, elegir no cambia nada, se completa solo la que corresponde y se envía hasta el final.
+- [ ] 6. (Opcional) Portal con Narrador: con «conforme» no lee «Quejas» ni «No recibí»; con «con quejas», lee «Quejas».
+- [ ] 7. Nueva compra-venta vacía: «Monto estimado» en «—» con «Se calcula al tocar «Actualizar».»; en ningún lugar «$ 0,00».
+- [ ] 8. Elegir variedad y escribir cantidad `30` y precio `1500,50`: el subtotal y el monto siguen en «—»; la pantalla no se mueve ni da errores.
+- [ ] 9. «Actualizar»: subtotal y monto `$ 45.015,00`, sin la ayuda; «Revisar y registrar» dice el mismo monto.
+- [ ] 10. Cantidad `treinta` y «Actualizar»: error en el renglón y monto en «—».
+- [ ] 11. Límite conocido: cambiar la cantidad de 30 a 40 sin «Actualizar» deja el monto viejo; la ventana de «Revisar y registrar» dice el real. Decidir si alcanza.
+- [ ] 12. «Agregar variedad» con otra variedad sin cantidad: monto en «—» (no la suma del primer renglón) y la ayuda una sola vez; mirar a 360 px si conviene verla en cada renglón.
+- [ ] 13. Por rol: el Gerente ve lo mismo; el Agrónomo, por la dirección escrita a mano, ve «403».
+- [ ] 14. (Opcional) Compra-venta sin JavaScript: «Actualizar» recarga la página con el monto.
+- [ ] 15. Monitoreo con el nodo sin comunicarse (1366 px): un solo «Todavía no llegaron lecturas del nodo.»; las tres variables en tarjetas lado a lado, con identificador, sector y «Sin confirmar»; sin «—» grande ni recuadros por sensor.
+- [ ] 16. Lo mismo a 360 px: una variable por fila, sin barra horizontal, los textos largos se parten.
+- [ ] 17. Con lecturas (`docs/api/nodo/escenarios.md`, escenario 1): el aviso desaparece solo en el refresco de 30 s; valores, «hace N minutos» y gráficos; a 1366 px las variables comparten fila y a 360 px, una por fila.
+- [ ] 18. Con algunas lecturas: sin el aviso general; el sensor sin dato conserva «Sin lecturas en este período».
+- [ ] 19. El refresco no cierra «Parámetros IoT» abierto; «Actualizar» y el cambio de período redibujan el panel sin recargar.
+- [ ] 20. Por rol: el Gerente que mira «Norte» ve lo mismo; Capataz y Vendedor, por la dirección, ven «403».
+- [ ] 21. (Opcional) Narrador: los rótulos de variable se leen como encabezados de tercer nivel bajo «Sensores».
