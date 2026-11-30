@@ -1605,6 +1605,16 @@ Los 21 pasos son los de «Verificación a mano» de `docs/tareas/core/UI-07-port
 - [ ] 20. Por rol: el Gerente que mira «Norte» ve lo mismo; Capataz y Vendedor, por la dirección, ven «403».
 - [ ] 21. (Opcional) Narrador: los rótulos de variable se leen como encabezados de tercer nivel bajo «Sensores».
 
+## QA-01 · Tarea QA-01 (etiqueta de migración y contadores de cinco dígitos o más)
+
+Los 5 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-01-higiene-de-pruebas.md` (ahí está el detalle). Sin pantallas: no hay «navegador real».
+
+- [ ] 1. `python manage.py test core.tests.test_usr_ini_ses --keepdb --parallel --exclude-tag migracion`: 47 pruebas, OK (antes eran 49).
+- [ ] 2. `python manage.py test core.tests.test_usr_ini_ses --tag migracion --noinput` (sin `--parallel`): 2 pruebas, OK (unos 3 a 4 minutos).
+- [ ] 3. `python manage.py test comercial.tests.test_prod_asg_stk comercial.tests.test_com_reg_cbr comercial.tests.test_modelos_cobranza --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion`: OK.
+- [ ] 4. `git diff --stat`: solo los 4 archivos de pruebas de «Permitido», 5 líneas agregadas y 4 borradas entre los cuatro.
+- [ ] 5. En los «Checks» de la PR: la tanda paralela ya no corre `MigracionEmailTests`; el paso `--tag migracion` corre 2 pruebas más y queda en verde.
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
 - [ ] 1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b.

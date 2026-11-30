@@ -14,7 +14,7 @@ from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
-from django.test import TestCase, TransactionTestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings, tag
 from django.urls import resolve, reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -612,6 +612,7 @@ class UsrIniSesVistaTests(TestCase):
             self.assertNotContains(respuesta, "Jardín Botánico")
 
 
+@tag("migracion")  # QA-01 (H-07): mueve el esquema con MigrationExecutor; corre aparte, sin --parallel
 class MigracionEmailTests(TransactionTestCase):
     """SEG-01, D-19 y D-25: la migración que pasa los emails existentes a minúsculas.
 

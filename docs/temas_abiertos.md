@@ -1155,3 +1155,9 @@ Ya corregido en `docs/casos_de_uso/iot/mantenimiento_manual.md` («Correcciones 
 | `iot/api/vistas.py:61` | el largo del pedido (`Content-Length`) |
 
 (Las dos últimas filas y `reglas.py:502` / `comandos.py:789` las encontró un `grep` al arreglar lo de IOT-08a; no se verificó cuáles llegan realmente a un `int()` sin otra defensa.)
+
+## QA-01 (etiqueta de migración y contadores; 29/11/2026): lo que se implementó distinto de lo escrito
+
+1. **`--noinput` en el segundo comando de «Hecho cuando».** `python manage.py test core.tests.test_usr_ini_ses --tag migracion` pregunta si recrea `test_infoponia` cuando quedó una base de un `--keepdb`, y sin teclado falla con `EOFError`. Se corrió con `--noinput` (base `test_…`, D-101). Falta agregarlo al comando de la tarea (o a `.claude/rules/pruebas.md`).
+2. **Una `TransactionTestCase` sin etiqueta: `UsrAltUsrInvitacionEnvioTests`** (`core/tests/test_usr_alt_usr.py:1326`; D-35 y D-14: la invitación se envía fuera de la transacción). No mueve el esquema ni usa hilos, así que ni `concurrencia` ni `migracion` le cuadran, y la regla «Etiquetas» de `pruebas.md` dice que toda `TransactionTestCase` lleva una. A decidir: etiquetarla igual, precisar la regla («salvo las que no mueven el esquema ni usan hilos») o pasarla a `TestCase` (cambiaría lo que prueba).
+3. Sin otros anchos fijos de contador en `*/tests/`: las ~30 aserciones con `:04d` arman el esperado con el formato de producción y valen con más de 4 dígitos.
