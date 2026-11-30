@@ -21,6 +21,8 @@ from comercial.tests.fabricas import (
     escenario_comercial,
     verificar_invariantes_de_reservas,
 )
+from core import extensiones
+from core.extensiones import Identidad
 from core.models import Notificacion, RegistroAuditoria, Usuario
 from core.tests.fabricas import crear_gerente
 from inventario.tests.fabricas import ConDatosDeInventario
@@ -378,6 +380,21 @@ class ComCnsCvtVistaTests(BaseDeVistas):
         self.assertContains(pagina, self.propia.codigo)
         self.assertContains(pagina, "$ 1.000,00")
         self.assertNotContains(pagina, 'class="menu')
+
+    def test_d110_1_el_comprobante_lleva_la_franja_de_marca_con_el_nombre_y_los_colores(self):
+        """UI-09 (D-110 punto 1, papel 2): el comprobante imprimible, que no hereda del marco, lleva la franja superior con el nombre de la
+        organización y sus colores en un ``<style>``; sin colores la franja sale igual (con el color por defecto) y sin ``<style>`` de color."""
+        con_color = lambda: Identidad("Vivero Los Álamos", "#1A6B3C", None, ("#1A6B3C", "#445566", "", ""))
+        sin_color = lambda: Identidad("Vivero Los Álamos", "")
+        with mock.patch.object(extensiones, "_IDENTIDAD", [con_color]):
+            pagina = self.client.get(reverse("comercial:compra_venta_comprobante", args=[self.propia.pk])).content.decode()
+        self.assertIn('<div class="franja-marca">Vivero Los Álamos</div>', pagina)
+        self.assertIn("--marca:#445566", pagina)
+        self.assertIn("--primary:#1A6B3C", pagina)
+        with mock.patch.object(extensiones, "_IDENTIDAD", [sin_color]):
+            pagina = self.client.get(reverse("comercial:compra_venta_comprobante", args=[self.propia.pk])).content.decode()
+        self.assertIn('<div class="franja-marca">Vivero Los Álamos</div>', pagina)
+        self.assertNotIn("--marca:", pagina)
 
     def test_regla_la_ficha_del_cliente_muestra_sus_compra_ventas_y_la_lista_sus_contratos_vigentes(self):
         """COM-02 completa COM-01: la ficha del cliente lista sus compra-ventas (el Vendedor, solo las suyas) y la lista cuenta «Contratos vigentes»."""

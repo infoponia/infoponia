@@ -7,8 +7,10 @@ ficha. Calendario resumido (primera y última fecha, cantidad de entregas y tram
   <title>Comprobante {{ suministro.codigo }} · InfoPonia</title>
   <link rel="stylesheet" href="{% static_v 'core/css/infoponia.css' %}">
   <link rel="stylesheet" href="{% static_v 'comercial/css/comercial.css' %}">
+  {% include "core/_colores_de_la_organizacion.html" %}
 </head>
 <body class="comprobante">
+  {% include "core/_franja_de_marca.html" %}
   <main class="comprobante-hoja">
     <h1>Comprobante de suministro {{ suministro.codigo }}</h1>
     <p class="muted">Pactado el {{ suministro.fecha_realizacion|date:"d/m/Y" }}</p>

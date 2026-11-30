@@ -107,8 +107,10 @@ def secciones_de_inicio(usuario):
 # guardado (lo hace MAE-04); ``core`` la consulta sin conocerla.
 
 # El nombre, el color principal (``#RRGGBB`` o vacío) y la URL del logo de la organización. ``logo_url`` (USR-07, D-106 punto 15)
-# vale ``None`` por defecto, así las llamadas con dos valores, ``Identidad("Nombre", "#336699")``, siguen funcionando.
-Identidad = namedtuple("Identidad", "nombre color_principal logo_url", defaults=(None,))
+# vale ``None`` por defecto, así las llamadas con dos valores, ``Identidad("Nombre", "#336699")``, siguen funcionando. ``colores``
+# (UI-09, D-110 punto 6) es la tupla de los cuatro colores guardados (``""`` el que falta) y también vale ``None`` por defecto:
+# sin ella, el marco usa solo ``color_principal``.
+Identidad = namedtuple("Identidad", "nombre color_principal logo_url colores", defaults=(None, None))
 
 _IDENTIDAD = []
 

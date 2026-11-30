@@ -107,8 +107,14 @@ Tarea: **MAE-04**. Todo lo de este archivo se implementa, con estas decisiones d
   D-106 (puntos 10 a 15): cargar, cambiar y quitar en la pestaña «Organización»; auditoría «sin logo» / «con logo» /
   «logo nuevo»; se ve en el encabezado y en las pantallas sin sesión, no en los correos.
 - **Colores.** Hasta cuatro, formato `#RRGGBB`, opcionales; en orden: no se puede cargar el 2.º sin el 1.º ni el 3.º sin el 2.º
-  (regla 5). El primero tiñe el sistema (D-48). **El sistema no valida el contraste:** un color muy claro hace ilegible el texto
-  blanco de los botones (queda anotado en `docs/temas_abiertos.md`).
+  (regla 5). El primero tiñe el sistema (D-48). **Regla 5 bis (D-110, UI-09):** cada color cumple el papel que le toca y se mide contra los
+  fondos donde aparece: 1 principal (acción y navegación: 4,5:1 contra blanco, `--background`, `--subtle` y su versión suave, y con
+  texto blanco encima), 2 marca (cuadro del encabezado, avatar sin foto y franja de los comprobantes: 4,5:1 con texto blanco), 3 acento
+  (números de paso y punto de los indicadores: 4,5:1 contra blanco y su versión suave) y 4 fondo de marca (ingreso y portales: el texto se
+  lee encima con 4,5:1). Si un color no cumple, el perfil no se guarda (regla 7) y el campo muestra `color_sin_contraste` con una
+  propuesta del mismo tono. Avisos que no impiden guardar: el color 1 parecido al rojo de error y los colores 1 y 3 casi iguales. Un
+  color guardado antes que no cumple se muestra ajustado y se pide corregirlo al guardar. Los colores de estado, de etapa y del
+  texto nunca toman un color de la organización.
 - **Nombre de la organización.** Sale del perfil (D-48); sin perfil, de `NOMBRE_ORGANIZACION`. Cambia en el encabezado, los
   correos y las pantallas sin sesión, desde el pedido siguiente.
 - **Auditoría (D-36).** Acciones `modificacion_configuracion` y `modificacion_perfil`; en `cambios`, antes y después de cada

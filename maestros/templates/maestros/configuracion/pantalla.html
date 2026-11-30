@@ -1,9 +1,11 @@
-{% extends "core/base_con_sesion.html" %}
+{% extends "core/base_con_sesion.html" %}{% load estaticos %}
 {% comment %}«Configuración» del Gerente (ADM-MOD-CFG y ADM-MOD-ORG, VIEWS.config del prototipo). Dos pestañas, que son enlaces (cada una es una
 página y funciona sin JavaScript): «Parámetros operativos» y «Organización». Recibe «pestana» y «form» (y, en los parámetros,
 «advertencias»). Cada pestaña tiene su formulario y su botón «Guardar cambios».{% endcomment %}
 {% block titulo %}Configuración · {{ nombre_organizacion }}{% endblock %}
 {% block contenido %}
+<link rel="stylesheet" href="{% static_v 'maestros/css/colores.css' %}">
+<script src="{% static_v 'maestros/js/colores.js' %}" defer></script>
 <div class="page narrow">
   <div class="page-h"><h1>Configuración</h1></div>
   <div class="tabs" role="tablist" aria-label="Configuración">

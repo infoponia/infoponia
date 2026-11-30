@@ -9,6 +9,7 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from core import colores as colores_
 from core import extensiones, identidad, servicios
 from core.extensiones import Identidad
 from core.tests.fabricas import CLAVE, crear_gerente
@@ -173,3 +174,106 @@ class LogoDeLaIdentidadTests(TestCase):
         with mock.patch.object(extensiones, "_IDENTIDAD", [registrante]):
             for html in self.paginas():
                 self.assertNotIn('onerror="alert(1)"', html)
+
+
+class IdentidadConColoresTests(TestCase):
+    """UI-09 (D-110 puntos 5 y 6): ``Identidad`` suma ``colores`` (con ``None`` por defecto, al final) y ``core/identidad.py`` entrega los
+    cuatro ya listos para el CSS: la propuesta de ``core/colores.py`` en lugar de cada color guardado que no cumple, y ``None`` en los
+    que faltan."""
+
+    def con(self, *colores_guardados, principal=None):
+        """Un registrante falso con ``colores`` (y, si se indica, un ``color_principal`` distinto del primero)."""
+        tupla = tuple(colores_guardados) + ("",) * (4 - len(colores_guardados))
+        return mock.patch.object(extensiones, "_IDENTIDAD", [lambda: Identidad("Vivero", principal or tupla[0], None, tupla)])
+
+    def test_d110_identidad_con_dos_o_tres_valores_tiene_colores_none(self):
+        """D-110 punto 6: las llamadas de hoy, con dos o tres valores, siguen funcionando y ``colores`` vale ``None``."""
+        self.assertIsNone(Identidad("Nombre", "#336699").colores)
+        self.assertIsNone(Identidad("Nombre", "#336699", "https://x/logo.webp").colores)
+        completa = Identidad("Nombre", "#336699", None, ("#336699", "", "", ""))
+        self.assertEqual(completa.colores, ("#336699", "", "", ""))
+        self.assertEqual(Identidad._fields, ("nombre", "color_principal", "logo_url", "colores"))
+
+    def test_d110_6_sin_registrante_los_cuatro_colores_son_none(self):
+        """D-110 punto 6: sin identidad, la paleta del sistema: ningún color propio."""
+        with mock.patch.object(extensiones, "_IDENTIDAD", []):
+            self.assertEqual(tuple(identidad.colores_de_la_organizacion()), (None, None, None, None))
+
+    def test_d110_6_los_cuatro_colores_que_cumplen_salen_tal_cual(self):
+        """D-110 punto 6: con los cuatro colores buenos, salen en su orden y en mayúsculas (principal, marca, acento, fondo)."""
+        with self.con("#1A6B3C", "#445566", "#112233", "#e8f5ec"):
+            colores = identidad.colores_de_la_organizacion()
+        self.assertEqual(tuple(colores), ("#1A6B3C", "#445566", "#112233", "#E8F5EC"))
+        self.assertEqual((colores.principal, colores.marca, colores.acento, colores.fondo), tuple(colores))
+
+    def test_d110_6_los_colores_que_faltan_son_none(self):
+        """D-110 punto 6: el marco completa lo que falta en el CSS; acá un color sin cargar es ``None`` (no ``""``)."""
+        with self.con("#1A6B3C"):
+            self.assertEqual(tuple(identidad.colores_de_la_organizacion()), ("#1A6B3C", None, None, None))
+        with self.con("#1A6B3C", "#445566"):
+            self.assertEqual(tuple(identidad.colores_de_la_organizacion()), ("#1A6B3C", "#445566", None, None))
+
+    def test_d110_5_un_color_guardado_que_no_cumple_sale_con_la_propuesta(self):
+        """D-110 punto 5: el marco usa la propuesta de ``core/colores.py`` en lugar de cada color guardado que no cumple, según su papel."""
+        with self.con("#F1C40F", "#F1C40F", "#F1C40F", "#336699"):
+            colores = identidad.colores_de_la_organizacion()
+        self.assertEqual(colores.principal, colores_.propuesta("#F1C40F", "principal"))
+        self.assertEqual(colores.marca, colores_.propuesta("#F1C40F", "marca"))
+        self.assertEqual(colores.acento, colores_.propuesta("#F1C40F", "acento"))
+        self.assertEqual(colores.fondo, colores_.propuesta("#336699", "fondo"))
+        for papel, color in zip(("principal", "marca", "acento", "fondo"), colores):
+            self.assertTrue(colores_.cumple(color, papel), papel)
+
+    def test_d110_5_un_color_que_cumple_no_se_ajusta(self):
+        """D-110 punto 5: lo que cumple no se toca (``#2E7C32`` es la propuesta de ``#2E7D32`` y cumple)."""
+        with self.con("#2E7C32"):
+            self.assertEqual(identidad.colores_de_la_organizacion().principal, "#2E7C32")
+
+    def test_d110_5_color_principal_devuelve_el_ajustado_si_el_guardado_no_cumple(self):
+        """D-110 punto 6: ``color_principal()`` sigue existiendo y significa lo mismo, pero devuelve el ajustado si el guardado no cumple."""
+        with self.con("#F1C40F"):
+            self.assertEqual(identidad.color_principal(), colores_.propuesta("#F1C40F", "principal"))
+        with self.con("#1A6B3C"):
+            self.assertEqual(identidad.color_principal(), "#1A6B3C")
+
+    def test_d110_6_un_valor_que_no_es_rrggbb_no_pasa_a_ninguna_variable(self):
+        """D-48 y D-110 punto 6: lo que no es ``#RRGGBB`` se descarta (``None``), no se ajusta ni se escribe."""
+        malos = ("rojo", "#12345", "#1234567", "336699", "#33669g", "red;}</style><script>", None, 5)
+        for malo in malos:
+            with self.subTest(malo=malo), self.con("#1A6B3C", malo, malo, malo):
+                self.assertEqual(tuple(identidad.colores_de_la_organizacion()), ("#1A6B3C", None, None, None))
+
+    def test_d110_una_identidad_vieja_sin_colores_usa_su_color_principal(self):
+        """Una ``Identidad`` armada con dos valores (``colores`` es ``None``) da ``(color_principal, None, None, None)``."""
+        with mock.patch.object(extensiones, "_IDENTIDAD", [_registrante()]):
+            self.assertEqual(tuple(identidad.colores_de_la_organizacion()), ("#336699", None, None, None))
+            self.assertEqual(identidad.color_principal(), "#336699")
+
+    def test_d110_6_reutiliza_la_identidad_ya_consultada(self):
+        """Como los demás ayudantes: con ``registrada`` no vuelve a consultar el punto de extensión."""
+        registrada = Identidad("Vivero", "#1A6B3C", None, ("#1A6B3C", "#445566", "", ""))
+        with mock.patch.object(extensiones, "_IDENTIDAD", []):
+            self.assertEqual(tuple(identidad.colores_de_la_organizacion(registrada)), ("#1A6B3C", "#445566", None, None))
+            self.assertEqual(tuple(identidad.colores_de_la_organizacion(None)), (None, None, None, None))
+
+    def test_d110_6_el_contexto_trae_los_cuatro_colores_con_la_misma_consulta_unica(self):
+        """D-110 punto 6: el procesador de contexto pone ``colores_organizacion`` y ``color_principal`` (el ajustado), con una consulta por pedido."""
+        llamadas = []
+
+        def registrante():
+            llamadas.append(1)
+            return Identidad("Vivero", "#F1C40F", None, ("#F1C40F", "#445566", "", ""))
+
+        crear_gerente()
+        self.client.login(username="gerente@infoponia.com", password=CLAVE)
+        with mock.patch.object(extensiones, "_IDENTIDAD", [registrante]):
+            contexto = self.client.get(reverse("core:inicio")).context
+        self.assertEqual(len(llamadas), 1)
+        self.assertEqual(tuple(contexto["colores_organizacion"]), (colores_.propuesta("#F1C40F", "principal"), "#445566", None, None))
+        self.assertEqual(contexto["color_principal"], colores_.propuesta("#F1C40F", "principal"))
+
+    def test_d110_6_sin_sesion_el_contexto_tambien_trae_los_colores(self):
+        """Las pantallas sin sesión también se tiñen: el contexto trae los colores sin iniciar sesión."""
+        with self.con("#1A6B3C", "#445566"):
+            contexto = self.client.get(reverse("core:iniciar_sesion")).context
+        self.assertEqual(tuple(contexto["colores_organizacion"]), ("#1A6B3C", "#445566", None, None))

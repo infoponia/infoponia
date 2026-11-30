@@ -56,7 +56,7 @@ Copiados sin cambios de `docs/estado.md`, «Temas abiertos», el 18/11/2026. Act
 
 | Tema | Qué falta | Cuándo |
 |---|---|---|
-| Contraste del color principal de la organización | ADM-MOD-ORG deja elegir hasta cuatro colores y D-48 tiñe el sistema con el primero. Un color muy claro vuelve ilegible el texto blanco de los botones. Opciones: no validar (hoy), advertir al guardar, o calcular el color del texto según la luminosidad | Decidir antes de MAE-04 si se quiere más que «no validar» |
+| ~~Contraste del color principal de la organización~~ | ADM-MOD-ORG deja elegir hasta cuatro colores y D-48 tiñe el sistema con el primero. Un color muy claro vuelve ilegible el texto blanco de los botones. Opciones: no validar (hoy), advertir al guardar, o calcular el color del texto según la luminosidad | **Resuelto por D-110 y UI-09 (30/11/2026):** cada color cumple su papel, con propuesta del mismo tono |
 | Nombres de `colorTerciario` y `colorCuaternario` y de dos parámetros «provisionales» | El modelo los marca «a confirmar» | Sin fecha; se usan los nombres de la ficha |
 | Nota en `pendientes_CU` (Drive) sobre los asientos | Anotar: «los asientos contables de los seis CU (PROD-CNC-SMB, PROD-CNC-TRN, PROD-REG-MRM, PROD-PNR-FDS, CMP-AJT-STK, PROD-REG-APL) quedan fuera de la ronda Producción 1 (D-45) y se retoman cuando exista contabilidad». Claude no tiene permiso de edición sobre ese documento | Lo anota el estudiante |
 
@@ -151,7 +151,7 @@ Lo que el módulo `iot` necesitaba de lo ya documentado y lo que el estudiante d
 | D-29 contra el prototipo | `.btn-ghost` (contraste AA del borde) y los avisos breves (radio de 6 px, animaciones, posición abajo en menos de 760 px) conservan D-29 y difieren del prototipo. Decidir si D-29 se actualiza al aspecto v2 y se ajustan las pruebas `test_d29_` | Sin fecha |
 | Íconos | `core/templatetags/iconos.py` no estaba en «Permitido fuera de la app» de UI-01; se le agregaron los 20 íconos del prototipo que faltaban para que las tareas de la ronda no toquen `core`. Anotarlo como permitido en la tarea | Al validar UI-01 |
 | `.mnav` del prototipo | El prototipo la deja siempre oculta (su `display:none` va después de la media query). En el sistema se mostraba en menos de 760 px y UI-05 la reemplazó por el botón «Menú» (`<details>`). Corregir el prototipo | Sin fecha |
-| Color de la organización | Las variantes oscura y clara salen de `color-mix()` (D-48, ver arriba); si MAE-04 quiere otro cálculo o validar el contraste del color elegido, se decide ahí | MAE-04 |
+| ~~Color de la organización~~ | Las variantes oscura y clara salen de `color-mix()` (D-48, ver arriba); si MAE-04 quiere otro cálculo o validar el contraste del color elegido, se decide ahí | **Resuelto por D-110 y UI-09 (30/11/2026)** |
 | Revisión visual de UI-01 | No hubo navegador en la sesión: las pantallas de `core` (usuarios, auditoría, Mi perfil) conservan su HTML con los componentes v2 que ya usaban; falta confirmar a mano que ninguna se vea con el aspecto viejo | Revisión a mano de UI-01 |
 
 
@@ -205,7 +205,7 @@ Lo que el módulo `iot` necesitaba de lo ya documentado y lo que el estudiante d
 
 ## Abiertos desde MAE-04 (21/11/2026)
 
-- **Contraste del color principal:** el sistema no valida el contraste; un color muy claro hace ilegible el texto blanco de los botones (ADM-MOD-ORG; fuera de alcance de MAE-04).
+- ~~**Contraste del color principal:** el sistema no valida el contraste; un color muy claro hace ilegible el texto blanco de los botones (ADM-MOD-ORG; fuera de alcance de MAE-04).~~ **Resuelto por D-110 y UI-09 (30/11/2026).**
 - **Permisos explícitos fuera de «Límites»:** `core/tests/test_usr_ini_ses.py` (solo `test_d24…`, que ahora vacía el punto de extensión de identidad), `core/tests/urls_prueba_acceso.py` (una línea, `path("configuracion/", include("maestros.urls_configuracion"))`) y `config/urls.py` (una línea para `/configuracion/`). Quien agregue otra entrada del menú de `maestros` tiene que sumarla también a ese urlconf de prueba.
 - **Lo implementado distinto de lo escrito:** la entrada del menú se registra con `registrar_entrada` desde `ready()` (al final del menú del Gerente), no en `core/menu.py`; las rutas están en `maestros/urls_configuracion.py` (la tarea no fijaba la URL); la rama real es `feature/mae-04-configuracion-y-organizacion`.
 - **Decisiones de aplicación sin documento:** colores guardados en mayúsculas; error de orden de colores en el color cargado fuera de orden; opcional vacío como nulo en la auditoría; guardar sin cambios confirma igual el aviso; tope de cada parámetro igual al entero de la columna. Pasar a la ficha de `PerfilOrganizacion` y a ADM-MOD-ORG.
@@ -1229,3 +1229,15 @@ Ya corregido en `docs/casos_de_uso/iot/mantenimiento_manual.md` («Correcciones 
 6. **Sin verificar:** la fecha exacta del vencimiento del pago (paso 30), el texto y la fecha del aviso de entrega atrasada (paso 50) y la revisión IoT con Node-RED; la guía los marca «a verificar en vivo».
 7. **Pasos sin escena precargada:** 5, 27, 30, 33, 35 y 50 (el 35 por decisión del estudiante: reservaría stock de LS-1 y dejaría una cosecha pendiente en Sur). El motivo de cada uno está en el «Cierre» de DAT-03.
 8. **Heredados de DAT-02, vigentes:** `pactar_suministro` no recibe `hoy` (la carga tiene que correr el mismo día que se calcula HOY) y la decisión de la demo sigue en `D-01-demo.md` (la asignación del número real es del cierre de DAT-01).
+
+## UI-09 (los cuatro colores de la organización; 30/11/2026): lo que se implementó distinto de lo escrito
+
+1. **Valores por defecto de `:root`.** El paso 4 de la tarea pedía `--marca = var(--primary-dark)`, `--fondo-marca = var(--primary-soft)` y el punto de los indicadores en el acento también en `:root` «para que sin color todo se vea como hoy»: se contradecía (hoy el logo y el avatar usan el principal, el ingreso es gris y el punto es gris). Manda «sin colores, el sistema se ve exactamente como hoy»: en `:root` van los valores de hoy (`--marca` y `--acento` = `--primary`, `--acento-soft` = `--primary-soft`, `--fondo-marca` = `--background`, `--acento-punto` = `--border-strong`) y lo que completa D-110 punto 6 se escribe en el `<style>` del marco solo si hay al menos un color. Corregir el texto del paso 4 en el archivo de la tarea (decidido con el estudiante).
+2. **`modificar_perfil` devuelve `Resultado(perfil, advertencias)`**, como `modificar_configuracion` (antes devolvía la fila). Se adaptaron dos pruebas de logo.
+3. **Muestras «no casi iguales» (D-110 punto 8).** El contraste de 1,3:1 de `casi_iguales` no sirve para decidir si dos muestras del mismo papel se distinguen: los colores que cumplen un papel ocupan un rango corto de luminancia (principal y acento de 0 a 0,153, marca de 0 a 0,181 y fondo de 0,823 a 1), y caben a lo sumo 6 con 1,3:1 entre todos y ni siquiera 2 fondos. La prueba pide una distancia RGB mínima (40; 8 en el fondo) y al menos 5 familias de tono de 20°. El aviso de los colores 1 y 3 (D-110 punto 4) sigue con 1,3:1.
+4. **Variable nueva `--acento-punto`** (el punto de `.kpi .k::before`): D-110 dice que el punto usa el acento, pero «sin colores, como hoy» exige que siga gris.
+5. **Franja de marca solo en los comprobantes de contratos y suministros** (los dos documentos sueltos). Cobranza, rutas y solicitudes son pantallas dentro del marco, con el cuadro de marca en el encabezado: no llevan franja (decidido con el estudiante).
+6. **«Usar este color» sin JavaScript:** alcanza con el código propuesto escrito en el mensaje (con «#»); un enlace que recargue el formulario perdería lo escrito en los otros campos (opción que permitía la tarea).
+7. **Pruebas existentes cambiadas por la regla nueva** (ninguna se debilitó): colores de entrada `#2E7D32` y `#AABBCC` (no cumplen su papel) por `#1A6B3C` y `#445566`; `test_d48_el_color_secundario_no_tine_el_sistema` reescrita (el color 2 va solo a `--marca`); dos pruebas de logo usan `.perfil` del `Resultado`. Detalle en el «Cierre» de la tarea.
+8. **Sin verificar por código:** el aspecto, el JavaScript de las muestras y la vista previa, la impresión a PDF de la franja y los portales en un navegador (pasos de la «Verificación a mano»).
+9. **`docs/qa/matriz_trazabilidad.md` no se regeneró** con las pruebas nuevas de UI-09 (la corrida del comando es de quien cierre QA-06).

@@ -1,0 +1,27 @@
+/* Elegir los cuatro colores de la organización (UI-09, D-110 punto 8): las muestras, «Personalizado», «Sin color» y la vista previa.
+   Todo lo que necesita JavaScript lleva [data-solo-js] y `hidden`: sin JavaScript queda el campo del código, como siempre. */
+[data-solo-js][hidden]{display:none!important}
+.color-papel{border:0;padding:0;margin:0 0 22px;min-width:0}
+.color-papel legend{font-size:13px;font-weight:600;color:#2a333d;padding:0;margin-bottom:2px}
+.color-papel .hint{margin:0 0 8px}
+.color-muestras{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.color-muestra{width:34px;height:34px;border-radius:8px;border:1px solid rgba(16,24,40,.25);cursor:pointer;padding:0;position:relative;background:var(--muestra)}
+.color-muestra[aria-checked="true"]{outline:3px solid var(--foreground);outline-offset:2px}
+.color-muestra[aria-checked="true"]::after{content:"";position:absolute;inset:0;margin:auto;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.45)}
+.color-muestra:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.color-otros{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0}
+.color-otros label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;margin:0}
+.color-otros input[type=color]{width:44px;height:34px;padding:2px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;cursor:pointer}
+.color-codigo{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.color-codigo .color-cuadro{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);flex:none;background:repeating-linear-gradient(45deg,#fff 0 6px,#eee 6px 12px)}
+.color-codigo .field-input{max-width:180px}
+.color-propuesta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+/* Vista previa: se dibuja con las variables --pv-* de su contenedor (los valores válidos escritos; los demás, los del sistema). Corre solo en el navegador. */
+.color-previa{--pv-principal:var(--primary);--pv-marca:var(--primary);--pv-acento:var(--primary);--pv-fondo:var(--background);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:14px;background:var(--pv-fondo);display:grid;gap:10px}
+.color-previa-t{font-size:13px;font-weight:600;color:var(--foreground)}
+.color-previa-fila{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.pv-boton{background:var(--pv-principal);color:#fff;border-radius:var(--radius-sm);padding:8px 14px;font-size:13.5px;font-weight:550}
+.pv-enlace{color:var(--pv-principal);text-decoration:underline;text-underline-offset:2px;font-size:13.5px}
+.pv-logo{width:32px;height:32px;border-radius:9px;background:var(--pv-marca);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.pv-paso{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--pv-acento) 10%,#fff);color:var(--pv-acento);font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:center}
+.pv-nota{font-size:12.5px;color:var(--muted-foreground)}
