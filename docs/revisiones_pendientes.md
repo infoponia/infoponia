@@ -1671,6 +1671,19 @@ Los 8 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-06-matriz-
 - [ ] 7. Agregar una línea entre las dos marcas de «Revisión a mano de las diez primeras», correr el comando y ver que sigue ahí; deshacer.
 - [ ] 8. `python manage.py test core.tests.test_matriz_trazabilidad --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion`: 23 pruebas, OK.
 
+## QA-04 · Tarea QA-04 (ruta de salud para Render)
+
+Los 7 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-04-ruta-de-salud.md` (ahí está el detalle). **Todos después del despliegue en Render.** Sin formularios ni JavaScript: el paso 2, en una ventana privada, ya es el navegador real. **Aviso sobre Neon:** `/salud/base/` consulta la base; no la cargues en Render ni en un monitor cada 5 minutos o menos (lo mantendría despierto todo el mes), y si Neon dormía, el primer pedido tarda varios segundos.
+
+- [ ] 0. Antes de empezar, `DJANGO_ALLOWED_HOSTS` en Render incluye el dominio que usa Render (`<servicio>.onrender.com` y el propio, si lo hay).
+- [ ] 1. El despliegue de la rama mergeada figura como **Live** (todavía sin tocar «Health Check Path»).
+- [ ] 2. Ventana privada, `https://<tu-dominio>/salud/`: texto `ok`, sin pedir sesión y sin cambiar de dirección.
+- [ ] 3. Esa respuesta es solo `ok` (ni versión ni nombre de la organización) y F12 → Network → `salud/` trae `Cache-Control` con `no-store`.
+- [ ] 4. Ventana privada, `https://<tu-dominio>/salud/base/`: `ok` (con Neon dormido tarda unos segundos). Si dice `base no disponible`, esperar un minuto y recargar; si sigue, revisar `DATABASE_URL` y Neon.
+- [ ] 5. `http://<tu-dominio>/` y `http://<tu-dominio>/salud/` terminan en `https://…` (la redirección la hace el balanceador de Render) y `/salud/` muestra `ok`.
+- [ ] 6. Render → Settings → «Health Check Path» = `/salud/` (no `/salud/base/`); guardar y esperar el redespliegue.
+- [ ] 7. Ese despliegue termina en **Live** y el log muestra `GET /salud/ 200` (o `HEAD`), ya no `HEAD / 301`. Si queda **Failed**: vaciar el campo, guardar y avisar con el mensaje del log (causa probable: dominio que falta en `DJANGO_ALLOWED_HOSTS`).
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
 - [x] ~~1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b. Hecho el 30/11/2026: Neon ofrece `und-x-icu` y `es-x-icu` (proveedor `i`), PostgreSQL 17.12.~~
