@@ -1615,6 +1615,17 @@ Los 5 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-01-higiene
 - [ ] 4. `git diff --stat`: solo los 4 archivos de pruebas de «Permitido», 5 líneas agregadas y 4 borradas entre los cuatro.
 - [ ] 5. En los «Checks» de la PR: la tanda paralela ya no corre `MigracionEmailTests`; el paso `--tag migracion` corre 2 pruebas más y queda en verde.
 
+## QA-03 · Tarea QA-03 (pruebas generales de autorización por ruta)
+
+Los 6 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-03-pruebas-generales-de-autorizacion.md` (ahí está el detalle). Sin pantallas: no hay «navegador real».
+
+- [ ] 1. `python manage.py test core.tests.test_autorizacion_general --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion`: 9 pruebas, OK, unos 30 s.
+- [ ] 2. Confirmar que cada una de las 8 rutas de `RUTAS_SIN_ROLES` (`core/tests/datos/rutas_sin_roles.py`) es a propósito que no declare roles.
+- [ ] 3. Confirmar que ninguna de las 21 rutas de `RUTAS_PUBLICAS` debería exigir sesión.
+- [ ] 4. Comentar `@rol_requerido` de la vista `usuarios` (`core/views.py`): falla la prueba de «cada ruta declara sus roles» y nombra `core:usuarios`; devolver la línea y volver a pasar. Conservar el fin de línea del archivo (CRLF).
+- [ ] 5. Sacar `cliente:decision` de `RUTAS_PUBLICAS`: falla nombrándola; devolverla y volver a pasar.
+- [ ] 6. Leer la lista de 21 pares que reciben 403 de un servicio (en el «Cierre» de la tarea) y confirmar que ninguno es un hueco del decorador.
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
 - [ ] 1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b.
