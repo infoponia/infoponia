@@ -157,7 +157,12 @@ class IotCnlCmdServicioTests(fabricas.ConCatalogoIot, TestCase):
     def test_regla_2_justo_al_vencer_el_intento_ya_se_cancela(self):
         """D-78 punto 6: ``ultimo_intento_en + intervalo <= ahora`` (el límite inclusive)."""
         self.retirado_hace(60)
+        # QA-05, H-06: la prueba no comprobaba nada. Justo al vencer ya no falta nada (0 s) y el comando queda cancelado.
+        self.comando.refresh_from_db()
+        self.assertEqual(comandos.segundos_para_cancelar(self.comando, AHORA), 0)
         self.cancelar()
+        self.comando.refresh_from_db()
+        self.assertEqual(self.comando.estado_comando, "cancelado")
 
     def test_regla_2_dentro_de_la_espera_no_se_cancela_y_dice_cuanto_falta(self):
         """Regla 2: mientras el nodo puede estar ejecutándolo no se cancela, y el mensaje informa cuánto falta (60 − 20 = 40 s)."""

@@ -198,6 +198,10 @@ class ProdModSctServicioTests(ConDatosDeMaestros, TestCase):
         """PROD-MOD-SCT regla 4: solo cuando el invernadero queda sin sectores activos de ese tipo."""
         crear_sector(self.invernadero, "C-2", "germinacion")
         self.modificar(tipo_etapa_id=tipo_etapa("crecimiento").pk)
+        # QA-05, H-06: sin advertencia significa que el cambio se guardó sin pedir confirmar (y quedó auditado).
+        self.sector.refresh_from_db()
+        self.assertEqual(self.sector.tipo_etapa.codigo, "crecimiento")
+        self.assertTrue(RegistroAuditoria.objects.filter(accion=MODIFICACION).exists())
 
     def test_regla_4_un_sector_fuera_de_servicio_del_mismo_tipo_no_evita_la_advertencia(self):
         """Regla 4: se cuentan los sectores activos (un sector fuera de servicio no recibe plantas)."""
@@ -215,6 +219,9 @@ class ProdModSctServicioTests(ConDatosDeMaestros, TestCase):
         """Regla 4: solo un sector activo deja de contar como sector activo del tipo anterior."""
         fuera = crear_sector(self.invernadero, "C-2", "floracion", estado="fuera_de_servicio")
         self.modificar(sector=fuera, tipo_etapa_id=tipo_etapa("crecimiento").pk)
+        # QA-05, H-06: se guardó el cambio de tipo sin pedir confirmar y el sector sigue fuera de servicio.
+        fuera.refresh_from_db()
+        self.assertEqual((fuera.tipo_etapa.codigo, fuera.estado_sector), ("crecimiento", "fuera_de_servicio"))
 
     def test_regla_4_el_aviso_incluye_las_variedades_que_dejan_de_poder_sembrarse(self):
         """PROD-MOD-SCT regla 4 y «Cómo se aplica»: variedades activas cuyo ciclo incluye el tipo anterior."""
@@ -240,6 +247,9 @@ class ProdModSctServicioTests(ConDatosDeMaestros, TestCase):
     def test_regla_4_cambiar_solo_el_nombre_no_advierte(self):
         """La advertencia es del cambio de tipo."""
         self.modificar(nombre="Otro")
+        # QA-05, H-06: sin advertencia el cambio de nombre se guarda y el tipo no cambia.
+        self.sector.refresh_from_db()
+        self.assertEqual((self.sector.nombre_sector, self.sector.tipo_etapa.codigo), ("Otro", "germinacion"))
 
     # ---- reglas 5 y 6: volver a servicio y reactivar ----
 

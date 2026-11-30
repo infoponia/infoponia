@@ -150,3 +150,5 @@ class ComFinRutServicioTests(ConDatosDeInventario, TestCase):
         self.nueva(transportista=transportista_con_vehiculo(self.e.invernadero))
         rutas.registrar_intento_fallido(self.t, e.pk, "cliente_ausente", "")
         rutas.finalizar_ruta(self.t)
+        # QA-05, H-06: «no impide finalizar» = la ruta quedó finalizada.
+        self.assertFalse(self.vehiculo().esta_en_ruta(HOY))

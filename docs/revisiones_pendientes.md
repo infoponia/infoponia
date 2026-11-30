@@ -1635,6 +1635,17 @@ Los 4 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-02b-orden-
 - [ ] 3. Con los invernaderos «Ápice», «Bosque» y «Destino» (un transportista en cada uno de los dos primeros), en la ficha de «Destino» → «Logística» → «Agregar transportista»: primero los ocho sin invernadero, después los de «Ápice» y los de «Bosque».
 - [ ] 4. Como Agrónomo, abrir la URL de agregar transportista: 403. (Después de QA-02, en la demo de Render: repetir los pasos 2 y 3 con un apellido con tilde.)
 
+## QA-05 · Tarea QA-05 (bordes sin prueba, segundo caso en dinero y stock, y aserciones que faltan)
+
+Los 6 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-05-bordes-y-aserciones.md` (ahí está el detalle). Sin pantallas: no hay «navegador real».
+
+- [ ] 1. `git status --short` y `git diff --stat`: solo archivos de `*/tests/` (4 nuevos `test_qa_bordes_<app>.py` y 7 modificados); ningún archivo de `*/servicios/`, `*/models.py` ni `config/`.
+- [ ] 2. Correr los 11 módulos del «Cierre» con `--keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion`: `Ran 254 tests`, OK.
+- [ ] 3. En `contabilidad/servicios/ejercicios.py:167`, cambiar `>` por `>=` y correr (sin `--parallel`) `contabilidad.tests.test_qa_bordes_contabilidad.ConRegAsiBordesTests`: fallan 2 pruebas; deshacer y `git diff` del archivo vacío.
+- [ ] 4. En `produccion/servicios/siembras.py:917`, cambiar `>=` por `>` y correr `produccion.tests.test_qa_bordes_produccion.ProdCncSmbBordesTests`: fallan 2 pruebas; deshacer y `git diff` vacío.
+- [ ] 5. Un borde de H-11 a elección (por ejemplo `mermas.py:78`, `<= lote.cantidad_actual + 1`): falla una prueba (como `ERROR`); deshacer y `git diff` vacío.
+- [ ] 6. Leer en el «Cierre» las 20 pruebas sin aserción que no se tocaron y decidir cuáles pasan a una tarea.
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
 - [x] ~~1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b. Hecho el 30/11/2026: Neon ofrece `und-x-icu` y `es-x-icu` (proveedor `i`), PostgreSQL 17.12.~~
