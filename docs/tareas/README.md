@@ -106,9 +106,8 @@ Plan completo en `docs/informes/informe_qa_2026-11-27.md`. Orden recomendado: QA
 
 | ID | Título | App | Estado | Depende de / espera | Archivo |
 |---|---|---|---|---|---|
-| QA-01 | Higiene de pruebas: etiqueta de migración y contadores de cinco dígitos (H-07, H-02) | core, comercial (pruebas) | pendiente | — | `qa/QA-01-higiene-de-pruebas.md` |
 | QA-03 | Pruebas generales de autorización por ruta (H-05) | core (pruebas) | pendiente | — | `qa/QA-03-pruebas-generales-de-autorizacion.md` |
-| QA-05 | Bordes sin prueba, segundo caso en dinero y stock, y aserciones (H-08, H-11, H-06) | varias (pruebas) | pendiente | QA-01 | `qa/QA-05-bordes-y-aserciones.md` |
+| QA-05 | Bordes sin prueba, segundo caso en dinero y stock, y aserciones (H-08, H-11, H-06) | varias (pruebas) | pendiente | QA-01 (hecha) | `qa/QA-05-bordes-y-aserciones.md` |
 | QA-02b | El orden alfabético de los nombres no depende de la base (H-01) | maestros, core | pendiente | Comprobación A en Neon (D-NN-qa, punto 4) | `qa/QA-02b-orden-de-nombres-con-acentos.md` |
 | QA-02 | El CI se parece a producción: orden de la base, `collectstatic`, `check --deploy` (H-01, H-03) | CI, settings | pendiente | QA-02b | `qa/QA-02-ci-parecido-a-produccion.md` |
 | QA-04 | Ruta de salud para Render (H-04) | core | pendiente | QA-02 | `qa/QA-04-ruta-de-salud.md` |
