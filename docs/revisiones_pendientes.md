@@ -1646,11 +1646,23 @@ Los 6 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-05-bordes-
 - [ ] 5. Un borde de H-11 a elección (por ejemplo `mermas.py:78`, `<= lote.cantidad_actual + 1`): falla una prueba (como `ERROR`); deshacer y `git diff` vacío.
 - [ ] 6. Leer en el «Cierre» las 20 pruebas sin aserción que no se tocaron y decidir cuáles pasan a una tarea.
 
+## QA-02 · Tarea QA-02 (el CI se parece a producción)
+
+Los 7 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-02-ci-parecido-a-produccion.md` (ahí está el detalle). Sin pantallas ni formularios: no hay «navegador real».
+
+- [ ] 1. En el PR, abrir la corrida «Pruebas» (pestaña «Checks» o «Actions») y ver el trabajo `pruebas`: todos los pasos en verde.
+- [ ] 2. Paso «Mostrar y exigir el orden de la base»: se ve `PostgreSQL 17.x`, la línea de `infoponia_ci` con `datcollate=C.UTF-8 datctype=C.UTF-8` y, al final, «Orden de la base: C.UTF-8 (igual al de Neon)». Si falla, es el primer lugar a mirar (plan B: `--locale-provider=libc --locale=C.UTF-8`).
+- [ ] 3. En la consola SQL de Neon (solo lectura): `SELECT datname, datcollate, datctype FROM pg_database WHERE datname = current_database();` da `C.UTF-8` y `C.UTF-8`, igual que el paso 2.
+- [ ] 4. «Juntar los archivos estáticos» termina con `N static files copied`; «Chequear el despliegue», con `no issues (2 silenced)`; «Arrancar la aplicación…», con «La aplicación arranca y llega a la base».
+- [ ] 5. Los tres pasos de pruebas (paralelo, concurrencia y migraciones) pasan bajo `C.UTF-8`. Si falla alguna, no se arregla en este PR: anotar su nombre y su error.
+- [ ] 6. «Files changed» → `pruebas.yml`: solo líneas verdes, salvo la de `DJANGO_SECRET_KEY`.
+- [ ] 7. En Render → Settings, el Build Command sigue siendo `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`. Después de mergear: repetir en la demo de Render el paso 4 de QA-02b (transportistas con apellido con tilde).
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
 - [x] ~~1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b. Hecho el 30/11/2026: Neon ofrece `und-x-icu` y `es-x-icu` (proveedor `i`), PostgreSQL 17.12.~~
 - [ ] 2. (H-10) Primer deploy y cada vez que cambie R2: en el perfil de la organización, subir un logo; verlo en la pantalla; copiar la URL de la imagen y comprobar que tiene firma y vencimiento (`X-Amz-Expires=3600`); probar la URL pasado ese tiempo (debe dar «Access Denied»). Una URL del bucket sin firma no debe abrir.
 - [ ] 3. (H-04, después de QA-04) En Render → Settings → «Health Check Path»: `/salud/`; ver que el despliegue quede «Live». No cargar `/salud/base/` ahí.
-- [ ] 4. (H-03, después de QA-02) Copiar el «Build Command» de Render y pasárselo a Claude Code: tiene que coincidir con lo que corre el CI (`collectstatic`).
+- [x] ~~4. (H-03, después de QA-02) Copiar el «Build Command» de Render y pasárselo a Claude Code: tiene que coincidir con lo que corre el CI (`collectstatic`).~~ Hecho el 30/11/2026: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`; coincide con el `collectstatic --noinput` del CI.
 - [ ] 5. (QA-07) Disparar a mano el workflow semanal desde «Actions» y revisar el resumen (semilla y cobertura).
 - [ ] 6. (H-01, después de QA-02) Con la base de Neon despierta, confirmar que `SHOW lc_collate;` da lo mismo que imprime el CI.

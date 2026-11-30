@@ -267,6 +267,16 @@ SESSION_COOKIE_SECURE = _AJUSTES_HTTPS["SESSION_COOKIE_SECURE"]
 CSRF_COOKIE_SECURE = _AJUSTES_HTTPS["CSRF_COOKIE_SECURE"]
 SECURE_HSTS_SECONDS = _AJUSTES_HTTPS["SECURE_HSTS_SECONDS"]
 
+# QA-02 (H-03, D-NN-qa punto 8): avisos de ``check --deploy`` que quedan decididos a propósito (D-99, USR-09a). El CI corre
+# ``check --deploy --fail-level WARNING``: cualquier otro aviso lo hace fallar.
+SILENCED_SYSTEM_CHECKS = [
+    # W005: no se activa SECURE_HSTS_INCLUDE_SUBDOMAINS; con un día de HSTS y un dominio ``onrender.com`` compartido no corresponde
+    # obligar a https a subdominios ajenos (D-99, USR-09a).
+    "security.W005",
+    # W021: no se activa SECURE_HSTS_PRELOAD; la lista de precarga exige un año como mínimo y es difícil de revertir (D-99, USR-09a).
+    "security.W021",
+]
+
 # ---- Correo (D-33, SEG-12, USR-RCP-CTR) ----
 # Gmail por SMTP con la cuenta exclusiva para el correo del sistema. La contraseña es una contraseña de aplicación
 # de Google que vive solo en las variables de entorno de Render: nunca en el código (el repositorio es público).

@@ -1187,3 +1187,11 @@ Ya corregido en `docs/casos_de_uso/iot/mantenimiento_manual.md` («Correcciones 
 4. **20 pruebas siguen sin aserción, ni siquiera a través de un ayudante** (lista una por una en el «Cierre» de QA-05): modelos y restricciones, comandos con código de salida 0 e iot. Decidir cuáles pasan a una tarea.
 5. **`--parallel` se cae al primer fallo** (`TypeError: cannot pickle 'traceback' object`: falta `tblib`, que no se agregó por la regla de no sumar dependencias). Las demostraciones de mutación de QA-05 corrieron sin `--parallel`. Decidir si se agrega `tblib` a las dependencias de desarrollo.
 6. **Las 10 aserciones de H-06 no se demostraron con mutación** (la tarea la pide solo para los pasos 1 y 2). La de `test_iot_cnl_cmd.py` suma el resultado explícito (0 s y comando «cancelado»), no más sensibilidad: la función es aritmética y la excepción de `cancelar` ya detectaba cualquier error realista.
+
+## QA-02 (el CI se parece a producción; 30/11/2026): lo que se implementó distinto de lo escrito
+
+1. **La rama no existía.** El estudiante dijo que estaba en `feature/qa-02-ci-parecido-a-produccion`, pero el árbol estaba en `main` y la rama no figuraba; se creó desde `main` con `git switch -c`, sin tocar el historial.
+2. **Sin recorrido `test_recorrido_*` ni `sqlmigrate`.** «Límites» solo permite tocar `pruebas.yml` y `settings.py`, y no hay pantallas ni migración: lo que hace de recorrido es la corrida del CI. Decidir si `CLAUDE.md` debe eximir de forma expresa a las tareas de solo CI.
+3. **El paso 2 imprime todas las bases de `pg_database`** (ordenadas por nombre), no solo la de la conexión: la tarea no lo especificaba. Así el log muestra también `template0`, `template1` y `postgres`.
+4. **Comentarios extra en el workflow:** uno por cada paso nuevo, la clave falsa y el orden de la base, además del que pedía la tarea.
+5. **Pruebas con acentos fuera de transportistas bajo `C.UTF-8`.** QA-02b dejó sin revisar las pruebas de `inventario`, `core` y `maestros` con nombres con tilde que podrían comparar un orden. Si alguna falla en la primera corrida del PR, va a una tarea aparte (paso 7 de QA-02).
