@@ -1,9 +1,10 @@
 # Estado — InfoPonia
 
-Actualizado: 30/11/2026 (QA-03 en rama; QA-01 mergeada, #117; IOT-08b en rama; UI-07 mergeada, #114; IOT-08a mergeada, #113; UI-10 mergeada, #112; UI-06 mergeada, #110; UI-05 mergeada, #109; UI-03 mergeada, #108; UI-02 mergeada, #107). Máx. 2 KB; detalle en `docs/historial.md`.
+Actualizado: 30/11/2026 (QA-02b en rama; QA-03 en rama; QA-01 mergeada, #117; IOT-08b en rama; UI-07 mergeada, #114; IOT-08a mergeada, #113; UI-10 mergeada, #112; UI-06 mergeada, #110; UI-05 mergeada, #109; UI-03 mergeada, #108; UI-02 mergeada, #107). Máx. 2 KB; detalle en `docs/historial.md`.
 
 ## En curso
 
+- **QA-02b** (ronda «QA 1», D-NN-qa; el orden de los transportistas usa la colación `es-x-icu` con `core/orden.py`, H-01; solo servicios y pruebas, sin migración): hecha en rama `feature/QA-02b-orden-de-nombres-con-acentos`. Falta PR y revisión a mano (4 pasos, sin navegador real). Sigue QA-02.
 - **QA-03** (ronda «QA 1», D-NN-qa; pruebas generales de autorización por ruta, H-05; solo pruebas, sin migración): hecha en rama `feature/qa-03-autorizacion-general`. Falta PR y revisión a mano (6 pasos, sin navegador real). Sigue QA-05.
 - **QA-01** (ronda «QA 1», D-NN-qa; `@tag("migracion")` en `MigracionEmailTests` y contadores `\d{4,}`; solo pruebas, sin migración): mergeada (#117). Falta revisión a mano (5 pasos, sin navegador real).
 - **IOT-08b** (concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento en la cuenta 5.1.08; D-111; migraciones `core` 0056 solo `choices`, `produccion` 0011, `iot` 0006 y `contabilidad` 0011 de datos): hecha en rama `feature/tarea-08b`. Falta PR y revisión a mano (26 pasos, con navegador real, sin JavaScript y a 360 px). La red de pantallas pasa sin cambios (la demo no tiene órdenes de mantenimiento).
@@ -29,7 +30,7 @@ Actualizado: 30/11/2026 (QA-03 en rama; QA-01 mergeada, #117; IOT-08b en rama; U
 
 ## Revisiones a mano pendientes (`docs/revisiones_pendientes.md`; D-96)
 
-- QA-03: 6 · QA-01: 5 · UX: 8 · USR-09a: 15 (en Render, tras despliegue) · USR-08: 5 · USR-08b: 6 · AUD-01: 6 · CFG: 1 · MAE-02b: 14 · UI-01: 6 · NOT-01: 7 · UI-02: 16 · UI-03: 13 · UI-05: 17 · UI-06: 16 · UI-10: 18 · UI-07: 21
+- QA-02b: 4 · QA-03: 6 · QA-01: 5 · UX: 8 · USR-09a: 15 (en Render, tras despliegue) · USR-08: 5 · USR-08b: 6 · AUD-01: 6 · CFG: 1 · MAE-02b: 14 · UI-01: 6 · NOT-01: 7 · UI-02: 16 · UI-03: 13 · UI-05: 17 · UI-06: 16 · UI-10: 18 · UI-07: 21
 - MAE-03: 12 · MAE-04: 10 · CON-01: 6 · DIA-01: 3 · MAE-02c: 12 · MAE-02d: 7 · CON-03a: 28 · CON-04b: 17 · CON-03b: 41 · CON-04a: 17 · EST-01: 22 · CON-04c: 16 · EST-02: 21 · COM-08c: 15 · CON-04d: 16 · EST-03: 16
 - Con migración (tras despliegue): INV-01: 14 · INV-02: 16 · MAE-05: 10 · INV-03: 14 · IOT-01: 11 · PRD-01: 15 · PRD-02: 10 · IOT-02: 15 · PRD-03: 12 · PRD-04: 11 · IOT-04: 13 · COM-01: 11 · CMP-01: 17 · CMP-02a: 19 · IOT-05: 17 · COM-03a: 13 · IOT-06: 37 · CMP-02b: 21 · COM-03b: 14 · IOT-07: 11 · COM-04a: 18 · USR-11: 15 · CMP-03: 31 · COM-04b: 16 · CON-02: 16 · COM-04c: 14 · COM-05a1: 10 · CMP-04: 44 · COM-05a2: 14 · COM-05b: 22 · COM-06a: 15 · CMP-05: 24 · PRD-05: 28 · CMP-06: 27 · COM-06b: 14 · COM-07a: 19 · COM-07b: 17 · COM-08a: 18 · CMP-07: 15 · COM-08b: 16 · USR-07: 41 · CON-05: 28 · IOT-08a: 20 · IOT-08b: 26
 

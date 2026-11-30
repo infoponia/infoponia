@@ -15,6 +15,7 @@ from django.urls import reverse
 
 from core import notificaciones
 from core.extensiones import Asignacion, Efecto, ItemDeAlerta, SeccionDeInicio
+from core.orden import por_texto
 from core.models import (
     Agronomo,
     Capataz,
@@ -995,7 +996,7 @@ def transportistas_sin_invernadero(actor):
     _exigir_gerente(actor, "consultar")
     return list(
         Transportista.objects.filter(is_active=True, invernadero_asignado__isnull=True).order_by(
-            Lower("last_name"), Lower("first_name"), "pk"
+            por_texto("last_name"), por_texto("first_name"), "pk"  # QA-02b, D-NN-qa punto 4: acentos y ñ en cualquier base
         )
     )
 
