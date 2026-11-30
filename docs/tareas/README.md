@@ -32,6 +32,7 @@ de programar su primera tarea. Los planes de ronda (tareas, orden, casos de uso 
 | DIA | proceso diario (en core; D-56) |
 | EST | estadisticas (app nueva, nivel 8; D-93) |
 | QA | calidad de las pruebas y del CI (ronda «QA 1», D-NN-qa) |
+| DAT | demo de la defensa (app `demo`, nivel 9; decisión de la demo, `D-01-demo.md`) |
 
 ## Pendientes
 
@@ -162,3 +163,13 @@ achican si cada tarea de Comercial ya trae su asiento, D-92 punto 9).
 ### Ronda «Estadísticas 1» (D-93)
 
 Plan completo en `docs/tareas/ronda_estadisticas_1.md`. Sin tareas pendientes: EST-03 (26/11/2026) cerró la ronda.
+
+### Demo de la defensa (app `demo`, nivel 9)
+
+Cargan y muestran la demo de la defensa (`docs/demo/datos_de_la_demo.md`). Sin modelos ni migraciones. DAT-01 y DAT-02 se mergearon juntas (PR #98).
+
+| ID | Título | App | Estado | Depende de / espera | Archivo |
+|---|---|---|---|---|---|
+| DAT-01 | Comando `cargar_demo`: candado y datos base | demo | hecha (PR #98, 25/11/2026; revisión a mano pendiente) | — | `demo/DAT-01-comando-cargar-demo-base.md` |
+| DAT-02 | `cargar_demo`: lotes, contratos e IoT, y el comando `estado_demo` | demo | hecha (PR #98, 25/11/2026; revisión a mano pendiente) | DAT-01 | `demo/DAT-02-lotes-contratos-iot-y-estado-demo.md` |
+| DAT-03 | Procesos automáticos en la demo: escenas precargadas, `estado_demo` y guía | demo | hecha (rama `feature/dat-03-procesos-automaticos`, 30/11/2026; PR sin abrir; revisión a mano pendiente) | DAT-02 | `demo/DAT-03-procesos-automaticos-en-la-demo.md` |

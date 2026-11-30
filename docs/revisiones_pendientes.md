@@ -1684,6 +1684,26 @@ Los 7 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-04-ruta-de
 - [ ] 6. Render → Settings → «Health Check Path» = `/salud/` (no `/salud/base/`); guardar y esperar el redespliegue.
 - [ ] 7. Ese despliegue termina en **Live** y el log muestra `GET /salud/ 200` (o `HEAD`), ya no `HEAD / 301`. Si queda **Failed**: vaciar el campo, guardar y avisar con el mensaje del log (causa probable: dominio que falta en `DJANGO_ALLOWED_HOSTS`).
 
+## DAT-03 · Procesos automáticos en la demo (30/11/2026; sin migración)
+
+Se hace en la Shell de Render, preferentemente en una **rama de Neon de ensayo** (las corridas con `--fecha` no se pueden deshacer). Guía: `docs/demo/procesos_automaticos_de_la_demo.md`. Detalle de cada paso: `docs/tareas/demo/DAT-03-procesos-automaticos-en-la-demo.md`.
+
+- [ ] 1. `migrate` y `cargar_demo`: dieciséis líneas «Cargado:» (la 15 «Partida en cámara» y la 16 «Pedido de bandejas de Sur»), ninguna «Salteado:», sin contraseña ni token.
+- [ ] 2. (Opcional, con el correo configurado) Llegan a la casilla la invitación y el acuse de proveedor3 y los comprobantes de S-1 y S-2. agronomo2 recibe una notificación dentro del sistema, no un correo.
+- [ ] 3. `estado_demo`: fechas HOY, +1, +2, +3, +4, +6 y +8; ocho «[lista]»; «Asiento de la multa (CON-04d): está».
+- [ ] 4. agronomo2: LS-1, LS-2 y la partida de 40 plantas de Albahaca Genovesa con fecha límite HOY+5; LN-1 sigue con 180 libres de 300.
+- [ ] 5. agronomo2: el pedido de 50 «Bandeja de cartón x 12» en cotización (límite HOY+1) con la cotización de Ramón Ojeda (50 por $ 16.500,00, 3 días, hasta HOY+3); agronomo1 no accede a ese pedido (403).
+- [ ] 6. HOY: `revisar_vencimientos` (creados 1; alerta del Fungicida por vencer), `generar_pedidos_automaticos` (procesados 2, creados 1; 12 l de Solución nutritiva A, invita a proveedor1 y proveedor3) y `reasignar_camara` (creados 0).
+- [ ] 7. HOY+2: `vencer_partidas_en_camara` (aviso «partida por vencer»), `pedidos_vencidos` («Venció el pedido …») y `recordatorio_de_validez` («Vence mañana una cotización …»); repetir el 61: creados 0.
+- [ ] 8. HOY+4: `revisar_vencimientos` (el Fungicida pasa a «vencido»), `pedidos_vencidos` (cancela el de Norte, «nadie cotizó») y `pedidos_sin_cotizacion_elegible` (cancela el de Sur y avisa a agronomo2).
+- [ ] 9. HOY+6: `vencer_partidas_en_camara` (la partida vence); contador1 ve el asiento «Merma de 40 plantas …» por $ 4.800,00 (Debe 5.1.02, Haber 1.1.06).
+- [ ] 10. Errores: un `--solo` inexistente lista los códigos válidos; una fecha mal escrita se rechaza; un rol sin acceso a compras ve «sin acceso».
+- [ ] 11. Sin escena: `abrir_ejercicio` dice «sin cambios» (nunca con una fecha lejana) y `resolver_suministros` «0 suministros resueltos».
+- [ ] 12. (A verificar en vivo) `revision_iot` sin Node-RED: «Norte: 0 alertas generadas»; con Node-RED y el envío cortado, `--ahora` +4 min (nodo sin comunicación) y +6 min (sensor sin actividad).
+- [ ] 13. (A verificar en vivo) Tras concretar la entrega de S-1: `vencer_pagos` con la fecha de concreción + 11 días y `planificar_entregas` con una fecha posterior a la programada. Corregir la guía si no coincide.
+- [ ] 14. **Navegador real:** ventana privada, ingresar como agronomo2, agronomo1 y contador1 y ver Alertas, campana, el pedido de Sur y el libro de gestión.
+- [ ] 15. Volver a empezar: reiniciar la rama `vivo` de Neon desde `main`, migrar y cargar.
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
 - [x] ~~1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b. Hecho el 30/11/2026: Neon ofrece `und-x-icu` y `es-x-icu` (proveedor `i`), PostgreSQL 17.12.~~

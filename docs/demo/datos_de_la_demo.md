@@ -1,6 +1,6 @@
 # Datos de la demo de la defensa
 
-Este archivo es la **fuente única** de los datos que carga el comando `cargar_demo` (tareas DAT-01 y DAT-02, decisión D-NN). Claude Code
+Este archivo es la **fuente única** de los datos que carga el comando `cargar_demo` (tareas DAT-01 a DAT-03, decisión de la demo, hoy `docs/decisiones/D-01-demo.md`). Claude Code
 **copia estos valores tal cual**: no inventa, no redondea, no "mejora". Si un valor choca con una regla del código, frena y avisa (L7):
 no lo cambia en silencio.
 
@@ -28,6 +28,8 @@ Reglas de lectura:
 | email_organizacion | `<base>+organizacion1@gmail.com` |
 | direccion_organizacion | Ruta Nacional 12 km 1335, Candelaria, Misiones |
 | colores | Los que ya tenga (no se tocan) |
+
+Nota: tras UI-09, decidir si la demo fija los colores (hoy no se tocan).
 
 ## 2. Configuración operativa (ConfiguracionOperativa)
 
@@ -291,10 +293,90 @@ Reglas de actuación (`alta_regla`):
 | norte/sectorA/temperatura | supera_maximo | Ventilador sector A | Encender |
 | norte/sectorA/temperatura | vuelve_al_rango | Ventilador sector A | Apagar |
 
-## 15. Lo que NO se carga (se hace en vivo)
+## 15. Partida en cámara (LS-2; pasos 20 y 25 del proceso diario; DAT-03)
+
+Para mostrar el aviso «partida por vencer» y el vencimiento de una partida en cámara (paso 20) hace falta una partida con stock libre. No sale de
+LN-1 (lo reserva S-1), ni de LN-2, ni de LS-1 (su stock es el de la sección 12): se carga un lote existente más, **LS-2**, y se lo cosecha entero
+**sin contrato**. Se carga **después** de la sección 12 y **antes** de la 13 (los suministros). Ningún suministro pide Albahaca, así que no cambia
+ninguna reserva de S-1 ni de S-2.
+
+| Clave | Invernadero | Variedad | Etapa actual | Fecha de siembra | Ingreso a la etapa | Plantas | Sector: plantas | Costo estimado |
+|---|---|---|---|---|---|---|---|---|
+| LS-2 | Sur | Albahaca Genovesa | maduracion | HOY−38 | HOY−3 | 40 | Maduración S1: 40 | 4800,00 |
+
+(Maduración S1 tiene 400 agujeros: 150 de LS-1 y 40 de LS-2.) Su fecha máxima de cosecha es HOY+7 (entrada HOY−3 + 10 días de Maduración).
+
+Cosecha sin contrato (PROD-PNF-CSC, extensión 4a, `planificar_cosecha`, actor agronomo2) y su concreción (PROD-CNC-CSC, `concretar_cosecha`, actor
+capataz2, con la fecha de hoy):
+
+| Campo | Valor |
+|---|---|
+| Invernadero | Sur |
+| Variedad | Albahaca Genovesa (sin contrato) |
+| Fecha programada | HOY |
+| Prioridad | media |
+| Lote y cantidad | LS-2: 40 |
+| Concreción | fecha efectiva HOY; lo propuesto (40 cosechadas, 0 pérdidas) |
+
+Resultado: **una partida en cámara de 40 plantas libres**, con fecha límite **HOY+5** (HOY + 5 días de postcosecha de la Albahaca Genovesa). LS-2
+queda sin plantas.
+
+Qué muestra:
+
+- **Paso 20, `vencer_partidas_en_camara`.** `dias_aviso_vencimiento_camara` es 3: con `--fecha HOY+1` no pasa nada; con `--fecha HOY+2` nace el aviso
+  «partida por vencer» (Sur); con `--fecha HOY+5` todavía no vence (el día de la fecha límite se entrega); con `--fecha HOY+6` la partida vence, con
+  su merma en cámara y su asiento (Pérdidas por Mermas / Productos Terminados).
+- **Paso 25, `reasignar_camara`.** Es una red de seguridad: reintenta la asignación de una partida a quien la espera. Sin contratos de Albahaca no
+  asigna nada («creados 0»); no promete un resultado visible.
+
+## 16. Pedido de bandejas de Sur con una cotización (pasos 60, 61 y 62 del proceso diario; DAT-03)
+
+Para mostrar los avisos de un pedido vencido (paso 60), el recordatorio de validez (paso 61) y la cancelación por «sin cotizaciones elegibles»
+(paso 62) hace falta un pedido «en cotización» **con** una cotización. Se carga **después** de la sección 14 y **antes** de la 13. No toca stock ni
+contratos: las bandejas de Sur (100) no están bajo el mínimo (20), así que el paso 63 sigue armando solo el pedido de Norte.
+
+Pedido (CMP-RLZ-PED, `registrar_pedido`, actor agronomo2):
+
+| Campo | Valor |
+|---|---|
+| Invernadero | Sur |
+| Insumo | Bandeja de cartón x 12 |
+| Cantidad | 50 |
+| Proveedor invitado | proveedor3 (Ramón Ojeda; especialidad envases) |
+| Fecha límite de cotizaciones | HOY+1 (la mínima que admite el servicio) |
+
+Cotización (CMP-ENV-COT, `registrar_cotizacion`, por el enlace del proveedor3):
+
+| Campo | Valor |
+|---|---|
+| Cantidad cotizada | 50 |
+| Total de la línea | 16500,00 |
+| Plazo de entrega | 3 días |
+| Validez | HOY+3 |
+
+La cotización cubre la cantidad pedida: el pedido «quedó cubierto» y sigue «en cotización» hasta su fecha límite.
+
+**La carga envía correos** (con el correo del sistema configurado): la invitación a proveedor3 y su acuse de recibo de la cotización, y la
+notificación de «pedido cubierto» le llega a agronomo2 dentro del sistema.
+
+Qué muestra:
+
+- **Paso 60, `pedidos_vencidos`.** Con `--fecha HOY+1` todavía no vence (la fecha límite es HOY+1); con `--fecha HOY+2` avisa a agronomo2
+  «Venció el pedido …» (hay una cotización para revisar) y pasa a «vencido» los enlaces vigentes.
+- **Paso 61, `recordatorio_de_validez`.** Con `--fecha HOY+2` la cotización vence al día siguiente (HOY+3): avisa a agronomo2 «Vence mañana una
+  cotización del pedido …», una sola vez. Con `--fecha HOY+3` ya no (vence en HOY+4 o nunca).
+- **Paso 62, `pedidos_sin_cotizacion_elegible`.** Con `--fecha HOY+3` todavía se puede elegir (la validez del día sirve); con `--fecha HOY+4` ninguna
+  cotización se puede elegir y el pedido se cancela por «sin cotizaciones elegibles».
+
+## 17. Lo que NO se carga (se hace en vivo)
 
 - La siembra nueva de Lechuga Criolla en Norte (200 plantas en Germinación N1).
 - La transición de LN-2 a Maduración.
 - La compra-venta de Marta Villalba (cliente3).
-- Las cosechas concretadas, las rutas, las entregas, los cobros y la evaluación de la discrepancia.
-- El token del sistema IoT y las lecturas (las manda Node-RED).
+- Las cosechas concretadas (salvo la de LS-2, sección 15), las rutas, las entregas, los cobros y la evaluación de la discrepancia (y, con ellas, la resolución de S-1 por
+  incumplimiento, que corre al aceptar la solicitud).
+- El token del sistema IoT y las lecturas. El servicio genera el token al registrar el sistema y la carga lo descarta sin guardarlo ni imprimirlo:
+  el que se usa en Node-RED es el que el estudiante regenera en la pantalla. Las lecturas las manda Node-RED.
+- El pedido automático de la Solución nutritiva A: no lo crea la carga, lo crea el paso 63 del proceso diario cuando lo corre el estudiante.
+- Las corridas del proceso diario (con `--fecha` y `--solo`) y de `revision_iot`: las corre el estudiante durante la defensa (ver
+  `docs/demo/procesos_automaticos_de_la_demo.md`).
