@@ -149,6 +149,67 @@ class MantenimientoTecnicoModeloTests(fabricas.ConCatalogoIot, TestCase):
         self.assertEqual(OrigenDocumento.objects.get(pk=orden.pk).tipo, OrigenDocumento.Tipo.ORDEN_DE_TRABAJO)
 
 
+class RegistroDeBitacoraDelMantenimientoTests(fabricas.ConCatalogoIot, TestCase):
+    """IOT-08b, paso 1 (D-111 puntos 11 y 13): el tipo de bitácora `mantenimiento`, `registro_bitacora` (R056) y la cuenta 5.1.08."""
+
+    def setUp(self):
+        self.tecnico = crear_tecnico("tecnico@infoponia.com")
+        self.norte = crear_invernadero("Norte", agronomo=crear_agronomo("laura@infoponia.com"), tecnico=self.tecnico)
+        self.sistema = fabricas.sistema(self.norte)
+        self.actuador = fabricas.actuador(self.sistema, fabricas.tipo_actuador(), identificador="norte/extractor")
+
+    def bitacora(self, tipo="mantenimiento"):
+        from produccion.models import Bitacora
+
+        return Bitacora.objects.create(
+            invernadero=self.norte, fecha_bitacora=timezone.localdate(), hora_bitacora=timezone.localtime().time(), tipo_evento=tipo, responsable=self.tecnico
+        )
+
+    def test_d111_punto_11_una_bitacora_de_tipo_mantenimiento_se_guarda(self):
+        """D-111 punto 11: `Bitacora.TipoEvento.MANTENIMIENTO` («Mantenimiento técnico») es un tipo válido, también para la restricción de la base."""
+        from produccion.models import Bitacora
+
+        registro = self.bitacora()
+        self.assertEqual(Bitacora.objects.get(pk=registro.pk).tipo_evento, "mantenimiento")
+        self.assertEqual(Bitacora.TipoEvento.MANTENIMIENTO.label, "Mantenimiento técnico")
+
+    def test_d111_punto_11_un_tipo_inventado_sigue_rechazado_por_la_restriccion(self):
+        """La restricción `bitacora_tipo_evento_valido` reemplazada conserva la lista cerrada: un tipo inventado falla."""
+        viola(self, lambda: self.bitacora(tipo="inventado"))
+
+    def test_d111_punto_11_los_tipos_anteriores_siguen_siendo_validos(self):
+        """La lista completa de la restricción nueva incluye los tipos anteriores (menos `cosecha`, que además exige su cosecha)."""
+        from produccion.models import Bitacora
+
+        for valor in Bitacora.TipoEvento.values:
+            if valor in ("cosecha", "incumplimiento_de_clausula", "anulacion_de_resolucion"):  # tienen sus propias restricciones
+                continue
+            with transaction.atomic():
+                self.assertIsNotNone(self.bitacora(tipo=valor).pk, valor)
+
+    def test_r056_registro_bitacora_nace_nulo_y_es_unico(self):
+        """R056: la orden nace sin registro; dos órdenes no comparten el mismo registro (`OneToOneField`)."""
+        primera = fabricas.mantenimiento_tecnico(self.norte, self.tecnico, [self.actuador])
+        segunda = fabricas.mantenimiento_tecnico(self.norte, self.tecnico, [self.actuador])
+        self.assertIsNone(primera.registro_bitacora)
+        registro = self.bitacora()
+        MantenimientoTecnico.objects.filter(pk=primera.pk).update(registro_bitacora=registro)
+        self.assertEqual(registro.mantenimiento_tecnico.pk, primera.pk)
+        viola(self, lambda: MantenimientoTecnico.objects.filter(pk=segunda.pk).update(registro_bitacora=registro))
+
+    def test_d111_punto_13_la_cuenta_5_1_08_existe_con_su_nombre_y_su_tipo(self):
+        """D-111 punto 13: después de migrar, 5.1.08 «Gastos de Mantenimiento de Hardware», Resultado negativo; `cuentas.TODAS` la tiene en orden, después de 5.1.07."""
+        from contabilidad import cuentas
+        from contabilidad.models import CuentaContable
+        from contabilidad.tests.fabricas import asegurar_plan_de_cuentas
+
+        asegurar_plan_de_cuentas()
+        cuenta = CuentaContable.objects.get(codigo_cuenta="5.1.08")
+        self.assertEqual((cuenta.nombre_cuenta, cuenta.tipo_cuenta), ("Gastos de Mantenimiento de Hardware", CuentaContable.Tipo.RESULTADO_NEGATIVO))
+        self.assertEqual(cuentas.TODAS[-2:], (cuentas.GASTOS_GENERALES, cuentas.GASTOS_DE_MANTENIMIENTO_DE_HARDWARE))
+        self.assertEqual(list(cuentas.TODAS), sorted(cuentas.TODAS))
+
+
 def restricciones_de(tabla):
     """Los nombres de las restricciones de la tabla, según la base."""
     with connection.cursor() as cursor:

@@ -1,6 +1,6 @@
-{% extends "core/base_con_sesion.html" %}{% load iconos estaticos %}
+{% extends "core/base_con_sesion.html" %}{% load iconos estaticos formato_inventario %}
 {% comment %}La ficha de una orden de mantenimiento (IOT-CNS-MNT reglas 3 y 4): código, estado («Vencida» si corresponde), tipo, prioridad, fechas, Técnico, quién la planificó (con el enlace a la alerta si es automática), descripción, equipos, repuestos
-reservados y, si está cancelada, el motivo y la fecha. «Cancelar orden» solo lo ve quien opera el IoT del invernadero y si está «a realizar» (D-30). El Técnico de la orden la ve sin marco del invernadero ni acciones (concretar llega después).
+reservados y, si está cancelada, el motivo y la fecha. «Cancelar orden» solo lo ve quien opera el IoT del invernadero y si está «a realizar» (D-30). El Técnico de la orden la ve sin marco del invernadero y con «Concretar» (IOT-08b) si está «a realizar». Una orden concretada muestra el trabajo realizado, el resultado de cada equipo (de la auditoría: regla 3 de IOT-CNS-MNT), los repuestos usados y devueltos y los consumos.
 Sin JavaScript, la ventana de cancelar es esta página con la ventana abierta («plantilla_de_ventana»). Recibe «ficha», «es_tecnico» y, para quien opera el IoT, el contexto del módulo.{% endcomment %}
 {% block titulo %}{{ ficha.orden.codigo }} · Mantenimiento · IoT · InfoPonia{% endblock %}
 {% block contenido %}
@@ -15,6 +15,7 @@ Sin JavaScript, la ventana de cancelar es esta página con la ventana abierta (�
     <span class="status-badge {% if o.estado_orden == 'a_realizar' %}status-info{% elif o.estado_orden == 'concretada' %}status-ok{% else %}status-neutral{% endif %}">{{ o.get_estado_orden_display|capfirst }}</span>
     {% if ficha.vencida %}<span class="status-badge status-danger">Vencida</span>{% endif %}
     <span class="spacer"></span>
+    {% if ficha.puede_concretar %}<a class="btn btn-primary" href="{% url 'iot:mantenimiento_concretar' o.pk %}">Concretar</a>{% endif %}
     {% if ficha.puede_cancelar %}<a class="btn btn-danger" href="{% url 'iot:mantenimiento_cancelar' o.pk %}" hx-get="{% url 'iot:mantenimiento_cancelar' o.pk %}" hx-target="#ventana-confirmar" hx-swap="innerHTML">Cancelar orden</a>{% endif %}
   </div>
   {% if not es_tecnico %}{% include "iot/_marco_invernadero.html" %}{% endif %}
@@ -39,16 +40,28 @@ Sin JavaScript, la ventana de cancelar es esta página con la ventana abierta (�
     {% endif %}
     <div class="card-b"><div class="k sm muted">Descripción</div><p>{{ o.descripcion_orden|default:"—" }}</p></div>
   </div>
+  {% if o.estado_orden == "concretada" %}
+  <div class="card" style="margin-top:14px">
+    <div class="card-h"><h2>{% icono "wrench" 16 %} Trabajo realizado</h2></div>
+    <div class="facts">
+      <div><span class="k">Fecha del trabajo</span><span class="v">{{ ficha.bitacora.fecha_bitacora|date:"d/m/Y"|default:"—" }}</span></div>
+      <div><span class="k">Lo hizo</span><span class="v">{% if ficha.bitacora.responsable %}{{ ficha.bitacora.responsable.get_full_name|default:ficha.bitacora.responsable.email }}{% else %}{{ o.tecnico.get_full_name|default:o.tecnico.email }}{% endif %}</span></div>
+      <div><span class="k">Concretada el</span><span class="v">{{ o.fecha_resolucion_orden|date:"d/m/Y" }}</span></div>
+    </div>
+    <div class="card-b"><p>{{ ficha.trabajo }}</p></div>
+  </div>
+  {% endif %}
   <div class="card" style="margin-top:14px">
     <div class="card-h"><h2>{% icono "wrench" 16 %} Equipos</h2></div>
     <div class="tablewrap" style="border:none;box-shadow:none"><table class="data-table tabla-apilable">
       <caption class="sr-only">Equipos de la orden</caption>
-      <thead><tr><th>Equipo</th><th>Identificador</th><th>Estado</th></tr></thead>
+      <thead><tr><th>Equipo</th><th>Identificador</th><th>Estado</th>{% if o.estado_orden == "concretada" %}<th>Resultado</th>{% endif %}</tr></thead>
       <tbody>{% for e in ficha.equipos %}
         <tr>
           <td data-rotulo="Equipo">{% if e.clase == "sensor" %}Sensor{% elif e.clase == "actuador" %}Actuador{% else %}Nodo central{% endif %}</td>
           <td data-rotulo="Identificador">{% if e.clase == "nodo" or es_tecnico %}<span class="id">{{ e.identificador_equipo|default:"Nodo central" }}</span>{% else %}<a class="id" href="{% url 'iot:hardware_ficha' e.pk %}">{{ e.identificador_equipo }}</a>{% endif %}</td>
           <td data-rotulo="Estado">{% if e.estado_hardware == "activo" %}<span class="status-badge status-ok">Activo</span>{% elif e.estado_hardware == "fuera_de_servicio" %}<span class="status-badge status-danger">Fuera de servicio</span>{% else %}<span class="status-badge status-neutral">Dado de baja</span>{% endif %}</td>
+          {% if o.estado_orden == "concretada" %}<td data-rotulo="Resultado">{% for pk, texto in ficha.resultados.items %}{% if pk == e.pk %}{{ texto }}{% endif %}{% endfor %}</td>{% endif %}
         </tr>
       {% endfor %}</tbody>
     </table></div>
@@ -57,16 +70,33 @@ Sin JavaScript, la ventana de cancelar es esta página con la ventana abierta (�
     <div class="card-h"><h2>{% icono "box" 16 %} Repuestos reservados</h2></div>
     {% if ficha.reservas %}<div class="tablewrap" style="border:none;box-shadow:none"><table class="data-table tabla-apilable">
       <caption class="sr-only">Repuestos reservados para la orden</caption>
-      <thead><tr><th>Repuesto</th><th>Reservado</th><th>Estado</th></tr></thead>
+      <thead><tr><th>Repuesto</th><th>Reservado</th>{% if o.estado_orden == "concretada" %}<th>Usado</th><th>Devuelto</th>{% endif %}<th>Estado</th></tr></thead>
       <tbody>{% for r in ficha.reservas %}
         <tr>
           <td data-rotulo="Repuesto">{{ r.insumo_invernadero.insumo.nombre_insumo }}</td>
           <td data-rotulo="Reservado">{{ r.cantidad_reservada|floatformat:"-3" }} {{ r.insumo_invernadero.insumo.unidad_medida_insumo }}</td>
+          {% if o.estado_orden == "concretada" %}<td data-rotulo="Usado">{{ r.cantidad_utilizada|floatformat:"-3"|default:"—" }}</td><td data-rotulo="Devuelto">{{ r.cantidad_devuelta|floatformat:"-3"|default:"—" }}</td>{% endif %}
           <td data-rotulo="Estado">{{ r.get_estado_display }}</td>
         </tr>
       {% endfor %}</tbody>
     </table></div>{% else %}<div class="card-b muted">Sin repuestos reservados.</div>{% endif %}
   </div>
+  {% if o.estado_orden == "concretada" %}
+  <div class="card" style="margin-top:14px">
+    <div class="card-h"><h2>{% icono "box" 16 %} Repuestos consumidos</h2></div>
+    {% if ficha.consumos %}<div class="tablewrap" style="border:none;box-shadow:none"><table class="data-table tabla-apilable">
+      <caption class="sr-only">Consumos de repuestos de la orden</caption>
+      <thead><tr><th>Repuesto</th><th>Cantidad</th><th>Monto</th></tr></thead>
+      <tbody>{% for c in ficha.consumos %}
+        <tr>
+          <td data-rotulo="Repuesto">{{ c.insumo_invernadero.insumo.nombre_insumo }}</td>
+          <td data-rotulo="Cantidad">{{ c.cant_consumo|floatformat:"-3" }} {{ c.insumo_invernadero.insumo.unidad_medida_insumo }}</td>
+          <td data-rotulo="Monto" class="right">{{ c.monto_consumo|pesos }}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>{% else %}<div class="card-b muted">No se usaron repuestos.</div>{% endif %}
+  </div>
+  {% endif %}
 </div>
 {% endwith %}
 {% endblock %}

@@ -22,13 +22,14 @@ from contabilidad.servicios.ejercicios import cierre_previsto
 
 
 def asegurar_plan_de_cuentas():
-    """Carga y confirma las 19 cuentas si la base de pruebas las perdió, y corre ANALYZE (`docs/patrones/datos_de_migracion.md`).
+    """Carga y confirma las 20 cuentas (las 19 de la 0005 y la 5.1.08 de la 0011) si la base de pruebas las perdió, y corre ANALYZE (`docs/patrones/datos_de_migracion.md`).
 
     Con `--keepdb`, un `TransactionTestCase` de cualquier app vacía la base con un `TRUNCATE` y se llevaría el plan que cargó la migración.
     Usa la misma función que la migración: los datos son siempre los mismos.
     """
-    if CuentaContable.objects.count() < 19:
+    if CuentaContable.objects.count() < 20:
         importlib.import_module("contabilidad.migrations.0005_plan_de_cuentas").cargar(apps, None)
+        importlib.import_module("contabilidad.migrations.0011_cuenta_gastos_de_mantenimiento").cargar(apps, None)
         with connection.cursor() as cursor:
             cursor.execute("ANALYZE contabilidad_cuentacontable")
 

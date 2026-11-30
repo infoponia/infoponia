@@ -288,7 +288,7 @@ class LibroPorCuentaVistaTests(VistaBase):
     """Reglas 3, 4 y 8 de CON-CNS-LGS: la vista por cuenta."""
 
     def test_regla_3_sin_cuenta_elegida_muestra_el_plan_con_saldos_y_enlaces(self):
-        """Regla 3: «Elegí una cuenta»: las 19 cuentas con saldo al inicio y actual y un enlace a sus movimientos."""
+        """Regla 3: «Elegí una cuenta»: las 20 cuentas con saldo al inicio y actual y un enlace a sus movimientos."""
         asiento_de_prueba(self.abierto, HOY, _caja_a_ventas("100.00"))
 
         contenido = _texto(self.get(self.contador, LIBRO, vista="cuenta"))

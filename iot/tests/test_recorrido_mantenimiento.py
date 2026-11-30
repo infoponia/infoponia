@@ -141,11 +141,11 @@ class RecorridoDeMantenimientoTests(fabricas.ConCatalogoIot, TestCase):
         # ===== IOT-BAJ-HDW e IOT-BAJ-SIS, precondición d: con la orden a realizar, ni el equipo ni el sistema se dan de baja =====
         self.entrar(self.laura)
         ventana = self.ver(self.cliente.get(self.url("hardware_baja", self.extractor.pk), **HX))
-        self.assertIn(f"Está en la orden de mantenimiento {orden.codigo}, a realizar: cancelala desde «Órdenes de mantenimiento», en la ficha del equipo.", ventana)
+        self.assertIn(f"Está en la orden de mantenimiento {orden.codigo}, a realizar: la concreta el Técnico o la cancelás desde la ficha de la orden.", ventana)
         self.cliente.post(self.url("hardware_baja", self.extractor.pk))
         self.assertEqual(Actuador.objects.get(pk=self.extractor.pk).estado_hardware, "fuera_de_servicio")
         ventana = self.ver(self.cliente.get(self.url("sistema_baja", self.sistema.pk), **HX))
-        self.assertIn(f"Hay 1 orden(es) de mantenimiento a realizar ({orden.codigo}): cancelalas desde la ficha de cada equipo.", ventana)
+        self.assertIn(f"Hay 1 orden(es) de mantenimiento a realizar ({orden.codigo}): las concreta el Técnico o las cancelás desde la ficha de cada orden.", ventana)
         self.cliente.post(self.url("sistema_baja", self.sistema.pk))
         self.assertEqual(SistemaIoT.objects.get(pk=self.sistema.pk).estado_sistema, "activo")
 

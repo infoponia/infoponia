@@ -182,7 +182,7 @@ class ContenidoTests(Base):
         # PRD-05 suma `carga_inicial` (D-92 punto 12) y COM-04a, `cosecha` y los dos de contrato, al filtro (docs/disparadores.md, «Cuando exista `produccion` completa», punto 3).
         self.assertEqual(
             [v for v, _ in bitacora.TIPOS_DE_FILTRO],
-            ["siembra", "transicion", "merma", "aplicacion", "otro_evento", "fuera_de_servicio", "reubicacion", "carga_inicial", "cosecha", "incumplimiento_de_clausula", "anulacion_de_resolucion"],
+            ["siembra", "transicion", "merma", "aplicacion", "otro_evento", "fuera_de_servicio", "reubicacion", "carga_inicial", "cosecha", "incumplimiento_de_clausula", "anulacion_de_resolucion", "mantenimiento"],
         )
 
     def test_regla_5_el_consumo_interno_de_una_aplicacion_no_se_lista_pero_se_muestra_dentro_de_su_aplicacion(self):

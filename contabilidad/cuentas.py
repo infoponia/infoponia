@@ -1,7 +1,7 @@
 # El plan de cuentas en el código (D-84 punto 7, `docs/modelo/contabilidad.md`): una constante por cuenta, los rubros y subrubros del árbol y la
 # descripción de cada cuenta. NADIE escribe un código de cuenta suelto (docs/api/asientos.md): se usa la constante.
-# Las 19 cuentas las carga la migración `0005_plan_de_cuentas` (con los valores escritos en ella, no importados de acá: una migración
-# no depende de código que cambia); una prueba compara las dos fuentes para que no se separen.
+# Las 20 cuentas las cargan la migración `0005_plan_de_cuentas` (las 19 primeras) y `0011_cuenta_gastos_de_mantenimiento` (la 5.1.08), con los valores escritos
+# en ellas, no importados de acá: una migración no depende de código que cambia; una prueba compara las fuentes para que no se separen.
 # La descripción NO es una columna (regla 3 de CON-CNS-PCT): así reabrir un caso de uso (CON-04a a CON-04d) no necesita una migración.
 from contabilidad.constantes import DEBE, HABER  # noqa: F401 - se reexportan: la tarea CON-02 los nombra acá y la API, en `constantes`
 
@@ -29,6 +29,7 @@ INDEMNIZACIONES_POR_INCUMPLIMIENTO = "5.1.04"
 INDEMNIZACIONES_POR_RESOLUCION = "5.1.05"
 DIFERENCIAS_DE_INVENTARIO = "5.1.06"
 GASTOS_GENERALES = "5.1.07"
+GASTOS_DE_MANTENIMIENTO_DE_HARDWARE = "5.1.08"  # IOT-08b (D-111 punto 13): la carga la migración `0011_cuenta_gastos_de_mantenimiento`
 
 # Los códigos en el orden del plan.
 TODAS = (
@@ -51,6 +52,7 @@ TODAS = (
     INDEMNIZACIONES_POR_RESOLUCION,
     DIFERENCIAS_DE_INVENTARIO,
     GASTOS_GENERALES,
+    GASTOS_DE_MANTENIMIENTO_DE_HARDWARE,
 )
 
 # Rubros y subrubros del árbol (modelo de contabilidad, «Plan de cuentas aprobado»).
@@ -76,7 +78,7 @@ DESCRIPCION_DE_CUENTA = {
         "indemnizaciones descontadas."
     ),
     INSUMOS_EN_STOCK: (
-        "Valor de los insumos en los invernaderos. La mueven: recepción (Debe), consumos, aplicaciones, ajustes de stock y "
+        "Valor de los insumos en los invernaderos. La mueven: recepción (Debe), consumos, aplicaciones, mantenimientos, ajustes de stock y "
         "corrección de recepción (Haber)."
     ),
     PRODUCTOS_EN_PROCESO: (
@@ -114,4 +116,5 @@ DESCRIPCION_DE_CUENTA = {
         "Diferencias entre el stock del sistema y el real. La mueven: los ajustes de stock. Puede quedar acreedora."
     ),
     GASTOS_GENERALES: "Gastos sin cuenta propia. La mueven: asientos manuales.",
+    GASTOS_DE_MANTENIMIENTO_DE_HARDWARE: "Repuestos de hardware usados en los mantenimientos técnicos. La mueve: la concreción de un mantenimiento (Debe).",
 }

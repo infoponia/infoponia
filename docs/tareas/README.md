@@ -95,9 +95,7 @@ La etapa 2 que D-73 dejó afuera: el Agrónomo (o el Gerente sin Agrónomo activ
 `docs/casos_de_uso/iot/mantenimiento_manual.md`. Van **antes de UI-08h** (D-111, punto 19). La orden de trabajo genérica (sin hija) queda
 como límite conocido (estudiante, 29/11/2026).
 
-| ID | Título | App | Estado | Depende de / espera | Archivo |
-|---|---|---|---|---|---|
-| IOT-08b | Concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento (IOT-CNC-MNT) | iot (y migraciones en core, produccion y contabilidad) | pendiente | CON-04a, CON-05 (IOT-08a, hecha) | `iot/IOT-08b-concretar-mantenimiento.md` |
+Sin tareas pendientes en esta ronda: IOT-08a (PR #113) e IOT-08b (hecha en la rama `feature/tarea-08b`; falta el PR y la revisión a mano).
 
 ## Tareas hechas antes del traspaso (18/11/2026)
 

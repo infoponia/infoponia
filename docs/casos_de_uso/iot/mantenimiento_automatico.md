@@ -66,9 +66,9 @@ Textos de las bajas (regla 2 de IOT-BAJ-HDW y regla 4 de IOT-BAJ-SIS; corrige el
 ronda no se concreta, D-61):
 - equipo: «Está en la orden de mantenimiento OT-0231, a realizar: cancelala desde «Órdenes de mantenimiento», en la ficha del equipo.»;
 - sistema: «Hay {n} orden(es) de mantenimiento a realizar ({códigos}): cancelalas desde la ficha de cada equipo.».
-- **(desde IOT-08b; D-111, punto 18)** equipo: «Está en la orden de mantenimiento OT-0231, a realizar: la concreta el Técnico o la cancelás
+- **(desde IOT-08b; D-111, punto 18; hecho el 29/11/2026)** equipo: «Está en la orden de mantenimiento OT-0231, a realizar: la concreta el Técnico o la cancelás
   desde la ficha de la orden.»; sistema: «Hay {n} orden(es) de mantenimiento a realizar ({códigos}): las concreta el Técnico o las cancelás
-  desde la ficha de cada orden.».
+  desde la ficha de cada orden.». Reemplazan a los de arriba (que quedan como historia de IOT-07).
 
 ### La orden al escalar (postcondiciones k y l; 4b.4, 4b.4a y 4b.4b) — `crear_orden_automatica(comando, ahora) -> OrdenAutomatica`
 
@@ -119,9 +119,9 @@ orden y no el equipo.
 
 - **Quién:** el alcance del IoT (`iot/alcance.py`, regla 1 de IOT-DSC-SIS): el Agrónomo a cargo del invernadero o, sin Agrónomo activo, el
   Gerente. El Gerente con un Agrónomo activo ve la orden sin el botón. Excepción a «el Gerente no cancela» de PROD-CNL-ORD (D-79, punto 2).
-- **El resumen** (4d): los equipos, el tipo («Revisión»), el Técnico, los repuestos reservados («Sin repuestos reservados»: en esta ronda
-  no hay reservas) y el aviso «La alerta «comando fallido» sigue activa: se resuelve cuando el equipo vuelva a estar activo.» (D-73, punto
-  4).
+- **El resumen** (4d): los equipos, el tipo («Revisión»), el Técnico, los repuestos reservados («Sin repuestos reservados» si no hay) y, *(corregido el 29/11/2026 por IOT-08b, que cierra el tema 9 de IOT-08a)*, **solo si la orden tiene su alerta
+  «comando fallido» y sigue activa**, el aviso «La alerta «comando fallido» sigue activa: se resuelve cuando el equipo vuelva a estar activo.» (D-73, punto 4). En una orden planificada (sin alerta) el aviso es «Los equipos conservan su estado: si alguno quedó
+  fuera de servicio, volvé a activarlo desde su ficha.», y el mensaje de éxito dice lo mismo que corresponda (`mensaje_de_cancelacion`).
 - **Motivo** (6a): obligatorio, de 1 a 300 caracteres, sin espacios al borde. Se valida **antes** de llamar a `cancelar_orden_incluida`
   (que recorta sin avisar). Mensajes: «Indicá el motivo de la cancelación.» y «El motivo no puede pasar de 300 caracteres.».
 - **Bloqueos** (`docs/patrones/bloqueos.md`, orden de `produccion`, con los niveles del IoT en el medio): las cuentas del actor y del
@@ -181,12 +181,12 @@ cuenta, `[]`. Solo lectura.
 - por orden: código, invernadero, equipos (identificador y descripción), «Revisión», prioridad, fecha programada (con «Vencida» si es
   anterior a hoy) y la descripción;
 - sin órdenes: «No tenés mantenimientos a realizar.»;
-- debajo, una línea: «Las órdenes las cierra el Agrónomo: cancelándolas o volviendo a activar el equipo.»;
+- debajo, una línea: «Las órdenes las cierra el Agrónomo: cancelándolas o volviendo a activar el equipo.» *(reemplazada por IOT-08b: ver abajo)*;
 - **sin botones ni enlaces** a pantallas del IoT: el Técnico no las tiene (IOT-CNS-HDW).
 
 **(desde IOT-08a e IOT-08b; D-111, punto 16, que enmienda el punto 4 de D-79)** Cada orden enlaza a su ficha («Ver», IOT-08a; «Ver y
 concretar», IOT-08b) y la línea de abajo pasa a ser «Cuando termines el trabajo, entrá a la orden y tocá «Concretar». Si una orden ya no hace
-falta, la cancela el Agrónomo.» (IOT-08b). El Técnico sigue sin el menú del IoT: entra a la ficha de sus órdenes y a «Concretar» desde acá.
+falta, la cancela el Agrónomo.» (IOT-08b; hecho el 29/11/2026: el enlace es el botón «Ver y concretar» y cada equipo se nombra con la misma regla que el resto del mantenimiento: el nodo central, con su nombre, que antes salía vacío). El Técnico sigue sin el menú del IoT: entra a la ficha de sus órdenes y a «Concretar» desde acá.
 
 ### Lo que no tiene que cambiar en `produccion`
 

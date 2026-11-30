@@ -181,19 +181,19 @@ class IotBajSisServicioTests(ConEscenaDeReglas, TestCase):
         self.assertEqual(self.sistema.estado_sistema, "activo")
 
     def test_precondicion_d_el_texto_nombra_las_ordenes_y_dice_como_cancelarlas(self):
-        """Regla 4 y «Lecturas»: «Hay {n} orden(es) de mantenimiento a realizar ({códigos}): cancelalas desde la ficha de cada equipo.» (no «concretalas»: en esta ronda no se concreta, D-61)."""
+        """Regla 4 y «Lecturas»: «Hay {n} orden(es) de mantenimiento a realizar ({códigos}): las concreta el Técnico o las cancelás desde la ficha de cada orden.» (IOT-08b, D-111 punto 18: nombra los dos caminos; antes decía solo «cancelalas», porque no se concretaba)."""
         primera, segunda = self.orden_de(self.temp), self.orden_de(self.ventilador)
         error = error_de(self.baja)
         self.assertEqual(
             error.messages,
-            [f"Hay 2 orden(es) de mantenimiento a realizar ({primera.codigo}, {segunda.codigo}): cancelalas desde la ficha de cada equipo."],
+            [f"Hay 2 orden(es) de mantenimiento a realizar ({primera.codigo}, {segunda.codigo}): las concreta el Técnico o las cancelás desde la ficha de cada orden."],
         )
 
     def test_precondicion_d_una_orden_con_varios_equipos_del_sistema_se_cuenta_una_sola_vez(self):
         """«Sin repetir»: una orden que incluye el sensor y el actuador es una sola orden."""
         orden = self.orden_de(self.temp, self.ventilador)
         error = error_de(self.baja)
-        self.assertEqual(error.messages, [f"Hay 1 orden(es) de mantenimiento a realizar ({orden.codigo}): cancelalas desde la ficha de cada equipo."])
+        self.assertEqual(error.messages, [f"Hay 1 orden(es) de mantenimiento a realizar ({orden.codigo}): las concreta el Técnico o las cancelás desde la ficha de cada orden."])
 
     def test_precondicion_d_una_orden_cancelada_no_impide_la_baja(self):
         """Solo las «a realizar»: una cancelada no impide la baja del sistema."""
@@ -212,7 +212,7 @@ class IotBajSisServicioTests(ConEscenaDeReglas, TestCase):
                 Impedimento(
                     "ordenes_de_mantenimiento",
                     f"Hay 1 orden(es) de mantenimiento a realizar ({orden.codigo}):",
-                    "cancelalas desde la ficha de cada equipo.",
+                    "las concreta el Técnico o las cancelás desde la ficha de cada orden.",
                 )
             ],
         )

@@ -797,6 +797,8 @@ class MantenimientoTecnico(OrdenTrabajo):
     tecnico = models.ForeignKey(Tecnico, on_delete=models.PROTECT, related_name="mantenimientos_asignados")  # R047; el índice lo crea la FK
     hardware = models.ManyToManyField(Hardware, related_name="mantenimientos")  # R057
     alerta = models.OneToOneField("maestros.Alerta", null=True, blank=True, on_delete=models.PROTECT, related_name="mantenimiento_tecnico")  # R048
+    # R056 (IOT-08b, D-111 punto 11): el registro de bitácora de la concreción; nulo mientras la orden está «a realizar» o si se canceló. La declara `iot` (A2 de D-37).
+    registro_bitacora = models.OneToOneField("produccion.Bitacora", null=True, blank=True, on_delete=models.PROTECT, related_name="mantenimiento_tecnico")
 
     class Meta:
         verbose_name = "Mantenimiento técnico"

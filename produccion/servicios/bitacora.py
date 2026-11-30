@@ -195,6 +195,7 @@ TIPOS_DE_FILTRO = [
         Bitacora.TipoEvento.COSECHA,  # COM-04a (docs/disparadores.md, «Cuando exista `produccion` completa», punto 3)
         Bitacora.TipoEvento.INCUMPLIMIENTO_DE_CLAUSULA,
         Bitacora.TipoEvento.ANULACION_DE_RESOLUCION,
+        Bitacora.TipoEvento.MANTENIMIENTO,  # IOT-08b (D-111 punto 11)
     )
 ]
 

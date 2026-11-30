@@ -21,24 +21,33 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Case, F, Q, When
 from django.http import Http404
+from django.utils import timezone
 
-from core.models import RegistroAuditoria, Usuario, referencia, rol_de
+from core import notificaciones
+from core.models import Gerente, RegistroAuditoria, Usuario, referencia, rol_de
 from inventario.categorias import REPUESTOS_DE_HARDWARE
-from inventario.models import Insumo, InsumoInvernadero, TipoInsumo
-from inventario.servicios import insumos_invernadero, stock
+from inventario.models import Insumo, InsumoInvernadero, LoteInsumo, TipoInsumo
+from inventario.servicios import alertas_de_stock, insumos_invernadero, stock
 from inventario.unidades import validar_cantidad
 from iot.alcance import invernaderos_que_consulta, puede_operar
-from iot.models import Actuador, Comando, Hardware, MantenimientoTecnico, NodoCentral, Sensor
-from iot.servicios.mantenimiento import A_REALIZAR, _avisar_al_tecnico, _bloquear_hasta_los_equipos, _crear_orden, _recortar, ordenes_a_realizar_de
+from iot.models import Actuador, Comando, Hardware, MantenimientoTecnico, NodoCentral, Sensor, SistemaIoT
+from iot.servicios import hardware as servicio_de_hardware
+from iot.servicios.asientos_de_mantenimiento import asentar_consumo_de_mantenimiento
+from iot.servicios.mantenimiento import A_REALIZAR, _avisar_al_tecnico, _bloquear_hasta_los_equipos, _crear_orden, _recortar, identificador_de, ordenes_a_realizar_de
 from iot.servicios.sistemas import _error_de_alcance, _exigir_operador, _sistema_vigente
-from maestros.servicios.invernaderos import _error_general
-from produccion.models import OrdenTrabajo, ReservaInsumo
+from maestros.models import Invernadero
+from maestros.servicios import alertas as api_alertas
+from maestros.servicios.invernaderos import _actor_sigue_activo, _error_general
+from produccion.models import Bitacora, Consumo, OrdenTrabajo, ReservaInsumo
+from produccion.servicios import consumos as consumos_de_produccion
 from produccion.servicios import reservas as reservas_de_produccion
 
 POR_PAGINA = 25
 ESTADOS_DEL_FILTRO = ("a_realizar", "concretada", "cancelada")
 SIN_DATO = "—"
 INFOPONIA = "InfoPonia"
+FUNCIONANDO, SIN_REPARAR = "funcionando", "sin_reparar"
+TEXTO_DEL_RESULTADO = {FUNCIONANDO: "Quedó funcionando", SIN_REPARAR: "No se pudo reparar"}
 # Los equipos salen agrupados: el nodo, los sensores y los actuadores (regla 4 de IOT-PNF-MNT); cada grupo, por identificador.
 _RANGO_DE_CLASE = {"nodo": 0, "sensor": 1, "actuador": 2}
 
@@ -51,7 +60,10 @@ FilaDeRepuesto = namedtuple("FilaDeRepuesto", "insumo_invernadero nombre unidad 
 PropuestaDeReemplazo = namedtuple("PropuestaDeReemplazo", "repuestos sin_repuesto")
 PaginaDeMantenimientos = namedtuple("PaginaDeMantenimientos", "filas pagina paginas total")
 FilaDeMantenimiento = namedtuple("FilaDeMantenimiento", "orden equipos vencida automatica")
-FichaDeMantenimiento = namedtuple("FichaDeMantenimiento", "orden equipos reservas alerta planifico automatica vencida puede_cancelar puede_concretar")
+# IOT-08b suma al final lo de una orden concretada: ``bitacora`` (R056), ``consumos``, ``trabajo`` y ``resultados`` (``{equipo_id: texto}``), que salen de la auditoría ``concrecion_mantenimiento``.
+FichaDeMantenimiento = namedtuple(
+    "FichaDeMantenimiento", "orden equipos reservas alerta planifico automatica vencida puede_cancelar puede_concretar bitacora consumos trabajo resultados"
+)
 
 
 def _es_automatica(orden):
@@ -91,18 +103,29 @@ def _ocupados(sistema_id):
 # ---- IOT-PNF-MNT: lo que muestra el formulario ----
 
 
+def _fila_de_equipo(equipo):
+    """La ``FilaDeEquipo`` de un ``NodoCentral``, ``Sensor`` o ``Actuador`` (con su sector y su tipo ya cargados): la MISMA regla de nombre en el formulario de planificar, el de concretar y las fichas. El nodo se
+    nombra con su nombre (``nombre_nodo``), como la ficha del sistema IoT."""
+    if equipo.clase == "nodo":
+        return FilaDeEquipo(equipo, "nodo", equipo.nombre_nodo, "Nodo central", equipo.estado_hardware, None)
+    if equipo.clase == "sensor":
+        return FilaDeEquipo(equipo, "sensor", equipo.identificador_equipo, equipo.get_tipo_variable_sensor_display(), equipo.estado_hardware, equipo.sector)
+    return FilaDeEquipo(equipo, "actuador", equipo.identificador_equipo, equipo.tipo_actuador.nombre_actuador, equipo.estado_hardware, equipo.sector)
+
+
+def _ordenar_filas(filas):
+    """El nodo, los sensores y los actuadores; cada grupo por identificador."""
+    return sorted(filas, key=lambda f: (_RANGO_DE_CLASE[f.clase], f.identificador.lower(), f.equipo.pk))
+
+
 def _equipos_para_incluir(sistema):
     """Regla 4 de IOT-PNF-MNT: el nodo, los sensores y los actuadores del sistema en estado «activo» o «fuera de servicio» que no están en otra orden «a realizar». Una consulta por clase (tres)."""
     ocupados = _ocupados(sistema.pk)
     admitidos = (Hardware.Estado.ACTIVO, Hardware.Estado.FUERA_DE_SERVICIO)
-    filas = []
-    for nodo in NodoCentral.objects.filter(sistema=sistema, estado_hardware__in=admitidos).exclude(pk__in=ocupados):
-        filas.append(FilaDeEquipo(nodo, "nodo", nodo.nombre_nodo, "Nodo central", nodo.estado_hardware, None))  # el nodo se nombra como en la ficha del sistema IoT
-    for sensor in Sensor.objects.filter(sistema=sistema, estado_hardware__in=admitidos).exclude(pk__in=ocupados).select_related("sector"):
-        filas.append(FilaDeEquipo(sensor, "sensor", sensor.identificador_equipo, sensor.get_tipo_variable_sensor_display(), sensor.estado_hardware, sensor.sector))
-    for actuador in Actuador.objects.filter(sistema=sistema, estado_hardware__in=admitidos).exclude(pk__in=ocupados).select_related("sector", "tipo_actuador"):
-        filas.append(FilaDeEquipo(actuador, "actuador", actuador.identificador_equipo, actuador.tipo_actuador.nombre_actuador, actuador.estado_hardware, actuador.sector))
-    return sorted(filas, key=lambda f: (_RANGO_DE_CLASE[f.clase], f.identificador.lower(), f.equipo.pk))
+    filas = [_fila_de_equipo(n) for n in NodoCentral.objects.filter(sistema=sistema, estado_hardware__in=admitidos).exclude(pk__in=ocupados)]
+    filas += [_fila_de_equipo(s) for s in Sensor.objects.filter(sistema=sistema, estado_hardware__in=admitidos).exclude(pk__in=ocupados).select_related("sector")]
+    filas += [_fila_de_equipo(a) for a in Actuador.objects.filter(sistema=sistema, estado_hardware__in=admitidos).exclude(pk__in=ocupados).select_related("sector", "tipo_actuador")]
+    return _ordenar_filas(filas)
 
 
 def _repuestos_habilitados(invernadero_id, hoy):
@@ -123,7 +146,7 @@ def datos_para_planificar(actor, invernadero_id, equipo_id=None):
     equipos = _equipos_para_incluir(sistema) if sistema is not None else []
     hoy = stock.hoy()
     tecnico = invernadero.tecnico
-    pedido = int(equipo_id) if str(equipo_id or "").isdigit() else None
+    pedido = int(equipo_id) if str(equipo_id or "").isascii() and str(equipo_id or "").isdigit() else None
     return DatosParaPlanificar(
         invernadero=invernadero,
         sistema=sistema,
@@ -227,7 +250,7 @@ def ficha_de_mantenimiento(actor, orden_id):
     ``puede_cancelar``: quien opera el IoT del invernadero y la orden está «a realizar»."""
     if actor is None or not actor.is_active or rol_de(actor) not in (Usuario.Rol.AGRONOMO, Usuario.Rol.GERENTE, Usuario.Rol.TECNICO):
         raise PermissionDenied("Solo el Agrónomo, el Gerente y el Técnico de la orden la ven.")
-    orden = MantenimientoTecnico.objects.select_related("invernadero", "tecnico", "agronomo", "alerta").filter(pk=orden_id).first()
+    orden = MantenimientoTecnico.objects.select_related("invernadero", "tecnico", "agronomo", "alerta", "registro_bitacora").filter(pk=orden_id).first()
     if orden is None:
         raise Http404("No existe esa orden de mantenimiento.")
     es_tecnico = rol_de(actor) == Usuario.Rol.TECNICO
@@ -237,17 +260,51 @@ def ficha_de_mantenimiento(actor, orden_id):
     elif not invernaderos_que_consulta(actor).filter(pk=orden.invernadero_id).exists():
         raise Http404("No existe esa orden de mantenimiento.")
     reservas = list(ReservaInsumo.objects.filter(orden_id=orden.pk).select_related("insumo_invernadero__insumo").order_by("pk"))
+    equipos = list(orden.hardware.order_by("pk"))
+    concretada = orden.estado_orden == OrdenTrabajo.Estado.CONCRETADA
+    bitacora, consumos, trabajo, resultados = None, [], None, {}
+    if concretada:
+        bitacora = orden.registro_bitacora
+        consumos = list(Consumo.objects.filter(orden_id=orden.pk).select_related("insumo_invernadero__insumo").order_by("pk"))
+        trabajo, resultados = _lo_que_se_hizo(orden, bitacora, equipos)
     return FichaDeMantenimiento(
         orden=orden,
-        equipos=list(orden.hardware.order_by("pk")),
+        equipos=equipos,
         reservas=reservas,
         alerta=orden.alerta,
         planifico=_quien_la_planifico(orden),
         automatica=_es_automatica(orden),
         vencida=_esta_vencida(orden, stock.hoy()),
         puede_cancelar=not es_tecnico and orden.estado_orden == A_REALIZAR and puede_operar(actor, orden.invernadero),
-        puede_concretar=False,  # IOT-08b
+        puede_concretar=es_tecnico and orden.estado_orden == A_REALIZAR,  # IOT-08b (regla 4): el Técnico de la orden (arriba) con la cuenta activa (arriba)
+        bitacora=bitacora,
+        consumos=consumos,
+        trabajo=trabajo,
+        resultados=resultados,
     )
+
+
+def _lo_que_se_hizo(orden, bitacora, equipos):
+    """Regla 3 de IOT-CNS-MNT: el trabajo realizado y el resultado de cada equipo de una orden concretada. El modelo no tiene dónde guardarlos: salen del registro de auditoría ``concrecion_mantenimiento``
+    de la orden (los equipos van guardados como referencias, así la ficha no depende de su estado actual ni de que se den de baja después). Si falta el registro, el trabajo es la descripción de la bitácora
+    (R056) y, si falta también, «—»; el resultado de cada equipo, «—» (no se muestra el estado actual como si fuera el resultado)."""
+    registro = (
+        RegistroAuditoria.objects.filter(
+            accion=RegistroAuditoria.Accion.CONCRECION_MANTENIMIENTO,
+            afectados__contains=[{"modelo": MantenimientoTecnico._meta.label_lower, "id": orden.pk}],
+        )
+        .order_by("-fecha_hora", "-pk")
+        .first()
+    )
+    resultados = {equipo.pk: SIN_DATO for equipo in equipos}
+    if registro is None:
+        return (bitacora.descripcion_evento if bitacora is not None and bitacora.descripcion_evento else SIN_DATO), resultados
+    datos = registro.detalle.get("datos", {})
+    for clave, resultado in (("equipos_funcionando", "funcionando"), ("equipos_sin_reparar", "sin_reparar")):
+        for equipo in datos.get(clave, []):
+            if equipo["id"] in resultados:
+                resultados[equipo["id"]] = TEXTO_DEL_RESULTADO[resultado]
+    return datos.get("trabajo_realizado") or SIN_DATO, resultados
 
 
 # ---- IOT-PNF-MNT: planificar ----
@@ -319,7 +376,7 @@ class _Errores:
 def _como_entero(valor):
     """``valor`` como entero no negativo, o ``None`` si está vacío o no lo es (viene de un formulario)."""
     texto = str(valor if valor is not None else "").strip()
-    return int(texto) if texto.isdigit() else None
+    return int(texto) if texto.isascii() and texto.isdigit() else None  # «²» es un dígito para ``isdigit`` pero ``int`` no lo entiende
 
 
 def _como_fecha(valor):
@@ -351,7 +408,7 @@ def numero_legible(cantidad):
 
 def _identificador(equipo):
     """Cómo se nombra un equipo en los textos: su identificador, o el nombre del nodo central (que no tiene identificador)."""
-    return equipo.identificador_equipo or equipo.nombre_nodo
+    return identificador_de(equipo)
 
 
 def _comparar_tecnico(tecnico_id, tecnico):
@@ -590,3 +647,443 @@ def _escribir(actor, plan):
         }
     RegistroAuditoria.objects.registrar(usuario=actor, accion=RegistroAuditoria.Accion.PLANIFICACION_MANTENIMIENTO, afectados=[orden, *reservas, *plan.fuera_de_servicio], detalle=detalle)
     return orden
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# IOT-CNC-MNT · Concretar Mantenimiento Técnico (IOT-08b; docs/casos_de_uso/iot/mantenimiento_manual.md, «IOT-CNC-MNT»; D-111 puntos 9 a 14 y 17)
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# Igual que planificar: ``_verificar_concrecion`` hace TODAS las validaciones leyendo sin bloquear (rechazo pronto y qué bloquear: el resumen y la lectura) y se repite DESPUÉS de bloquear (extensión 7b), con
+# los errores de campo juntos (UI-06). Quien concreta es el Técnico, que NO opera el IoT: por eso no usa ``_bloquear_hasta_los_equipos`` (exige ``puede_operar``) sino su propio orden de bloqueo
+# (docs/patrones/bloqueos.md, «IoT: mantenimiento manual»; siempre ``FOR NO KEY UPDATE``): las cuentas (el Técnico y los responsables, una consulta por ``id``) → el invernadero → el sistema y los equipos →
+# los repuestos (``TipoInsumo`` → ``Insumo`` → ``InsumoInvernadero`` → ``LoteInsumo``) → la orden y sus reservas. El ejercicio contable va ÚLTIMO: lo bloquea ``registrar_asiento_automatico`` (por eso
+# la reevaluación de las alertas de stock, que vuelve a bloquear el invernadero, va ANTES de los asientos: corrección del extracto, que las ponía al revés). Todo o nada (D-22).
+
+CANTIDAD_MAXIMA = Decimal("99999999999")  # ``Consumo.cant_consumo`` tiene 14 dígitos con 3 decimales
+LARGO_DEL_TRABAJO = 300
+LARGO_DEL_TITULO = 120
+LineaDeUso = namedtuple("LineaDeUso", "insumo_invernadero nombre unidad reservado usado devuelto faltante")
+PropuestaDeConcrecion = namedtuple("PropuestaDeConcrecion", "fecha usados")
+DatosParaConcretar = namedtuple("DatosParaConcretar", "orden equipos reservas agregables hoy fecha_minima propuesta")
+ResumenDeConcrecion = namedtuple("ResumenDeConcrecion", "orden fecha trabajo activados siguen_activos sin_reparar nodo repuestos avisos responsables")
+ResultadoConcrecion = namedtuple("ResultadoConcrecion", "orden bitacora consumos asientos activados sin_reparar")
+_PlanDeConcrecion = namedtuple("_PlanDeConcrecion", "orden invernadero equipos resultados reservas usados agregados fecha trabajo responsables")
+
+
+@dataclass
+class DatosDeConcrecion:
+    """Lo que el formulario de concretar manda (IOT-CNC-MNT, paso 3): se guarda tal cual llegó y lo valida el servicio. ``resultados = {equipo_id: "funcionando" | "sin_reparar"}``, ``usados = {reserva_id:
+    cantidad}`` y ``agregados = [(insumo_invernadero_id, cantidad)]``. ``estados_vistos = {equipo_id: estado}`` es el estado de cada equipo que mostró el resumen: SOLO se compara con el de ahora (extensión 7b);
+    ``None`` es «no vino» y no se compara."""
+
+    fecha: object = None
+    trabajo: object = ""
+    resultados: dict = field(default_factory=dict)
+    usados: dict = field(default_factory=dict)
+    agregados: list = field(default_factory=list)
+    estados_vistos: object = None
+
+    @classmethod
+    def desde_post(cls, post):
+        """Arma los datos de un formulario (``QueryDict``). ``resultado_<id>`` y ``estado_<id>`` por equipo; ``reserva`` y ``usado``, y ``agregado_insumo`` y ``agregado_cantidad``, son listas paralelas: si no tienen el
+        mismo largo, la que falta se completa con vacío (``zip_longest``), así la fila a medias llega al servicio, que la rechaza con su código (nunca un ``IndexError``). Una fila de agregado sin repuesto ni
+        cantidad se ignora. Una clave ``resultado_xyz`` que no es un número se ignora (el equipo real queda sin resultado)."""
+        resultados, vistos = {}, {}
+        for clave in post:
+            for prefijo, destino in (("resultado_", resultados), ("estado_", vistos)):
+                if clave.startswith(prefijo):
+                    equipo_id = _como_entero(clave[len(prefijo) :])
+                    if equipo_id is not None:
+                        destino[equipo_id] = post.get(clave, "")
+        usados = dict(zip_longest(post.getlist("reserva"), post.getlist("usado"), fillvalue=""))
+        agregados = [(i, c) for i, c in zip_longest(post.getlist("agregado_insumo"), post.getlist("agregado_cantidad"), fillvalue="") if str(i).strip() or str(c).strip()]
+        return cls(
+            fecha=post.get("fecha", ""),
+            trabajo=post.get("trabajo", ""),
+            resultados=resultados,
+            usados=usados,
+            agregados=agregados,
+            estados_vistos=vistos or None,
+        )
+
+
+def _cantidad_valida(valor, unidad, minimo_exclusivo=False):
+    """``valor`` como ``Decimal`` finito, 0 o más (mayor que 0 si ``minimo_exclusivo``), con los decimales de la unidad y sin pasar de ``CANTIDAD_MAXIMA``; o ``None``. Nunca lanza."""
+    cantidad = _como_cantidad(valor)
+    if cantidad is None or cantidad < 0 or (minimo_exclusivo and cantidad == 0) or cantidad > CANTIDAD_MAXIMA:
+        return None
+    try:
+        return validar_cantidad(cantidad, unidad)
+    except (ValidationError, InvalidOperation, ValueError):
+        return None
+
+
+def _equipos_de_la_orden(orden):
+    """Los equipos de la orden como ``NodoCentral``, ``Sensor`` o ``Actuador`` (con su sector y su tipo), por ``id``. Tres consultas, una por clase."""
+    ids = list(MantenimientoTecnico.hardware.through.objects.filter(mantenimientotecnico_id=orden.pk).values_list("hardware_id", flat=True))
+    equipos = [*NodoCentral.objects.filter(pk__in=ids), *Sensor.objects.filter(pk__in=ids).select_related("sector"), *Actuador.objects.filter(pk__in=ids).select_related("sector", "tipo_actuador")]
+    return sorted(equipos, key=lambda e: e.pk)
+
+
+def _responsables_del_iot(invernadero):
+    """D-111 punto 14: el responsable del IoT del invernadero, que es el Agrónomo si su cuenta está activa y, si no, cada Gerente activo (los mismos destinatarios que la alerta «comando fallido»)."""
+    agronomo = invernadero.agronomo
+    if agronomo is not None and agronomo.is_active:
+        return [agronomo]
+    return list(Gerente.objects.filter(is_active=True).order_by("pk"))
+
+
+def _motivo_de_no_concretar(orden):
+    """Extensión 1a: por qué la orden ya no está a cargo del Técnico (sin datos de la orden: solo el estado)."""
+    if orden.estado_orden == OrdenTrabajo.Estado.CONCRETADA:
+        return "ya se concretó"
+    return f"se canceló («{orden.motivo_cancelacion}»)"
+
+
+def _orden_a_concretar(actor, orden_id, *, de_otro_es_404):
+    """La orden de ``actor`` para concretar. Otro rol o cuenta inactiva, ``PermissionDenied``; orden inexistente, ``Http404``. Una orden de OTRO Técnico: ``Http404`` al abrir (``de_otro_es_404``: nunca fue suya) y
+    ``orden_de_otro`` (extensión 1a: «se le asignó a otro Técnico», sin datos de la orden) al resumir y confirmar (se la reasignaron con el formulario abierto). Una que no está «a realizar»: ``orden_no_pendiente``."""
+    if actor is None or not actor.is_active or rol_de(actor) != Usuario.Rol.TECNICO:
+        raise PermissionDenied("Solo el Técnico asignado concreta una orden de mantenimiento.")
+    orden = MantenimientoTecnico.objects.select_related("invernadero__agronomo", "tecnico").filter(pk=orden_id).first()
+    if orden is None:
+        raise Http404("No existe esa orden de mantenimiento.")
+    if orden.tecnico_id != actor.pk:
+        if de_otro_es_404:
+            raise Http404("No existe esa orden de mantenimiento.")
+        raise _error_general("Esta orden ya no está a tu cargo para concretar: se le asignó a otro Técnico.", "orden_de_otro")
+    if orden.estado_orden != A_REALIZAR:
+        raise _error_general(f"Esta orden ya no está a tu cargo para concretar: {_motivo_de_no_concretar(orden)}.", "orden_no_pendiente")
+    return orden
+
+
+def _verificar_concrecion(actor, orden_id, datos, *, de_otro_es_404=False):
+    """TODAS las verificaciones de IOT-CNC-MNT, en el orden del caso de uso. Lee sin bloquear: sirve antes de bloquear (rechazo pronto y saber qué bloquear: el resumen) y se repite después (7b). No escribe.
+    Lanza ``PermissionDenied``, ``Http404``, un error general (``orden_no_pendiente``, ``orden_de_otro``, ``ordenes_cambiaron``, ``equipos_cambiaron``) o los errores de campo, todos juntos."""
+    orden = _orden_a_concretar(actor, orden_id, de_otro_es_404=de_otro_es_404)
+    hoy = stock.hoy()
+    equipos = _equipos_de_la_orden(orden)
+    reservas = list(ReservaInsumo.objects.filter(orden_id=orden.pk, estado=ReservaInsumo.Estado.ACTIVA).select_related("insumo_invernadero__insumo").order_by("pk"))
+    # Lo que no cierra con la orden de ahora no es un error de un campo: hay que volver a empezar (7b).
+    usados = {}
+    for clave, valor in (datos.usados or {}).items():
+        reserva_id = _como_entero(clave)
+        if reserva_id is None or reserva_id in usados:
+            usados = None
+            break
+        usados[reserva_id] = valor
+    if usados is None or set(usados) != {r.pk for r in reservas}:
+        raise _error_general("Los repuestos reservados de la orden cambiaron mientras confirmabas. Revisá el resumen y volvé a confirmar.", "ordenes_cambiaron")
+    vistos = {_como_entero(k): v for k, v in (datos.estados_vistos or {}).items()}
+    cambiados = [_identificador(e) for e in equipos if e.pk in vistos and str(vistos[e.pk]) != e.estado_hardware]
+    if cambiados:
+        raise _error_general(f"Mientras confirmabas cambió el estado de {', '.join(cambiados)}. Revisá el resumen y volvé a confirmar.", "equipos_cambiaron")
+    errores = _Errores()
+    fecha = _como_fecha(datos.fecha)
+    if fecha is None or fecha < orden.fecha_creacion_orden or fecha > hoy:
+        errores.sumar("fecha", f"Indicá cuándo hiciste el trabajo: desde el {orden.fecha_creacion_orden:%d/%m/%Y} hasta hoy.", "fecha_invalida")
+        fecha = None
+    trabajo = (datos.trabajo or "").strip()
+    if not trabajo:
+        errores.sumar("trabajo", "Describí el trabajo realizado.", "trabajo_obligatorio")
+    elif len(trabajo) > LARGO_DEL_TRABAJO:
+        errores.sumar("trabajo", f"El trabajo realizado no puede pasar de {LARGO_DEL_TRABAJO} caracteres.", "trabajo_largo")
+    resultados = _verificar_resultados(equipos, datos.resultados, errores)
+    usados_validos = _verificar_usados(reservas, usados, errores)
+    agregados = _verificar_agregados(orden, reservas, datos.agregados, errores)
+    _verificar_sin_stock(reservas, usados_validos, agregados, errores)
+    errores.lanzar()
+    return _PlanDeConcrecion(orden, orden.invernadero, equipos, resultados, reservas, usados_validos, agregados, fecha, trabajo, _responsables_del_iot(orden.invernadero))
+
+
+def _verificar_resultados(equipos, crudos, errores):
+    """Regla 4 y extensión 5c: un resultado válido por cada equipo de la orden (ni uno menos ni uno de más), y un actuador «activo» que no se pudo reparar no puede tener un comando pendiente. Devuelve ``{equipo_id: resultado}``."""
+    resultados, invalido = {}, False
+    for clave, valor in (crudos or {}).items():
+        equipo_id = _como_entero(clave)
+        if equipo_id is None or equipo_id in resultados or not isinstance(valor, str) or valor not in TEXTO_DEL_RESULTADO:
+            invalido = True
+        else:
+            resultados[equipo_id] = valor
+    if invalido or set(resultados) != {e.pk for e in equipos}:
+        errores.sumar("resultados", "Indicá cómo quedó cada equipo.", "resultado_incompleto")
+        return {}
+    candidatos = [e for e in equipos if resultados[e.pk] == SIN_REPARAR and e.clase == Hardware.Clase.ACTUADOR and e.estado_hardware == Hardware.Estado.ACTIVO]
+    pendientes = set(Comando.objects.filter(actuador_id__in=[e.pk for e in candidatos], estado_comando=Comando.Estado.PENDIENTE).values_list("actuador_id", flat=True)) if candidatos else set()
+    for equipo in candidatos:
+        if equipo.pk in pendientes:
+            errores.sumar("resultados", f"{_identificador(equipo)} tiene un comando pendiente: esperá su resultado (lo puede cancelar el Agrónomo) antes de dejarlo fuera de servicio.", "comando_pendiente")
+    return resultados
+
+
+def _verificar_usados(reservas, usados, errores):
+    """Regla 5: la cantidad usada de cada repuesto reservado es 0 o más (puede pasar lo reservado), con los decimales de su unidad. Devuelve ``{reserva_id: Decimal}`` de los válidos."""
+    validos = {}
+    for reserva in reservas:
+        insumo = reserva.insumo_invernadero.insumo
+        cantidad = _cantidad_valida(usados.get(reserva.pk), insumo.unidad_medida_insumo)
+        if cantidad is None:
+            errores.sumar("usados", f"{insumo.nombre_insumo}: indicá la cantidad usada (0 o más, con los decimales que admite su unidad).", "cantidad_invalida")
+        else:
+            validos[reserva.pk] = cantidad
+    return validos
+
+
+def _verificar_agregados(orden, reservas, crudos, errores):
+    """Regla 5: los repuestos no reservados de «Repuestos de hardware», habilitados y activos en el invernadero, cada uno una vez (y que no esté ya reservado), con una cantidad mayor que 0. Devuelve ``[(existencia, Decimal)]``."""
+    filas = [(_como_entero(insumo), cantidad) for insumo, cantidad in crudos or []]
+    existencias = {
+        e.pk: e
+        for e in InsumoInvernadero.objects.select_related("insumo").filter(
+            pk__in=[i for i, _ in filas if i is not None],
+            invernadero_id=orden.invernadero_id,
+            estado_insumo_invernadero=InsumoInvernadero.Estado.ACTIVO,
+            insumo__estado_insumo=Insumo.Estado.ACTIVO,
+            insumo__tipo_insumo__codigo=REPUESTOS_DE_HARDWARE,
+        )
+    }
+    reservados = {r.insumo_invernadero_id for r in reservas}
+    validos, vistos = [], set()
+    for insumo_id, cantidad in filas:
+        existencia = existencias.get(insumo_id)
+        if existencia is None:
+            errores.sumar("agregados", "Elegí un repuesto de «Repuestos de hardware» habilitado en este invernadero.", "repuesto_invalido")
+            continue
+        nombre = existencia.insumo.nombre_insumo
+        if insumo_id in vistos or insumo_id in reservados:
+            errores.sumar("agregados", f"{nombre} está repetido o ya está reservado en la orden: declaralo una sola vez.", "repuesto_repetido")
+            continue
+        vistos.add(insumo_id)
+        valida = _cantidad_valida(cantidad, existencia.insumo.unidad_medida_insumo, minimo_exclusivo=True)
+        if valida is None:
+            errores.sumar("agregados", f"{nombre}: indicá una cantidad mayor que cero, con los decimales que admite su unidad.", "cantidad_invalida")
+            continue
+        validos.append((existencia, valida))
+    return validos
+
+
+def _verificar_sin_stock(reservas, usados, agregados, errores):
+    """Corrección de la 5b (decisión del estudiante, 29/11/2026): el faltante no impide concretar, salvo que el repuesto NUNCA haya tenido un lote (no hay de dónde descontar: ``registrar_consumo_de_orden`` lo
+    rechazaría con un error que no es de la persona). Lo usado (mayor que 0) de un repuesto reservado se rechaza en «usados»; un agregado, en «agregados»."""
+    a_descontar = [(r.insumo_invernadero, "usados") for r in reservas if usados.get(r.pk, 0) > 0] + [(e, "agregados") for e, _ in agregados]
+    if not a_descontar:
+        return
+    con_lotes = set(LoteInsumo.objects.filter(insumo_invernadero_id__in=[e.pk for e, _ in a_descontar], es_faltante_sin_lote=False).values_list("insumo_invernadero_id", flat=True))
+    for existencia, campo in a_descontar:
+        if existencia.pk not in con_lotes:
+            errores.sumar(
+                campo,
+                f"{existencia.insumo.nombre_insumo} nunca tuvo stock registrado en este invernadero: pedile al Agrónomo que registre su ingreso, o quitalo de la lista y anotalo en el trabajo realizado.",
+                "repuesto_sin_stock_registrado",
+            )
+
+
+# ---- las lecturas ----
+
+
+def datos_para_concretar(actor, orden_id):
+    """Pasos 1 y 2 de IOT-CNC-MNT: lo que necesita el formulario. Solo lectura. Otro rol o cuenta inactiva, ``PermissionDenied``; una orden que nunca fue de este Técnico o que no existe, ``Http404``; una que ya no está
+    «a realizar», el mensaje de la extensión 1a. ``agregables`` son los repuestos habilitados y activos de «Repuestos de hardware» que no están reservados en la orden y que tienen al menos un lote (corrección de la
+    5b); ``propuesta`` es la fecha de hoy y, de cada repuesto reservado, lo reservado como usado."""
+    orden = _orden_a_concretar(actor, orden_id, de_otro_es_404=True)
+    hoy = stock.hoy()
+    reservas = list(ReservaInsumo.objects.filter(orden_id=orden.pk, estado=ReservaInsumo.Estado.ACTIVA).select_related("insumo_invernadero__insumo").order_by("pk"))
+    habilitados = _repuestos_habilitados(orden.invernadero_id, hoy)
+    reservados = {r.insumo_invernadero_id for r in reservas}
+    con_lotes = set(LoteInsumo.objects.filter(insumo_invernadero_id__in=[f.insumo_invernadero.pk for f in habilitados], es_faltante_sin_lote=False).values_list("insumo_invernadero_id", flat=True))
+    return DatosParaConcretar(
+        orden=orden,
+        equipos=_ordenar_filas([_fila_de_equipo(e) for e in _equipos_de_la_orden(orden)]),
+        reservas=reservas,
+        agregables=[f for f in habilitados if f.insumo_invernadero.pk not in reservados and f.insumo_invernadero.pk in con_lotes],
+        hoy=hoy,
+        fecha_minima=orden.fecha_creacion_orden,
+        propuesta=PropuestaDeConcrecion(hoy, {r.pk: r.cantidad_reservada for r in reservas}),
+    )
+
+
+def _faltante(existencia, usado, fecha):
+    """Lo que el stock registrado no cubre de ``usado``, a la fecha del hecho (FEFO)."""
+    return stock.proponer_lotes_fefo(existencia.pk, usado, fecha).resto if usado > 0 else Decimal("0")
+
+
+def _lineas_de_uso(plan):
+    """Por repuesto, lo reservado, lo usado, lo que vuelve al stock y el faltante (lo que los lotes no cubren: irá al faltante sin lote, extensión 5b). Los reservados primero y después los agregados."""
+    lineas = []
+    for reserva in plan.reservas:
+        usado, existencia = plan.usados[reserva.pk], reserva.insumo_invernadero
+        devuelto = reserva.cantidad_reservada - min(usado, reserva.cantidad_reservada)
+        lineas.append(LineaDeUso(existencia, existencia.insumo.nombre_insumo, existencia.insumo.unidad_medida_insumo, reserva.cantidad_reservada, usado, devuelto, _faltante(existencia, usado, plan.fecha)))
+    for existencia, usado in plan.agregados:
+        lineas.append(LineaDeUso(existencia, existencia.insumo.nombre_insumo, existencia.insumo.unidad_medida_insumo, Decimal("0"), usado, Decimal("0"), _faltante(existencia, usado, plan.fecha)))
+    return lineas
+
+
+def resumir_concrecion(actor, orden_id, datos):
+    """Paso 5 de IOT-CNC-MNT: las mismas validaciones que ``concretar_mantenimiento`` (reglas 2 a 5, 5c y 7b), sin bloquear ni escribir, con los errores juntos (UI-06). Devuelve ``ResumenDeConcrecion``: los equipos
+    que vuelven a funcionar (``activados``: estaban fuera de servicio), los que siguen activos, los que quedan fuera de servicio (``sin_reparar``), el nodo aparte (no cambia de estado), cada repuesto con lo usado,
+    lo devuelto y el faltante, y los avisos (extensión 5b)."""
+    plan = _verificar_concrecion(actor, orden_id, datos)
+    lineas = _lineas_de_uso(plan)
+    por_equipo = [(e, plan.resultados[e.pk]) for e in plan.equipos if e.clase != Hardware.Clase.NODO]
+    avisos = [
+        f"El stock registrado de {linea.nombre} no alcanza: quedará un faltante de {numero_legible(linea.faltante)}. Avisale al Agrónomo para que ajuste el stock."
+        for linea in lineas
+        if linea.faltante > 0
+    ]
+    return ResumenDeConcrecion(
+        orden=plan.orden,
+        fecha=plan.fecha,
+        trabajo=plan.trabajo,
+        activados=[e for e, r in por_equipo if r == FUNCIONANDO and e.estado_hardware == Hardware.Estado.FUERA_DE_SERVICIO],
+        siguen_activos=[e for e, r in por_equipo if r == FUNCIONANDO and e.estado_hardware == Hardware.Estado.ACTIVO],
+        sin_reparar=[e for e, r in por_equipo if r == SIN_REPARAR and e.estado_hardware != Hardware.Estado.INACTIVO],
+        nodo=next((e for e in plan.equipos if e.clase == Hardware.Clase.NODO), None),
+        repuestos=lineas,
+        avisos=avisos,
+        responsables=plan.responsables,
+    )
+
+
+# ---- concretar ----
+
+
+def _bloquear_para_concretar(actor, previo):
+    """El orden de bloqueo de la concreción (arriba), hasta la orden y sus reservas. ``previo`` es lo verificado sin bloquear."""
+    orden = previo.orden
+    list(Usuario.objects.select_for_update(no_key=True).filter(pk__in={actor.pk, orden.tecnico_id, *(r.pk for r in previo.responsables)}).order_by("pk"))
+    _actor_sigue_activo(actor)
+    api_alertas.bloquear_invernadero_para_alertas(orden.invernadero_id)
+    list(SistemaIoT.objects.select_for_update(no_key=True).filter(pk__in={e.sistema_id for e in previo.equipos}).order_by("pk"))
+    list(Hardware.objects.select_for_update(no_key=True).filter(pk__in=[e.pk for e in previo.equipos]).order_by("pk"))
+    existencia_ids = sorted({r.insumo_invernadero_id for r in previo.reservas} | {e.pk for e, _ in previo.agregados})
+    _bloquear_repuestos(existencia_ids)
+    if existencia_ids:
+        list(LoteInsumo.objects.select_for_update(no_key=True).filter(insumo_invernadero_id__in=existencia_ids).order_by("insumo_invernadero_id", "pk"))
+    list(OrdenTrabajo.objects.select_for_update(no_key=True).filter(pk=orden.pk))
+    list(ReservaInsumo.objects.select_for_update(no_key=True).filter(orden_id=orden.pk).order_by("pk"))
+
+
+def concretar_mantenimiento(actor, orden_id, datos):
+    """IOT-CNC-MNT completo: concreta una orden de mantenimiento (manual o automática) y devuelve ``ResultadoConcrecion``.
+
+    - Antes de bloquear y de nuevo después (extensión 7b): ``_verificar_concrecion`` (reglas 1 a 5, extensiones 1a, 5a, 5c y la corrección de la 5b). Después de bloquear se verifica también que ``actor`` siga activo.
+    - Postcondición a: la orden «concretada», con la fecha de resolución de hoy. b: el registro de bitácora «Mantenimiento técnico» (R056). c: «funcionando» y «fuera de servicio» pasa a «activo» y se resuelven sus alertas de
+      falla (``pasar_a_activo``); d: «sin reparar» y «activo» pasa a «fuera de servicio» (el nodo y un equipo dado de baja no cambian). e: un consumo de la orden por repuesto usado. f: cada reserva se cierra. h: se reevalúan
+      las alertas de stock. i: aviso al responsable del IoT. g: un asiento por consumo, AL FINAL (el ejercicio se bloquea último; ``contabilidad_no_iniciada`` no se atrapa: extensión 7a). j y D-36: UN registro ``concrecion_mantenimiento``."""
+    pronto = _verificar_concrecion(actor, orden_id, datos)
+    with transaction.atomic():
+        _bloquear_para_concretar(actor, pronto)
+        plan = _verificar_concrecion(actor, orden_id, datos)  # extensión 7b: todo de nuevo, con lo bloqueado
+        if {r.pk for r in plan.responsables} != {r.pk for r in pronto.responsables}:
+            raise _error_general("Mientras confirmabas cambió quién recibe el aviso de la orden. Revisá el resumen y volvé a confirmar.", "cambio_simultaneo")
+        return _escribir_concrecion(actor, plan)
+
+
+def _cambiar_estados(plan):
+    """Postcondiciones c y d: «funcionando» y «fuera de servicio» pasa a «activo» (y resuelve sus alertas de falla); «sin reparar» y «activo» pasa a «fuera de servicio». El nodo y un equipo dado de baja no cambian.
+    Devuelve ``(equipos que cambiaron, sus estados de antes, sus estados de después, alertas resueltas)``."""
+    cambiaron, antes, despues, alertas = [], [], [], []
+    for equipo in plan.equipos:
+        resultado, estado = plan.resultados[equipo.pk], equipo.estado_hardware
+        if equipo.clase == Hardware.Clase.NODO or estado == Hardware.Estado.INACTIVO:
+            continue
+        if resultado == FUNCIONANDO and estado == Hardware.Estado.FUERA_DE_SERVICIO:
+            alertas += [a for a in servicio_de_hardware.pasar_a_activo(plan.invernadero.pk, equipo) if a is not None]
+            nuevo = Hardware.Estado.ACTIVO
+        elif resultado == SIN_REPARAR and estado == Hardware.Estado.ACTIVO:
+            equipo.estado_hardware = Hardware.Estado.FUERA_DE_SERVICIO
+            equipo.save(update_fields=["estado_hardware"])
+            nuevo = Hardware.Estado.FUERA_DE_SERVICIO
+        else:
+            continue
+        cambiaron.append(equipo)
+        antes.append(f"{_identificador(equipo)}: {Hardware.Estado(estado).label}")
+        despues.append(f"{_identificador(equipo)}: {nuevo.label}")
+    return cambiaron, antes, despues, alertas
+
+
+def _escribir_concrecion(actor, plan):
+    """Pasos 4 a 11 de IOT-CNC-MNT (arriba), con todo bloqueado y verificado."""
+    hoy = stock.hoy()
+    orden, invernadero = plan.orden, plan.invernadero
+    cambiaron, antes, despues, alertas = _cambiar_estados(plan)
+    funcionando = [e for e in plan.equipos if plan.resultados[e.pk] == FUNCIONANDO]
+    sin_reparar = [e for e in plan.equipos if plan.resultados[e.pk] == SIN_REPARAR]
+    # La orden y su registro de bitácora (R056).
+    partes = [f"{orden.codigo} · {orden.get_tipo_mantenimiento_display()}: {plan.trabajo}."]
+    if funcionando:
+        partes.append(f"Funcionando: {', '.join(_identificador(e) for e in funcionando)}.")
+    if sin_reparar:
+        partes.append(f"Sin reparar: {', '.join(_identificador(e) for e in sin_reparar)}.")
+    bitacora = Bitacora.objects.create(
+        invernadero=invernadero,
+        responsable=actor,
+        fecha_bitacora=plan.fecha,
+        hora_bitacora=timezone.localtime().time(),
+        tipo_evento=Bitacora.TipoEvento.MANTENIMIENTO,
+        descripcion_evento=_recortar(" ".join(partes), Bitacora._meta.get_field("descripcion_evento").max_length),
+    )
+    bitacora.sectores.set({e.sector_id for e in plan.equipos if getattr(e, "sector_id", None)})
+    orden.estado_orden = OrdenTrabajo.Estado.CONCRETADA
+    orden.fecha_resolucion_orden = hoy
+    orden.registro_bitacora = bitacora
+    orden.save(update_fields=["estado_orden", "fecha_resolucion_orden", "registro_bitacora"])
+    # Los repuestos: un consumo por cada uno con cantidad usada mayor que 0 y el cierre de cada reserva (el exceso va en el consumo, D-68 punto 2).
+    consumos, textos_de_uso, tocados = [], [], []
+    for reserva in plan.reservas:
+        usado, existencia = plan.usados[reserva.pk], reserva.insumo_invernadero
+        utilizada = min(usado, reserva.cantidad_reservada)
+        devuelta = reserva.cantidad_reservada - utilizada
+        if usado > 0:
+            consumos.append(consumos_de_produccion.registrar_consumo_de_orden(orden, existencia, usado, plan.fecha, actor).consumo)
+        consumos_de_produccion.cerrar_reserva(reserva, utilizada, devuelta)
+        unidad = existencia.insumo.unidad_medida_insumo
+        textos_de_uso.append(f"{existencia.insumo.nombre_insumo}: usado {numero_legible(usado)} {unidad}, devuelto {numero_legible(devuelta)} {unidad}")
+        tocados.append(existencia)
+    for existencia, usado in plan.agregados:
+        consumos.append(consumos_de_produccion.registrar_consumo_de_orden(orden, existencia, usado, plan.fecha, actor).consumo)
+        textos_de_uso.append(f"{existencia.insumo.nombre_insumo}: usado {numero_legible(usado)} {existencia.insumo.unidad_medida_insumo} (sin reserva)")
+        tocados.append(existencia)
+    # Las alertas de stock, ANTES de los asientos: vuelven a bloquear el invernadero y nada puede bloquearse después del ejercicio.
+    alertas_creadas = []
+    for existencia in tocados:
+        reevaluacion = alertas_de_stock.reevaluar_alertas_del_insumo(existencia.pk)
+        alertas += reevaluacion.resueltas
+        alertas_creadas += reevaluacion.creadas
+    # El aviso al responsable del IoT (D-111 punto 14).
+    detalle = f"{actor.get_full_name() or actor.email}: {plan.trabajo}"
+    visibles = [e for e in sin_reparar if e.estado_hardware != Hardware.Estado.INACTIVO]
+    if visibles:
+        detalle += f" {', '.join(_identificador(e) for e in visibles)} no se pudieron reparar: dalos de baja desde su ficha o planificá un reemplazo."
+    notificaciones.notificar_a_varios(plan.responsables, _recortar(f"Se concretó la orden {orden.codigo}", LARGO_DEL_TITULO), _recortar(detalle, LARGO_DEL_AVISO), excluir=actor)
+    # Los asientos, ÚLTIMOS: el ejercicio es lo último que se bloquea (patrón de asientos, sección 2).
+    asientos = [a for a in (asentar_consumo_de_mantenimiento(actor, consumo, plan.fecha) for consumo in consumos) if a is not None]
+    datos = {
+        "fecha_del_trabajo": f"{plan.fecha:%d/%m/%Y}",
+        "trabajo_realizado": plan.trabajo,
+        "equipos_funcionando": [referencia(e) for e in funcionando],
+        "equipos_sin_reparar": [referencia(e) for e in sin_reparar],
+        "repuestos_usados": textos_de_uso,
+    }
+    if alertas:
+        datos["alertas_resueltas"] = [referencia(a) for a in alertas]
+    cambios = {
+        "estado": {"antes": A_REALIZAR, "despues": OrdenTrabajo.Estado.CONCRETADA.value},
+        "fecha_resolucion_orden": {"antes": None, "despues": f"{hoy:%d/%m/%Y}"},
+    }
+    if cambiaron:
+        cambios["estado_hardware"] = {"antes": antes, "despues": despues}
+    RegistroAuditoria.objects.registrar(
+        usuario=actor,
+        accion=RegistroAuditoria.Accion.CONCRECION_MANTENIMIENTO,
+        afectados=[orden, bitacora, *consumos, *plan.reservas, *cambiaron, *alertas, *alertas_creadas, *asientos],
+        detalle={"cambios": cambios, "datos": datos},
+    )
+    return ResultadoConcrecion(
+        orden=orden,
+        bitacora=bitacora,
+        consumos=consumos,
+        asientos=asientos,
+        activados=[e for e in cambiaron if e.estado_hardware == Hardware.Estado.ACTIVO],
+        sin_reparar=[e for e in cambiaron if e.estado_hardware == Hardware.Estado.FUERA_DE_SERVICIO],
+    )

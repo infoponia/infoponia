@@ -307,13 +307,13 @@ class VentanasDeBajaTests(Base):
 
     def test_precondicion_d_la_ventana_de_baja_del_equipo_nombra_la_orden_y_no_deja_confirmar(self):
         respuesta = self.client.get(self.url("hardware_baja", self.actuador.pk), headers=HTMX)
-        self.assertContains(respuesta, f"Está en la orden de mantenimiento {self.orden.codigo}, a realizar: cancelala desde «Órdenes de mantenimiento», en la ficha del equipo.")
+        self.assertContains(respuesta, f"Está en la orden de mantenimiento {self.orden.codigo}, a realizar: la concreta el Técnico o la cancelás desde la ficha de la orden.")
         self.assertNotContains(respuesta, "Concretala")
         self.assertNotContains(respuesta, 'data-enviando="Dando de baja…"')
 
     def test_precondicion_d_la_ventana_de_baja_del_sistema_nombra_las_ordenes_y_no_deja_confirmar(self):
         respuesta = self.client.get(self.url("sistema_baja", self.sistema.pk), headers=HTMX)
-        self.assertContains(respuesta, f"Hay 1 orden(es) de mantenimiento a realizar ({self.orden.codigo}): cancelalas desde la ficha de cada equipo.")
+        self.assertContains(respuesta, f"Hay 1 orden(es) de mantenimiento a realizar ({self.orden.codigo}): las concreta el Técnico o las cancelás desde la ficha de cada orden.")
         self.assertNotContains(respuesta, "Concretalas")
 
     def test_precondicion_d_con_la_orden_cancelada_la_ventana_del_equipo_deja_dar_de_baja(self):

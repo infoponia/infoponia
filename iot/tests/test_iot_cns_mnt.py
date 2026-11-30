@@ -10,7 +10,7 @@
 #   lista_de_mantenimientos(actor, invernadero_id, estado=None, pagina=1) -> PaginaDeMantenimientos(filas, pagina, paginas, total)                                   (regla 2)
 #       ``filas`` son ``FilaDeMantenimiento(orden, equipos, vencida, automatica)``.
 #   ficha_de_mantenimiento(actor, orden_id) -> FichaDeMantenimiento(orden, equipos, reservas, alerta, planifico, automatica, vencida, puede_cancelar, puede_concretar)  (reglas 3 y 4)
-#       ``puede_concretar`` es siempre ``False`` hasta IOT-08b.
+#       ``puede_concretar`` (IOT-08b): ``True`` solo para el Técnico de la orden, con la cuenta activa y la orden «a realizar».
 # Errores: ``PermissionDenied`` (otros roles y cuentas inactivas), ``Http404`` (fuera del alcance de consulta, D-28; el Técnico, una orden que no es suya).
 # Las consultas no crecen con la cantidad de filas: se comparan con 1 y con 5 (no se fija un número).
 
@@ -154,11 +154,11 @@ class AlcanceDeLaFichaTests(Base):
         with self.assertRaises(Http404):
             mantenimiento.ficha_de_mantenimiento(self.otro_tecnico, orden.pk)
 
-    def test_regla_1_el_tecnico_no_ve_acciones_en_su_ficha(self):
-        """Ajuste b: sin «Cancelar orden» ni «Concretar» (eso llega en IOT-08b)."""
+    def test_regla_1_el_tecnico_ve_concretar_y_no_cancelar_en_su_ficha(self):
+        """Ajuste b (IOT-08b, regla 4 de IOT-CNS-MNT): sin «Cancelar orden» (es de quien opera el IoT), pero sí «Concretar» (el Técnico asignado, con la cuenta activa, una orden «a realizar»)."""
         ficha = mantenimiento.ficha_de_mantenimiento(self.tecnico, self.orden().pk)
         self.assertFalse(ficha.puede_cancelar)
-        self.assertFalse(ficha.puede_concretar)
+        self.assertTrue(ficha.puede_concretar)
 
     def test_regla_1_otros_roles_reciben_permiso_denegado(self):
         orden = self.orden()
@@ -418,7 +418,7 @@ class FichaTests(Base):
     def test_regla_4_puede_cancelar_quien_opera_una_orden_a_realizar(self):
         ficha = mantenimiento.ficha_de_mantenimiento(self.laura, self.orden().pk)
         self.assertTrue(ficha.puede_cancelar)
-        self.assertFalse(ficha.puede_concretar)  # hasta IOT-08b
+        self.assertFalse(ficha.puede_concretar)  # quien opera el IoT no concreta (IOT-08b)
 
     def test_regla_4_el_gerente_con_agronomo_activo_no_ve_acciones(self):
         ficha = mantenimiento.ficha_de_mantenimiento(self.gerente, self.orden().pk)
@@ -873,13 +873,14 @@ class IotCnsMntVistaTests(VistasBase):
         self.laura_inactiva()
         self.assertContains(self.client.get(self.url("mantenimiento_ficha", orden.pk)), "Cancelar orden")
 
-    def test_regla_1_la_ficha_del_tecnico_no_tiene_acciones_ni_el_marco_del_iot(self):
-        """Ajuste b del estudiante: el Técnico de la orden la abre; sin «Cancelar orden» ni «Concretar», sin las pestañas del IoT y con la vuelta al Inicio."""
+    def test_regla_1_la_ficha_del_tecnico_tiene_concretar_y_no_cancelar_ni_el_marco_del_iot(self):
+        """Ajuste b del estudiante: el Técnico de la orden la abre; sin «Cancelar orden», sin las pestañas del IoT y con la vuelta al Inicio. IOT-08b (regla 4 de IOT-CNS-MNT): con «Concretar» (antes, «ni Concretar»)."""
         orden = self.planificada()
         self.como(self.tecnico)
         html = self.html(self.client.get(self.url("mantenimiento_ficha", orden.pk)))
-        for ausente in ("Cancelar orden", "Concretar", 'aria-label="Secciones de IoT"', "Volver a Mantenimiento"):
+        for ausente in ("Cancelar orden", 'aria-label="Secciones de IoT"', "Volver a Mantenimiento"):
             self.assertNotIn(ausente, html)
+        self.assertIn(">Concretar</a>", html)
         self.assertIn("Volver al inicio", html)
         self.assertIn(orden.codigo, html)
 

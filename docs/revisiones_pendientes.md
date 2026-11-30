@@ -1604,3 +1604,63 @@ Los 21 pasos son los de «Verificación a mano» de `docs/tareas/core/UI-07-port
 - [ ] 19. El refresco no cierra «Parámetros IoT» abierto; «Actualizar» y el cambio de período redibujan el panel sin recargar.
 - [ ] 20. Por rol: el Gerente que mira «Norte» ve lo mismo; Capataz y Vendedor, por la dirección, ven «403».
 - [ ] 21. (Opcional) Narrador: los rótulos de variable se leen como encabezados de tercer nivel bajo «Sensores».
+
+## IOT-08b · Tarea IOT-08b (concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento)
+
+Los 26 pasos son los de «Verificación a mano» de `docs/tareas/iot/IOT-08b-concretar-mantenimiento.md` (con lo que hay que crear a mano), copiados acá para ir tachándolos (M5). Hay **cuatro** migraciones (`core` 0056 solo `choices`, `produccion` 0011, `iot` 0006 y `contabilidad` 0011 de datos: la cuenta 5.1.08): `python manage.py migrate`. El recorrido `test_recorrido_concretar_mantenimiento.py` ya hace el flujo con el cliente de Django; acá se mira lo que solo ve una persona (las tarjetas de opción a 360 px y a 1366 px, el resaltado, el foco, el foco al resumen o al primer error) y el navegador real (el envío hasta el final con el CSRF y el `Origin`).
+
+### Antes de empezar (no hay cargadores: se crea a mano)
+
+1. `python manage.py migrate` (aplica `core 0056`, `produccion 0011`, `iot 0006` y `contabilidad 0011`) y `python manage.py runserver` (`localhost:8000`).
+2. Cuentas (la contraseña de pruebas está en tu `CLAUDE.local.md`): un **Agrónomo** a cargo del invernadero «Norte», el **Técnico** de «Norte» (por ejemplo, Tomás Quiroga), un **Contador** y el **Gerente**.
+3. En «Norte», un sistema IoT **activo** con su nodo (por ejemplo, «Nodo de prueba») y tres equipos: el actuador **«norte/extractor»** (tipo Extractor) y los sensores **«norte/sensor-a»** y **«norte/sensor-b»**.
+4. En «Compras e Inventario», cuatro repuestos de la categoría **«Repuestos de hardware»**, habilitados en «Norte» (el Agrónomo los ingresa con un ajuste de stock «carga inicial» o con una recepción):
+   - **Relé 5 V**: unidad, precio de referencia **$ 35,50**, stock **20**;
+   - **Fusible**: unidad, **$ 10,00**, stock **20**;
+   - **Cable**: unidad, **$ 4,00**, stock **20**;
+   - **Sin stock**: unidad, **$ 5,00**, habilitado pero **sin ningún ingreso** (nunca tuvo un lote).
+5. La contabilidad **iniciada**: el Contador, en «Contabilidad», «Iniciar ejercicio» (si todavía no lo hizo).
+
+### Como Agrónomo (1366 px)
+
+- [ ] 1. **Planificar un reemplazo.** «IoT › Mantenimiento › Planificar mantenimiento». Tildá «norte/sensor-a» y «norte/sensor-b»; tipo «Reemplazo» (el sistema propone una unidad del repuesto de cada equipo: dejá **Relé 5 V × 1** y cambiá la otra fila a **Cable × 1**); prioridad «Alta»; fecha de hoy; descripción «Los dos sensores miden mal»; marcá «Sacar de servicio los equipos ahora». «Ver resumen» → «Planificar». *Tiene que verse:* la ficha de la orden (anotá su código, por ejemplo OT-0231) con «Se planificó la orden OT-0231 para Tomás Quiroga.», los dos repuestos reservados y, en «Equipos», los dos sensores «Fuera de servicio».
+- [ ] 2. **Planificar una revisión simple.** Otra orden: tipo «Reparación» del actuador «norte/extractor», **Relé 5 V × 2** reservados, descripción «El extractor hace ruido». Anotá su código (OT-0232).
+- [ ] 3. *(opcional)* **La orden automática.** Hacé fallar un comando del extractor (emitilo y no lo respondas con el nodo hasta que agote sus intentos). Tiene que aparecer una orden «Orden automática» para el Técnico y la alerta «comando fallido» activa. Si no podés, salteá este paso: el recorrido la cubre.
+
+### Como Técnico (1366 px)
+
+- [ ] 4. **El Inicio.** Entrá como el Técnico. Tiene que verse «Mantenimientos a realizar» con las órdenes de los pasos 1 y 2, cada una con un botón verde **«Ver y concretar»**, los equipos nombrados (si una incluye el nodo, con su nombre) y, debajo, «Cuando termines el trabajo, entrá a la orden y tocá «Concretar». Si una orden ya no hace falta, la cancela el Agrónomo.». No tiene que verse «Las órdenes las cierra el Agrónomo…».
+- [ ] 5. **La ficha.** Tocá «Ver y concretar» en la orden del paso 1. Sin el menú del IoT, con «Volver al inicio» y el botón verde **«Concretar»** (y ningún «Cancelar orden»).
+- [ ] 6. **La página «Concretar».** Tocá «Concretar». Tiene que verse: la fecha de hoy (no se puede elegir una futura ni anterior a la creación de la orden), «Trabajo realizado» vacío, por cada sensor **dos tarjetas** («Quedó funcionando» / «No se pudo reparar», con lo que pasa con cada una: «Vuelve a activo y se resuelven sus alertas de falla.» / «Sigue fuera de servicio, con sus alertas.»), **ninguna marcada**, «Repuestos reservados» con «Reservado: 1 unidad» y la cantidad usada ya escrita y «Otros repuestos usados».
+- [ ] 7. **Errores juntos (UI-06).** Tocá «Ver resumen» sin tocar nada. Tienen que verse juntos: «Describí el trabajo realizado.» y «Indicá cómo quedó cada equipo.», cada uno junto a su campo, y la pantalla se desplaza al primero (con el foco ahí). No se pierde lo escrito.
+- [ ] 8. **Probar los errores de cantidad.** Escribí un trabajo, marcá un resultado por equipo y poné **1,5** en la cantidad usada del Relé: «indicá la cantidad usada (0 o más, con los decimales que admite su unidad)». Corregilo a 1.
+- [ ] 9. **Otros repuestos usados, sin validar (INV-02).** Con el trabajo **vacío**, tocá «Agregar repuesto usado»: aparece una fila (sin que se vean errores y sin que la pantalla salte). El desplegable lista **Fusible** y **Cable**, y **no** «Sin stock». Elegí Fusible × 2 y tocá «Agregar repuesto usado» otra vez; después «Quitar» en la segunda fila.
+- [ ] 10. **El resumen.** Resultado de «norte/sensor-a»: «Quedó funcionando»; de «norte/sensor-b»: «No se pudo reparar»; trabajo «Cambié el sensor de A y B no tiene arreglo». «Ver resumen». Tiene que verse «Revisá antes de concretar» con: fecha, trabajo, «Vuelven a funcionar»: norte/sensor-a; «Quedan fuera de servicio»: norte/sensor-b; repuestos con lo usado y «vuelve al stock 0»; «Aviso a» con el nombre del Agrónomo. Todavía no se registró nada (la orden sigue en la lista del Inicio).
+- [ ] 11. **Cambiar datos.** «Cambiar datos» vuelve al formulario con todo lo escrito y las tarjetas marcadas.
+- [ ] 12. **Concretar.** «Ver resumen» → **«Concretar»**. Vuelve al Inicio con el aviso verde «Se concretó la orden OT-0231.» y la orden ya no está en la lista.
+- [ ] 13. **Faltante (5b).** En la orden del paso 2 (Relé × 2), poné **25** como usado (hay 20 en stock): «Ver resumen» avisa «El stock registrado de Relé 5 V no alcanza: quedará un faltante de …. Avisale al Agrónomo para que ajuste el stock.» y deja concretar. Concretala.
+- [ ] 14. **Una orden ya concretada.** Con la ficha de la orden del paso 1 abierta en otra pestaña (tocá «Atrás» o abrí su dirección), no hay botón «Concretar». Si abrís a mano `/iot/mantenimientos/<id>/concretar/`, vuelve al Inicio con «Esta orden ya no está a tu cargo para concretar: ya se concretó.».
+
+### Como Agrónomo, de nuevo (1366 px)
+
+- [ ] 15. **El aviso.** En la campana: «Se concretó la orden OT-0231» con «Tomás Quiroga: Cambié el sensor de A y B no tiene arreglo norte/sensor-b no se pudieron reparar: dalos de baja desde su ficha o planificá un reemplazo.».
+- [ ] 16. **Los equipos.** «norte/sensor-a» está «Activo» y «norte/sensor-b» «Fuera de servicio» (sin alertas nuevas ni baja automática).
+- [ ] 17. **La ficha de la orden concretada.** «IoT › Mantenimiento »: la orden figura «Concretada». Su ficha tiene «Trabajo realizado» (fecha, quién y el texto), la columna **«Resultado»** de los equipos («Quedó funcionando» / «No se pudo reparar») y, en «Repuestos reservados», las columnas «Usado» y «Devuelto»; y «Repuestos consumidos» con los montos como «$ 35,50». Sin botones de «Cancelar orden» ni «Concretar».
+- [ ] 18. **La bitácora.** «Producción › Bitácora» del invernadero: aparecen los registros «Mantenimiento técnico»; el filtro «Tipo» ofrece «Mantenimiento técnico» y filtra.
+- [ ] 19. **Stock.** El stock de Relé 5 V, Fusible y Cable bajó lo que se usó. Si el stock quedó por debajo del mínimo, hay una alerta de stock.
+
+### Como Contador y Gerente
+
+- [ ] 20. **El libro y el plan.** Como Contador, «Contabilidad › Plan de cuentas»: aparece **5.1.08 Gastos de Mantenimiento de Hardware** (Egresos), con su descripción «Repuestos de hardware usados en los mantenimientos técnicos. La mueve: la concreción de un mantenimiento (Debe).». En el libro, vista por cuenta 5.1.08: un asiento por cada repuesto consumido (Debe 5.1.08 / Haber 1.1.04 «Insumos en Stock») con sus importes y el saldo de la cuenta. Como Gerente, lo mismo (solo lectura).
+- [ ] 21. **Sin ejercicio** *(solo si en tu base todavía no iniciaste la contabilidad; si ya la iniciaste, la cubre una prueba y no hace falta repetirlo)*. Concretá como Técnico una orden **con repuestos**: no se concreta y aparece la ventana «Falta iniciar la contabilidad» con «La contabilidad no está iniciada. Pedile al Contador o al Gerente que la inicie. La operación no se registró.» y **sin** el botón «Iniciar ejercicio». Una orden sin repuestos sí se concreta.
+
+### Celular (360 px) y navegador real
+
+- [ ] 22. **Navegador real, desde el celular, hasta el final.** En una **ventana privada**, con las herramientas de desarrollo en modo celular (360 px) o desde tu celular: entrá como Técnico, abrí una orden nueva (planificá otra como Agrónomo antes), tocá «Ver y concretar» → «Concretar». *Tiene que verse:* una sola columna; cada equipo con sus **dos tarjetas una debajo de la otra**, de al menos unos 56 px de alto y fáciles de tocar con el pulgar; la elegida con borde y fondo verdes; sin desplazamiento horizontal; los botones «Ver resumen», «Concretar» y «Cancelar» a la vista. Tocá una tarjeta por equipo, escribí el trabajo, «Agregar repuesto usado» (se agrega sin recargar la página), «Ver resumen» (el resumen aparece a la vista, con el foco) y «Concretar». *Tiene que pasar:* vuelve al Inicio con el aviso verde, sin pantalla de error de CSRF ni de «Origin».
+- [ ] 23. **A 1366 px**, la misma página: las dos tarjetas de cada equipo quedan **una al lado de la otra**.
+- [ ] 24. **Sin JavaScript** (en las herramientas de desarrollo: «Disable JavaScript» y recargá). En «Concretar», «Agregar repuesto usado» y «Quitar» recargan la página con lo que escribiste; «Ver resumen» y «Concretar» funcionan igual; el resultado de cada equipo se elige con los círculos (aunque no se resalte la tarjeta).
+- [ ] 25. **Teclado.** Con Tab se recorren las tarjetas (las flechas cambian la opción dentro de un equipo), los campos y los botones, y cada uno muestra el foco.
+
+### Otras cuentas
+
+- [ ] 26. **Quién ve qué.** El **Gerente** (con un Agrónomo activo) abre la ficha de una orden y no ve «Concretar» ni «Cancelar orden». El **Agrónomo** no ve «Concretar». Si pegás la dirección `/iot/mantenimientos/<id>/concretar/` con una de esas cuentas: «sin acceso» (403); con **otro Técnico** (de otro invernadero): «no encontrada» (404).

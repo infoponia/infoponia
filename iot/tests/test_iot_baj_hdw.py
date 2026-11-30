@@ -154,12 +154,12 @@ class IotBajHdwServicioTests(ConEscenaDeReglas, TestCase):
         self.assertEqual(self.hum.estado_hardware, "activo")
 
     def test_precondicion_d_el_texto_nombra_la_orden_y_dice_como_cancelarla(self):
-        """Regla 2 y «Lecturas» (mantenimiento_automatico.md): «Está en la orden de mantenimiento OT-0231, a realizar: cancelala desde «Órdenes de mantenimiento», en la ficha del equipo.» (no «concretala»: en esta ronda no se concreta, D-61)."""
+        """Regla 2 y «Lecturas» (mantenimiento_automatico.md): «Está en la orden de mantenimiento OT-0231, a realizar: la concreta el Técnico o la cancelás desde la ficha de la orden.» (IOT-08b, D-111 punto 18: nombra los dos caminos; antes decía solo «cancelala», porque no se concretaba)."""
         orden = self.orden_de(self.hum)
         error = error_de(self.baja)
         self.assertEqual(
             error.messages,
-            [f"Está en la orden de mantenimiento {orden.codigo}, a realizar: cancelala desde «Órdenes de mantenimiento», en la ficha del equipo."],
+            [f"Está en la orden de mantenimiento {orden.codigo}, a realizar: la concreta el Técnico o la cancelás desde la ficha de la orden."],
         )
 
     def test_precondicion_d_cada_orden_a_realizar_se_nombra(self):
@@ -188,7 +188,7 @@ class IotBajHdwServicioTests(ConEscenaDeReglas, TestCase):
                 Impedimento(
                     "ordenes_de_mantenimiento",
                     f"Está en la orden de mantenimiento {orden.codigo}, a realizar:",
-                    "cancelala desde «Órdenes de mantenimiento», en la ficha del equipo.",
+                    "la concreta el Técnico o la cancelás desde la ficha de la orden.",
                 )
             ],
         )
