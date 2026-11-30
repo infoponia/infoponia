@@ -1658,6 +1658,19 @@ Los 7 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-02-ci-pare
 - [ ] 6. «Files changed» → `pruebas.yml`: solo líneas verdes, salvo la de `DJANGO_SECRET_KEY`.
 - [ ] 7. En Render → Settings, el Build Command sigue siendo `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`. Después de mergear: repetir en la demo de Render el paso 4 de QA-02b (transportistas con apellido con tilde).
 
+## QA-06 · Tarea QA-06 (matriz de trazabilidad entre casos de uso y pruebas)
+
+Los 8 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-06-matriz-de-trazabilidad.md` (ahí está el detalle). Sin pantallas ni formularios: no hay «navegador real».
+
+- [ ] 1. `python manage.py matriz_trazabilidad`: dice «146 casos de uso, 2731 elementos…» (las cifras pueden moverse si `main` cambió) y tarda menos de un minuto.
+- [ ] 2. `Get-FileHash docs\qa\matriz_trazabilidad.md` igual antes y después de dos corridas seguidas; `git status --short` solo con los tres archivos de la tarea (el comando, sus pruebas y `docs/qa/`).
+- [ ] 3. Con `DATABASE_URL` apuntando a un puerto sin servidor, el comando escribe el mismo archivo (no usa la base).
+- [ ] 4. Leer la matriz: encabezado «Es una pista, no una prueba», «Totales» y exactamente tres «Documentos no analizables» (`iot/mantenimiento_automatico.md`, `maestros/alertas.md` y `usuarios_rol_contador.md`).
+- [ ] 5. Comparar `CMP-REG-RCP`, `USR-ALT-USR` y `PROD-PNF-SMB` con sus documentos y sus pruebas (tres elementos de cada uno).
+- [ ] 6. Controlar tres de las diez revisadas a mano (la 1, la 4 y la 9) y mirar el resto de la lista «Sin prueba que la cite» (570).
+- [ ] 7. Agregar una línea entre las dos marcas de «Revisión a mano de las diez primeras», correr el comando y ver que sigue ahí; deshacer.
+- [ ] 8. `python manage.py test core.tests.test_matriz_trazabilidad --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion`: 23 pruebas, OK.
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
 - [x] ~~1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b. Hecho el 30/11/2026: Neon ofrece `und-x-icu` y `es-x-icu` (proveedor `i`), PostgreSQL 17.12.~~
