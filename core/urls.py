@@ -1,9 +1,9 @@
 # Rutas de core: inicio, inicio de sesión, cierre de sesión, elegir contraseña, Mi perfil y cuentas del Gerente y del
-# Administrador (consultar, alta, modificar y baja), la consulta del registro de auditoría y la campana.
+# Administrador (consultar, alta, modificar y baja), la consulta del registro de auditoría, la campana y las rutas de salud.
 
 from django.urls import path
 
-from core import views
+from core import views, views_salud
 
 app_name = "core"
 
@@ -49,4 +49,7 @@ urlpatterns = [
     # Campana de alertas y notificaciones (NOT-01, D-42): el panel (GET) y marcar como leídas las mostradas (POST).
     path("campana/", views.campana, name="campana"),
     path("campana/vista/", views.campana_vista, name="campana_vista"),
+    # Salud del servicio para Render (QA-04, D-NN-qa punto 5): la primera no toca la base; la segunda hace SELECT 1 y no se carga en Render.
+    path("salud/", views_salud.salud, name="salud"),
+    path("salud/base/", views_salud.salud_base, name="salud_base"),
 ]

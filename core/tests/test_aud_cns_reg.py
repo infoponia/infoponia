@@ -764,17 +764,16 @@ class AudCnsRegVistaTests(TestCase):
         segunda = self.lista(accion="modificacion", pagina=2)
         lejana = self.lista(accion="modificacion", pagina=99)
 
-        self.assertContains(primera, "Registros 1 a 25 de 28")
-        self.assertContains(primera, "Página 1 de 2")
+        self.assertContains(primera, "Página 1 de 2 · 28 registros")
         self.assertContains(primera, "accion=modificacion&amp;pagina=2")
         self.assertNotContains(primera, "Anterior")
         self.assertContains(primera, reverse("core:auditoria_registro", args=[registros[-1].pk]))
         self.assertNotContains(primera, reverse("core:auditoria_registro", args=[registros[0].pk]))
-        self.assertContains(segunda, "Registros 26 a 28 de 28")
+        self.assertContains(segunda, "Página 2 de 2 · 28 registros")
         self.assertContains(segunda, "accion=modificacion&amp;pagina=1")
         self.assertNotContains(segunda, "Siguiente")
         self.assertContains(segunda, reverse("core:auditoria_registro", args=[registros[0].pk]))
-        self.assertContains(lejana, "Página 2 de 2")
+        self.assertContains(lejana, "Página 2 de 2")  # UI-04 (UX-36): el texto común de la paginación, con el total de registros
 
     def test_regla_2_una_sola_pagina_no_muestra_paginado(self):
         """AUD-CNS-REG regla 2: con una sola página no hay enlaces de página."""
@@ -786,7 +785,7 @@ class AudCnsRegVistaTests(TestCase):
 
         self.assertNotContains(respuesta, "Siguiente")
         self.assertNotContains(respuesta, "Anterior")
-        self.assertContains(respuesta, "Registros 1 a 1 de 1")
+        self.assertContains(respuesta, "1 registro")
 
     # ---- Regla 4: no se modifica ni se borra ----
 

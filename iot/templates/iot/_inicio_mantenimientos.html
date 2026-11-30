@@ -1,6 +1,6 @@
 {% comment %}Sección «Mantenimientos a realizar» del Inicio del Técnico (`registrar_seccion_de_inicio`, D-43; IOT-07, D-79 punto 4). Recibe «datos» con «ordenes» (las órdenes de mantenimiento «a realizar» del Técnico, con el invernadero y los
 equipos cargados) y «hoy». Cada orden enlaza a su ficha con «Ver y concretar» (IOT-08a e IOT-08b, D-111 punto 16, que enmienda el punto 4 de D-79): el Técnico no tiene el menú del IoT y entra a sus órdenes, y a «Concretar», desde acá; la sección no tiene botones ni formularios. Cada orden trae «equipos_texto» (los equipos nombrados con la regla de «identificador_de»). Todo se escapa.{% endcomment %}
-<div class="page narrow" style="margin-top:16px">
+<div class="page" style="margin-top:16px">
   <h2 style="margin-bottom:8px">Mantenimientos a realizar</h2>
   {% for o in datos.ordenes %}
   <div class="card" style="margin-bottom:10px">

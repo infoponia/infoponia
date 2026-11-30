@@ -120,6 +120,7 @@ class ListaYBandejaTests(Base):
         y el caso sin entradas no."""
         self.entrar(self.e.agronomo)
         pagina = texto(self.client.get(reverse("produccion:ordenes") + "?tipo=cosecha"))
+        self.assertIn('aria-label="Más acciones de', pagina)  # UI-04 (UX-29): «Modificar» y «Cancelar» van al menú «Más» de la fila, «Ver» queda a la vista
         for esperado in ("Origen", "Contrato", "Automática", self.venta.codigo, "Modificar", "Cancelar", self.cosecha.codigo):
             self.assertIn(esperado, pagina)
         self.assertNotIn("Planificar cosecha", pagina)  # ya no está en la cabecera de la lista

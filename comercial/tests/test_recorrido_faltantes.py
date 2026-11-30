@@ -100,7 +100,7 @@ class RecorridoDeFaltantesTests(ConDatosDeInventario, TestCase):
         # 5. Ya no hay producto disponible (el recorte dejó la reserva en 0): solo se ofrece «No recibir». Sin elegir, el error sale junto al producto; después elige, revisa y confirma.
         self.assertIn("solo se puede no recibirlo", texto(pagina))
         sin_elegir = cliente_web.post(PORTAL, {"accion": "revisar", f"disponible_{a.pk}": "0"})
-        self.assertIn(f"Indicá qué hacés con {self.e.variedad}", texto(sin_elegir))
+        self.assertIn(f"Falta decidir qué se hace con {self.e.variedad}", texto(sin_elegir))
         elegido = {f"decision_{a.pk}": "rechazar", f"disponible_{a.pk}": "0"}
         resumen = texto(cliente_web.post(PORTAL, {"accion": "revisar", **elegido}))
         self.assertIn("La compra quedará cancelada", resumen)

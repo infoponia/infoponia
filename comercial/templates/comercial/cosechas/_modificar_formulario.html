@@ -24,7 +24,7 @@ solo con el resumen), «firma» y «huella» (lo que se leyó al abrir: el servi
       <p class="hint">El total tiene que seguir siendo el reservado. Para reducirlo, cancelá la orden y planificá otra.</p>
       <table class="data-table"><thead><tr><th>Lote</th><th class="right">Máximo (stock libre + lo propio)</th><th>Fecha máxima de cosecha</th><th>Plantas</th></tr></thead><tbody>
       {% for lote_id, codigo, libre, maxima, reservada in lotes_para_elegir %}
-        <tr><td class="mono">{{ codigo }}</td><td class="right mono">{{ libre }}</td><td>{{ maxima|date:"d/m/Y"|default:"—" }}</td>
+        <tr><td class="mono nowrap">{{ codigo }}</td><td class="right mono">{{ libre }}</td><td>{{ maxima|date:"d/m/Y"|default:"—" }}</td>
           <td><input class="field-input" id="lote_{{ lote_id }}" name="lote_{{ lote_id }}" type="number" min="0" max="{{ libre }}" step="1" inputmode="numeric" aria-label="Plantas del lote {{ codigo }}" value="{% campo valores 'lote' lote_id %}">
             {% campo errores 'lote' lote_id as errores_del_lote %}{% for m in errores_del_lote %}<div class="err"{% llevar_vista_una_vez %}>{{ m }}</div>{% endfor %}</td></tr>
       {% endfor %}
@@ -44,7 +44,7 @@ solo con el resumen), «firma» y «huella» (lo que se leyó al abrir: el servi
   </div>
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn btn-ghost" type="submit" formaction="{% url 'comercial:cosecha_modificar_calcular' cosecha.pk %}" data-sin-envio-en-curso>Actualizar</button>
-    <button class="btn btn-ghost" type="submit" formaction="{% url 'comercial:cosecha_modificar_revisar' cosecha.pk %}" data-enviando="Calculando…">Ver resumen</button>
+    <button class="btn {% if verificacion %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" formaction="{% url 'comercial:cosecha_modificar_revisar' cosecha.pk %}" data-enviando="Calculando…">Ver resumen</button>
     {% if verificacion %}<button class="btn btn-primary" type="submit" data-enviando="Guardando…">Confirmar cambios</button>{% endif %}
     <a class="btn btn-ghost" href="{% url 'comercial:cosecha_cancelar' cosecha.pk %}">Cancelar cosecha</a>
   </div>

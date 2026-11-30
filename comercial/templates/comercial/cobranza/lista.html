@@ -42,13 +42,7 @@
       </tbody>
     </table>
   </div>
-  {% if datos.pagina.paginator.num_pages > 1 %}
-  <nav class="pager" aria-label="Páginas">
-    {% if datos.pagina.has_previous %}<a class="rowlink" href="?vista=cobros&amp;{% if filtros.estado %}estado={{ filtros.estado }}&amp;{% endif %}pagina={{ datos.pagina.previous_page_number }}">‹ Anterior</a>{% endif %}
-    <span class="muted">Página {{ datos.pagina.number }} de {{ datos.pagina.paginator.num_pages }} · {{ datos.pagina.paginator.count }} cobros</span>
-    {% if datos.pagina.has_next %}<a class="rowlink" href="?vista=cobros&amp;{% if filtros.estado %}estado={{ filtros.estado }}&amp;{% endif %}pagina={{ datos.pagina.next_page_number }}">Siguiente ›</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% with estado_url=filtros.estado|default:""|urlencode %}{% include "core/_paginacion.html" with numero=datos.pagina.number paginas=datos.pagina.paginator.num_pages cantidad=datos.pagina.paginator.count sustantivo="cobros" base="vista=cobros&estado="|add:estado_url %}{% endwith %}
 
   {% else %}
   <p class="muted" style="margin:0 0 12px">Las entregas de suministro se cobran después de entregarlas, dentro del plazo pactado. Una entrega en mora suma cada día la indemnización por atraso del contrato.</p>
@@ -66,8 +60,8 @@
         <tbody>
         {% for f in g.entregas %}
           <tr>
-            <td data-rotulo="Entrega" class="mono">{{ f.codigo }}</td>
-            <td data-rotulo="Contrato" class="mono">{{ f.contrato_codigo }}</td>
+            <td data-rotulo="Entrega" class="mono nowrap">{{ f.codigo }}</td>
+            <td data-rotulo="Contrato" class="mono nowrap">{{ f.contrato_codigo }}</td>
             <td data-rotulo="Concretada">{{ f.fecha_concrecion|date:"d/m/Y" }}</td>
             <td data-rotulo="Vencimiento">{{ f.vencimiento|date:"d/m/Y" }}<span class="sub2{% if f.estado == 'en_mora' %} danger-t{% endif %}">{{ f.cuando }}</span></td>
             <td data-rotulo="Monto a cobrar" class="right nowrap mono">{{ f.monto_a_cobrar|pesos }}{% if f.descontado > 0 %}<span class="sub2">con descuento de {{ f.descontado|pesos }}</span>{% endif %}</td>

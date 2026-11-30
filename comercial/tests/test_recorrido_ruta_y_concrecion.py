@@ -138,7 +138,7 @@ class RecorridoDeRutaYConcrecionTests(ConDatosDeInventario, TestCase):
         self.assertTrue(any("1 de más" in n.detalle for n in Notificacion.objects.filter(destinatario=self.e.agronomo)))
         self.assertIn(f"Se concretó con diferencias: {e_venta.codigo}", self.avisos(self.e.vendedor))
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("Comprobante de tu compra", mail.outbox[0].subject)
+        self.assertIn("Comprobante de su compra", mail.outbox[0].subject)
         comprobante = texto(self.client.get(reverse("comercial:entrega_comprobante", args=[e_venta.pk])))
         self.assertIn("Imprimir comprobante", comprobante)
         self.assertIn("Total cobrado", comprobante)
@@ -152,9 +152,9 @@ class RecorridoDeRutaYConcrecionTests(ConDatosDeInventario, TestCase):
         self.assertEqual(Entrega.objects.get(pk=e_sum.pk).fecha_vencimiento_pago, HOY + timedelta(days=15))
         self.assertEqual(Alerta.objects.get(tipo_alerta="comercial_discrepancia_entrega").estado_alerta, "activa")
         self.assertEqual(AlertaComercial.objects.filter(solicitud=discrepancia).count(), 1)
-        # Los 80 recibidos devuelven 20 plantas a la cámara y PROD-ASG-CAM las asigna al período siguiente del suministro, que se planifica solo (su propio correo de «Tu entrega del …»):
+        # Los 80 recibidos devuelven 20 plantas a la cámara y PROD-ASG-CAM las asigna al período siguiente del suministro, que se planifica solo (su propio correo de «Su entrega del …»):
         # por eso se busca el comprobante por su asunto y no por la cantidad de correos.
-        comprobantes = [m for m in mail.outbox if m.subject.startswith("Comprobante de tu entrega")]
+        comprobantes = [m for m in mail.outbox if m.subject.startswith("Comprobante de su entrega")]
         self.assertEqual(len(comprobantes), 1)
         self.assertIn("https://sitio.test/cliente/", comprobantes[0].body)
         self.assertIn("Vence el pago", comprobantes[0].body)
@@ -179,7 +179,7 @@ class RecorridoDeRutaYConcrecionTests(ConDatosDeInventario, TestCase):
         self.assertEqual((e.fecha_programada_orden, e.transportista_id), (HOY + timedelta(days=1), None))
         self.assertEqual(IntentoFallido.objects.get().motivo, "cliente_ausente")
         self.assertIn(f"No se pudo entregar {e_otra.codigo}", self.avisos(self.e.vendedor))
-        avisos_de_intento = [m for m in mail.outbox if m.subject.startswith("No pudimos entregar tu pedido")]
+        avisos_de_intento = [m for m in mail.outbox if m.subject.startswith("No pudimos entregar su pedido")]
         self.assertEqual(len(avisos_de_intento), 1)
         self.assertIn("cliente ausente", avisos_de_intento[0].body)
         # sin pendientes, finaliza

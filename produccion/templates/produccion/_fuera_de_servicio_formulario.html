@@ -109,7 +109,7 @@ SIN validar y sin mover el scroll; validar y calcular es solo con «Ver resumen�
     {% endif %}
 
     <div class="footbar">
-      <button class="btn btn-ghost" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
+      <button class="btn {% if resumen %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
       {% if resumen %}<button class="btn btn-danger" type="submit" name="accion" value="confirmar" data-enviando="Poniendo fuera de servicio…">Confirmar y poner fuera de servicio</button>{% endif %}
       <a class="btn btn-ghost" href="{% url 'maestros:invernadero' detalle.invernadero.pk %}">Cancelar</a>
     </div>

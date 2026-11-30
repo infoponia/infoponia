@@ -16,8 +16,8 @@ SIN_DATOS_DEL_NIVEL = "Todavía no informó datos"
 
 
 def tarjetas(html):
-    """El identificador de cada tarjeta de sensor, en orden."""
-    return re.findall(r'<div class="sens[^"]*">\s*<div class="sh"><span class="id">([^<]*)</span>', html)
+    """El nombre de cada tarjeta de sensor («Sensor de humedad»), en orden. El identificador ya no se ve: va en el `title` (UI-04, UX-06)."""
+    return re.findall(r'<div class="sens[^"]*">\s*<div class="sh"><span class="id"[^>]*>([^<]*)</span>', html)
 
 
 class MonitoreoPorVariableVistaTests(MonitoreoVistasBase):
@@ -35,14 +35,14 @@ class MonitoreoPorVariableVistaTests(MonitoreoVistasBase):
         return fabricas.telemetria(sensor, "22", medida_en=timezone.now() - timedelta(minutes=1))
 
     def test_ui07_sin_lecturas_hay_un_solo_aviso_y_una_tarjeta_por_sensor_con_su_situacion(self):
-        """Ningún sensor con lecturas: un solo «Todavía no llegaron lecturas del nodo»; cada tarjeta lleva identificador, sector y situación («Sin confirmar»), sin «—», sin «hace…» y sin el recuadro de cada sensor."""
+        """Ningún sensor con lecturas: un solo «Todavía no llegaron lecturas del nodo»; cada tarjeta lleva su nombre por tipo, el sector y la situación («Sin confirmar»), sin «—», sin «hace…» y sin el recuadro de cada sensor."""
         for htmx in (False, True):
             with self.subTest(htmx=htmx):
                 respuesta = self.pagina(htmx=htmx)
                 html = respuesta.content.decode()
                 self.assertFalse(respuesta.context["hay_lecturas"])
                 self.assertEqual(html.count(AVISO), 1)
-                self.assertEqual(sorted(tarjetas(html)), ["norte/humedad", "norte/nivel", "norte/temperatura"])
+                self.assertEqual(sorted(tarjetas(html)), ["Sensor de humedad", "Sensor de nivel de la solución", "Sensor de temperatura"])
                 self.assertEqual(html.count("Sin confirmar"), 3)
                 for ausente in (SIN_LECTURAS_DEL_PERIODO, SIN_DATOS_DEL_NIVEL, 'class="big"', 'class="spark'):
                     self.assertNotIn(ausente, html)

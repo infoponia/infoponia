@@ -266,6 +266,10 @@ SECURE_SSL_REDIRECT = _AJUSTES_HTTPS["SECURE_SSL_REDIRECT"]
 SESSION_COOKIE_SECURE = _AJUSTES_HTTPS["SESSION_COOKIE_SECURE"]
 CSRF_COOKIE_SECURE = _AJUSTES_HTTPS["CSRF_COOKIE_SECURE"]
 SECURE_HSTS_SECONDS = _AJUSTES_HTTPS["SECURE_HSTS_SECONDS"]
+# QA-04 (H-04, D-NN-qa punto 5): las rutas de salud (/salud/ y /salud/base/) no se redirigen a https. Si no, la comprobación de Render
+# recibiría el 301 de SecurityMiddleware antes de llegar a la vista y no probaría que la aplicación responde. Es una lista de
+# expresiones regulares contra la ruta sin la barra inicial; el resto del sitio sigue redirigiendo.
+SECURE_REDIRECT_EXEMPT = [r"^salud/"]
 
 # QA-02 (H-03, D-NN-qa punto 8): avisos de ``check --deploy`` que quedan decididos a propósito (D-99, USR-09a). El CI corre
 # ``check --deploy --fail-level WARNING``: cualquier otro aviso lo hace fallar.

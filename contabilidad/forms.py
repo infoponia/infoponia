@@ -46,7 +46,7 @@ class FormularioDelLibro(forms.Form):
             if isinstance(campo, forms.ChoiceField):
                 campo.widget.attrs["data-desplegable"] = ""
         self.fields["q"].widget = forms.TextInput(
-            attrs={"class": "field-input", "aria-label": "Buscar", "type": "search", "placeholder": "Buscar en la descripción, el número o el origen"}
+            attrs={"class": "field-input", "aria-label": "Buscar en la descripción, el número o el origen", "type": "search", "placeholder": "Descripción o número"}
         )
 
     def clean(self):

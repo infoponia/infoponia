@@ -28,11 +28,5 @@ reemplaza al filtrar o cambiar de página. Con HTMX («fuera_de_banda») tambié
   </table>
 </div>
 {% if lista.total %}
-<nav class="pager" aria-label="Páginas de los comandos">
-  <span class="muted">{{ lista.total }} comando{{ lista.total|pluralize }}</span>
-  <span class="spacer"></span>
-  {% if lista.pagina > 1 %}<a class="btn btn-ghost btn-sm" href="{% url 'iot:comandos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:-1 }}" hx-get="{% url 'iot:comandos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:-1 }}" hx-target="#tabla-de-comandos" hx-push-url="true">Anterior</a>{% endif %}
-  <span class="muted">Página {{ lista.pagina }} de {{ lista.paginas }}</span>
-  {% if lista.pagina < lista.paginas %}<a class="btn btn-ghost btn-sm" href="{% url 'iot:comandos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:1 }}" hx-get="{% url 'iot:comandos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:1 }}" hx-target="#tabla-de-comandos" hx-push-url="true">Siguiente</a>{% endif %}
-</nav>
+{% url 'iot:comandos' as url_comandos %}{% include "core/_paginacion.html" with numero=lista.pagina paginas=lista.paginas cantidad=lista.total sustantivo="comandos" singular="comando" siempre=True etiqueta="Páginas de los comandos" base=consulta_base ruta=url_comandos hx_target="#tabla-de-comandos" hx_push="true" %}
 {% endif %}

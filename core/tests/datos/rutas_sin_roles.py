@@ -13,6 +13,9 @@ RUTAS_PUBLICAS = {
     "core:recuperacion_enlace": "valida el enlace de recuperación (uidb64 y token) y redirige",
     "core:invitacion_elegir": "elige la contraseña de una cuenta invitada; la protege el token del enlace validado antes",
     "core:invitacion_enlace": "valida el enlace de invitación (uidb64 y token) y redirige",
+    # Salud del servicio (QA-04; D-NN-qa punto 5): sin sesión, para que Render y quien la abra a mano no necesiten cuenta.
+    "core:salud": "comprobación de salud de Render; sin sesión y sin tocar la base",
+    "core:salud_base": "comprobación manual de la base (SELECT 1); sin sesión, no se carga en Render",
     # Portal del cliente (COM-DCD-FLT; D-65): decide un faltante sin cuenta, por el enlace que recibió por correo.
     "cliente:decision": "portal del cliente; el id del enlace está en la sesión y se vuelve a validar en cada pedido",
     "cliente:listo": "portal del cliente, pantalla de «listo»; usa el enlace de la sesión",

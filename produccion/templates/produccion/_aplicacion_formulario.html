@@ -76,7 +76,7 @@ mover el scroll; validar y calcular es solo con «Ver resumen» y «Confirmar».
         <p class="sm">Valor: <b>${{ l.valor }}</b> · {% if l.destino == "costo_de_los_lotes" %}costo de los lotes{% else %}gasto{% endif %}{% if l.faltante %} · <b>{{ l.faltante|cantidad }} {{ l.unidad }} sin lote: el stock de {{ l.nombre }} queda negativo</b>{% endif %}</p>
         {% if l.aviso %}<div class="hint" role="status">{{ l.aviso }}</div>{% endif %}
         {% if l.reparto %}<table class="data-table"><thead><tr><th>Lote</th><th class="right">Plantas</th><th class="right">Parte</th><th class="right">Monto</th><th class="right">Costo por planta</th></tr></thead><tbody>
-          {% for r in l.reparto %}<tr><td class="mono">{{ r.codigo }}</td><td class="right mono">{{ r.plantas }}</td><td class="right mono">{{ r.porcentaje }} %</td><td class="right mono">${{ r.monto }}</td><td class="right mono">${{ r.costo_por_planta_antes|default_if_none:"—" }} → ${{ r.costo_por_planta_despues }}</td></tr>{% endfor %}
+          {% for r in l.reparto %}<tr><td class="mono nowrap">{{ r.codigo }}</td><td class="right mono">{{ r.plantas }}</td><td class="right mono">{{ r.porcentaje }} %</td><td class="right mono">${{ r.monto }}</td><td class="right mono">${{ r.costo_por_planta_antes|default_if_none:"—" }} → ${{ r.costo_por_planta_despues }}</td></tr>{% endfor %}
         </tbody></table>{% endif %}
         {% endif %}
       </div>
@@ -89,7 +89,7 @@ mover el scroll; validar y calcular es solo con «Ver resumen» y «Confirmar».
     {% endif %}
 
     <div class="footbar">
-      <button class="btn btn-ghost" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
+      <button class="btn {% if resumen %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
       {% if resumen %}<button class="btn btn-primary" type="submit" name="accion" value="confirmar" data-enviando="Registrando…">Confirmar aplicación</button>{% endif %}
       <a class="btn btn-ghost" href="{% url 'produccion:registrar' %}">Cancelar</a>
     </div>

@@ -282,7 +282,7 @@ class ComRsvSumServicioTests(BaseDeResolucion):
         x = self.armar()
         self.resolver(x)
         (correo,) = [m for m in mail.outbox if self.e.cliente.email_cliente in m.to]
-        self.assertEqual(correo.subject, f"Resolución de tu suministro {x.contrato.codigo}")
+        self.assertEqual(correo.subject, f"Resolución de su suministro {x.contrato.codigo}")
         for texto in ("4 de 3", "$ 50.000,00", x.entrega.codigo, f"{x.entrega.fecha_programada_orden:%d/%m/%Y}", "se siguen cobrando", "sin validez fiscal"):
             self.assertIn(texto, correo.body)
         self.assertEqual(self.releer(Suministro, x.contrato.pk).estado_comprobante, "enviado")

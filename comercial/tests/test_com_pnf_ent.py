@@ -391,7 +391,7 @@ class ComPnfEntServicioTests(Base):
             e = self.una(entregas.planificar_venta(venta.pk, HOY)).entrega
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [venta.cliente.email_cliente])
-        self.assertEqual(mail.outbox[0].subject, f"Tu entrega del {e.fecha_programada_orden:%d/%m} ({e.codigo})")
+        self.assertEqual(mail.outbox[0].subject, f"Su entrega del {e.fecha_programada_orden:%d/%m} ({e.codigo})")
         self.assertIn("100 ", mail.outbox[0].body)
         self.assertEqual(Entrega.objects.get(pk=e.pk).estado_aviso_cliente, "enviado")
 
@@ -587,7 +587,7 @@ class ComPnfEntDiariaTests(Base):
 
     @override_settings(CORREO_CONFIGURADO=True)
     def test_post_j_con_la_fecha_pasada_pasa_a_hoy_avisa_el_retraso_y_manda_el_correo_con_la_nueva_fecha(self):
-        """Postcondición j: si la fecha programada había pasado, pasa a hoy, el Vendedor recibe el aviso de retraso y el cliente, el correo «Cambió la fecha de tu entrega»."""
+        """Postcondición j: si la fecha programada había pasado, pasa a hoy, el Vendedor recibe el aviso de retraso y el cliente, el correo «Cambió la fecha de su entrega»."""
         venta, det, r = self.venta_lista(dias=0)
         e = self.entrega_vieja(venta, r, fecha=HOY - timedelta(days=3), aviso="enviado")
         with self.captureOnCommitCallbacks(execute=True):
@@ -596,7 +596,7 @@ class ComPnfEntDiariaTests(Base):
         self.assertEqual((e.fecha_programada_orden, e.transportista_id), (HOY, self.t.pk))
         self.assertTrue(any(t.startswith("Entrega con retraso") for t in self.titulos(self.e.vendedor)))
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].subject, f"Cambió la fecha de tu entrega {e.codigo}: ahora es el {HOY:%d/%m}")
+        self.assertEqual(mail.outbox[0].subject, f"Cambió la fecha de su entrega {e.codigo}: ahora es el {HOY:%d/%m}")
         self.assertEqual(e.estado_aviso_cliente, "enviado")
 
     def test_post_k_sin_transportista_y_para_manana_sale_un_unico_recordatorio(self):

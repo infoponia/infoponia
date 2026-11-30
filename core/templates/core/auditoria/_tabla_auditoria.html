@@ -35,17 +35,5 @@ Todo texto guardado se escapa solo (autoescape): los nombres de las cuentas los 
   </table>
 </div>
 {% if pagina and pagina.paginator.count %}
-<nav class="pager" aria-label="Páginas de la auditoría">
-  <span class="muted">Registros {{ pagina.start_index }} a {{ pagina.end_index }} de {{ pagina.paginator.count }}</span>
-  <span class="spacer"></span>
-  {% if pagina.has_previous %}
-  <a class="btn btn-ghost btn-sm" href="{% url 'core:auditoria' %}?{% if consulta_base %}{{ consulta_base }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}"
-     hx-get="{% url 'core:auditoria' %}?{% if consulta_base %}{{ consulta_base }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}" hx-target="#tabla-auditoria" hx-push-url="true">Anterior</a>
-  {% endif %}
-  <span class="muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
-  {% if pagina.has_next %}
-  <a class="btn btn-ghost btn-sm" href="{% url 'core:auditoria' %}?{% if consulta_base %}{{ consulta_base }}&amp;{% endif %}pagina={{ pagina.next_page_number }}"
-     hx-get="{% url 'core:auditoria' %}?{% if consulta_base %}{{ consulta_base }}&amp;{% endif %}pagina={{ pagina.next_page_number }}" hx-target="#tabla-auditoria" hx-push-url="true">Siguiente</a>
-  {% endif %}
-</nav>
+{% url 'core:auditoria' as url_auditoria %}{% include "core/_paginacion.html" with numero=pagina.number paginas=pagina.paginator.num_pages cantidad=pagina.paginator.count sustantivo="registros" singular="registro" siempre=True etiqueta="Páginas de la auditoría" base=consulta_base ruta=url_auditoria hx_target="#tabla-auditoria" hx_push="true" %}
 {% endif %}

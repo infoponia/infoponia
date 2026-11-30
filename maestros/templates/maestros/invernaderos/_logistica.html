@@ -32,8 +32,8 @@ Cada botón es un enlace común (sin JavaScript lleva a la ficha con la ventana 
         <td class="right">{{ fila.logistica.entregas_a_realizar }}</td>
         {% endif %}
         {% if "modificar" in puede %}
-        <td class="right"><a class="rowlink" href="{% url 'maestros:transportista_quitar' invernadero.pk fila.cuenta.pk %}"
-           hx-get="{% url 'maestros:transportista_quitar' invernadero.pk fila.cuenta.pk %}" hx-target="#ventana-confirmar" hx-swap="innerHTML">Quitar</a></td>
+        <td class="right"><a class="btn btn-danger btn-sm" href="{% url 'maestros:transportista_quitar' invernadero.pk fila.cuenta.pk %}"
+           hx-get="{% url 'maestros:transportista_quitar' invernadero.pk fila.cuenta.pk %}" hx-target="#ventana-confirmar" hx-swap="innerHTML">Quitar<span class="sr"> a {{ fila.cuenta.get_full_name }} del invernadero</span></a></td>
         {% endif %}
       </tr>
       {% endfor %}

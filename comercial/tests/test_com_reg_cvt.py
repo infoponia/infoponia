@@ -447,7 +447,7 @@ class ComprobanteTests(BaseDeRegistro):
             venta = self.registrar()
         cuenta, asunto, plantilla, contexto = enviar.call_args.args
         self.assertEqual((cuenta.email, cuenta.pk), (self.e.cliente.email_cliente, self.e.cliente.pk))
-        self.assertEqual(asunto, f"Comprobante de tu compra {venta.codigo}")
+        self.assertEqual(asunto, f"Comprobante de su compra {venta.codigo}")
         self.assertEqual(contexto["monto"], Decimal("45015.00"))
         self.assertEqual(venta.estado_comprobante, "enviado")
         self.assertEqual(CompraVenta.objects.get(pk=venta.pk).estado_comprobante, "enviado")

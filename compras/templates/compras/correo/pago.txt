@@ -1,8 +1,8 @@
-{% autoescape off %}Hola, {{ proveedor }}:
+{% load formato_contable %}{% autoescape off %}Hola, {{ proveedor }}:
 
 {{ nombre_organizacion }} registró el pago {{ pago }} por lo recibido de la orden de compra {{ orden }}.
 
-Monto: ${{ monto }}
+Monto: {{ monto|pesos }}
 Medio de pago: {{ medio }}
 Fecha del pago: {{ fecha|date:"d/m/Y" }}
 

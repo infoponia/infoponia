@@ -15,7 +15,7 @@ Recibe «filas».{% endcomment %}
       <tbody>
       {% for f in filas %}
         <tr>
-          <td data-rotulo="Compra-venta" class="mono"><a href="{% url 'comercial:compra_venta' f.venta.pk %}">{{ f.venta.codigo }}</a></td>
+          <td data-rotulo="Compra-venta" class="mono nowrap"><a href="{% url 'comercial:compra_venta' f.venta.pk %}">{{ f.venta.codigo }}</a></td>
           <td data-rotulo="Cliente">{{ f.cliente }}</td>
           <td data-rotulo="Contacto">{% if f.cliente.telefono_cliente %}{{ f.cliente.telefono_cliente }}{% endif %}{% if f.cliente.telefono_cliente and f.cliente.email_cliente %} · {% endif %}{% if f.cliente.email_cliente %}{{ f.cliente.email_cliente }}{% endif %}{% if not f.cliente.telefono_cliente and not f.cliente.email_cliente %}<span class="muted">Sin datos de contacto</span>{% endif %}</td>
           <td data-rotulo="Fecha pactada">{{ f.venta.fecha_pactada_venta|date:"d/m/Y" }}</td>

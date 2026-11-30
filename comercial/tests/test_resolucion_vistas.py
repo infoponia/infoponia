@@ -232,7 +232,7 @@ class ResolucionVistasTests(PlanDeCuentasMixin, ConDatosDeInventario, TestCase):
         with override_settings(CORREO_CONFIGURADO=True):  # ahora el correo del sistema está configurado
             respuesta = self.client.post(reverse("comercial:suministro_reenviar_comprobante", args=[x.contrato.pk]))
         self.assertEqual(respuesta.status_code, 302)
-        (correo,) = [m for m in mail.outbox if m.subject == f"Resolución de tu suministro {x.contrato.codigo}"]
+        (correo,) = [m for m in mail.outbox if m.subject == f"Resolución de su suministro {x.contrato.codigo}"]
         self.assertIn("4 de 3", correo.body)
         self.assertEqual(Suministro.objects.get(pk=x.contrato.pk).estado_comprobante, "enviado")
 

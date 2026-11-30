@@ -7,6 +7,7 @@ cantidades y montos, las pérdidas, los intentos fallidos (con el destacado de 4
 {% block contenido %}
 {% with l=ficha.lectura %}
 <link rel="stylesheet" href="{% static_v 'comercial/css/comercial.css' %}">
+<script src="{% static_v 'comercial/js/solicitud.js' %}" defer></script>
 <div class="page narrow">
   <a class="back" href="{% url 'comercial:solicitudes' %}">{% icono "back" 14 %} Volver a las solicitudes</a>
   <div class="page-h">
@@ -20,11 +21,11 @@ cantidades y montos, las pérdidas, los intentos fallidos (con el destacado de 4
     <div class="card-b">
       <dl class="dl two">
         <dt>Cliente</dt><dd>{{ l.suministro.cliente.nombre_visible }}</dd>
-        <dt>Contrato</dt><dd><a class="rowlink" href="{% url 'comercial:suministro' l.suministro.pk %}">{{ l.suministro.codigo }}</a><span class="sub2">{{ l.suministro.cantidad_incumplimientos }} de {{ l.suministro.incumplimientos_tolerados }} incumplimientos tolerados · {{ l.suministro.get_estado_suministro_display }}</span></dd>
-        <dt>Entrega</dt><dd><span class="mono">{{ l.entrega.codigo }}</span><span class="sub2">Concretada el {{ l.entrega.fecha_resolucion_orden|date:"d/m/Y" }}</span></dd>
+        <dt>Contrato</dt><dd><a class="rowlink" href="{% url 'comercial:suministro' l.suministro.pk %}">{{ l.suministro.codigo }}</a><span class="sub2"> · {{ l.suministro.cantidad_incumplimientos }} de {{ l.suministro.incumplimientos_tolerados }} incumplimientos tolerados · {{ l.suministro.get_estado_suministro_display }}</span></dd>
+        <dt>Entrega</dt><dd><span class="mono">{{ l.entrega.codigo }}</span><span class="sub2"> · Concretada el {{ l.entrega.fecha_resolucion_orden|date:"d/m/Y" }}</span></dd>
         <dt>Transportista</dt><dd>{% if l.entrega.transportista %}{{ l.entrega.transportista.get_full_name }}{% else %}<span class="muted">Retiro en invernadero</span>{% endif %}</dd>
         <dt>Presentada</dt><dd>{{ s.fecha_solicitud|date:"d/m/Y" }}</dd>
-        <dt>Pago de la entrega</dt><dd>{% if l.estado_de_pago == "pagada" %}<span class="status-badge status-ok">{% if l.cobro %}Pagada · {{ l.cobro.codigo }}{% else %}Saldada{% endif %}</span>{% if l.cobro %}<span class="sub2">Cobrada el {{ l.cobro.fecha|date:"d/m/Y" }}{% if l.cobro.quien %} por {{ l.cobro.quien }}{% endif %}</span>{% endif %}{% elif l.estado_de_pago == "en_mora" %}<span class="status-badge status-danger">En mora</span>{% else %}<span class="status-badge status-warn">Pendiente</span>{% endif %}<span class="sub2">{{ l.monto_a_cobrar|pesos }} a cobrar</span></dd>
+        <dt>Pago de la entrega</dt><dd>{% if l.estado_de_pago == "pagada" %}<span class="status-badge status-ok">{% if l.cobro %}Pagada · {{ l.cobro.codigo }}{% else %}Saldada{% endif %}</span>{% if l.cobro %}<span class="sub2"> · Cobrada el {{ l.cobro.fecha|date:"d/m/Y" }}{% if l.cobro.quien %} por {{ l.cobro.quien }}{% endif %}</span>{% endif %}{% elif l.estado_de_pago == "en_mora" %}<span class="status-badge status-danger">En mora</span>{% else %}<span class="status-badge status-warn">Pendiente</span>{% endif %}<span class="sub2"> · <span class="nowrap">{{ l.monto_a_cobrar|pesos }}</span> a cobrar</span></dd>
       </dl>
     </div>
   </div>
@@ -41,15 +42,15 @@ cantidades y montos, las pérdidas, los intentos fallidos (con el destacado de 4
     <div class="card-b flush"><table class="data-table">
       {% if s.tipo_solicitud == "discrepancia" %}
       <thead><tr><th>Producto</th><th class="right">Mínimo pactado</th><th class="right">Planif. / entreg. / perd. / dev.</th><th class="right">Por planta faltante</th><th class="right">Monto</th></tr></thead>
-      <tbody>{% for x in l.lineas %}<tr><td><b style="font-weight:600">{{ x.variedad }}</b></td><td class="right mono">{{ x.minima }}</td><td class="right mono">{{ x.planificada }} / {{ x.entregada }} / {{ x.perdida }} / {{ x.devuelta }}</td><td class="right mono">{{ x.por_planta|pesos }}</td><td class="right mono">{{ x.monto|pesos }}</td></tr>{% endfor %}
-        <tr class="totrow"><td colspan="4"><b>Indemnización según la cláusula</b></td><td class="right mono"><b>{{ l.calculado|pesos }}</b></td></tr></tbody>
+      <tbody>{% for x in l.lineas %}<tr><td><b style="font-weight:600">{{ x.variedad }}</b></td><td class="right mono">{{ x.minima }}</td><td class="right mono">{{ x.planificada }} / {{ x.entregada }} / {{ x.perdida }} / {{ x.devuelta }}</td><td class="right mono"><span class="nowrap">{{ x.por_planta|pesos }}</span></td><td class="right mono"><span class="nowrap">{{ x.monto|pesos }}</span></td></tr>{% endfor %}
+        <tr class="totrow"><td colspan="4"><b>Indemnización según la cláusula</b></td><td class="right mono"><b><span class="nowrap">{{ l.calculado|pesos }}</span></b></td></tr></tbody>
       {% elif not l.es_manual %}
       <thead><tr><th>Producto</th><th>Fecha del período</th><th class="right">Plazo de entrega</th><th class="right">Días de retraso</th><th class="right">Por día</th><th class="right">Planif. / entreg. / perd. / dev.</th><th class="right">Monto</th></tr></thead>
-      <tbody>{% for x in l.lineas %}<tr><td><b style="font-weight:600">{{ x.variedad }}</b></td><td>{{ x.fecha_periodo|date:"d/m/Y" }}</td><td class="right mono">{{ x.plazo }} día{{ x.plazo|pluralize }}</td><td class="right mono">{{ x.dias }}</td><td class="right mono">{{ x.por_dia|pesos }}</td><td class="right mono">{{ x.planificada }} / {{ x.entregada }} / {{ x.perdida }} / {{ x.devuelta }}</td><td class="right mono">{{ x.monto|pesos }}</td></tr>{% endfor %}
-        <tr class="totrow"><td colspan="6"><b>Indemnización según la cláusula</b></td><td class="right mono"><b>{{ l.calculado|pesos }}</b></td></tr></tbody>
+      <tbody>{% for x in l.lineas %}<tr><td><b style="font-weight:600">{{ x.variedad }}</b></td><td>{{ x.fecha_periodo|date:"d/m/Y" }}</td><td class="right mono">{{ x.plazo }} día{{ x.plazo|pluralize }}</td><td class="right mono">{{ x.dias }}</td><td class="right mono"><span class="nowrap">{{ x.por_dia|pesos }}</span></td><td class="right mono">{{ x.planificada }} / {{ x.entregada }} / {{ x.perdida }} / {{ x.devuelta }}</td><td class="right mono"><span class="nowrap">{{ x.monto|pesos }}</span></td></tr>{% endfor %}
+        <tr class="totrow"><td colspan="6"><b>Indemnización según la cláusula</b></td><td class="right mono"><b><span class="nowrap">{{ l.calculado|pesos }}</span></b></td></tr></tbody>
       {% else %}
       <thead><tr><th>Producto</th><th class="right">Planificadas</th><th class="right">Entregadas</th><th class="right">Perdidas</th><th class="right">Devueltas</th><th class="right">Lo que paga el cliente</th></tr></thead>
-      <tbody>{% for x in l.lineas %}<tr><td><b style="font-weight:600">{{ x.variedad }}</b></td><td class="right mono">{{ x.planificada }}</td><td class="right mono">{{ x.entregada }}</td><td class="right mono">{{ x.perdida }}</td><td class="right mono">{{ x.devuelta }}</td><td class="right mono">{{ x.monto_a_pagar|pesos }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for x in l.lineas %}<tr><td><b style="font-weight:600">{{ x.variedad }}</b></td><td class="right mono">{{ x.planificada }}</td><td class="right mono">{{ x.entregada }}</td><td class="right mono">{{ x.perdida }}</td><td class="right mono">{{ x.devuelta }}</td><td class="right mono"><span class="nowrap">{{ x.monto_a_pagar|pesos }}</span></td></tr>{% endfor %}</tbody>
       {% endif %}
     </table></div>
   </div>
@@ -70,12 +71,12 @@ cantidades y montos, las pérdidas, los intentos fallidos (con el destacado de 4
     <div class="card-h"><h2>Decisión</h2></div>
     <div class="card-b">
       <dl class="dl two">
-        <dt>Decisión</dt><dd>{{ s.get_estado_solicitud_display }}{% if ficha.cuenta_como_incumplimiento %}<span class="sub2">Cuenta como incumplimiento</span>{% endif %}</dd>
-        <dt>Gerente</dt><dd>{{ ficha.gerente_que_resolvio }}<span class="sub2">{{ s.fecha_resolucion|date:"d/m/Y" }}</span></dd>
+        <dt>Decisión</dt><dd>{{ s.get_estado_solicitud_display }}{% if ficha.cuenta_como_incumplimiento %}<span class="sub2"> · Cuenta como incumplimiento</span>{% endif %}</dd>
+        <dt>Gerente</dt><dd>{{ ficha.gerente_que_resolvio }}<span class="sub2"> · {{ s.fecha_resolucion|date:"d/m/Y" }}</span></dd>
         {% if s.estado_solicitud == "aceptada" %}
-        <dt>Indemnización</dt><dd class="mono">{{ s.monto_indemnizacion|pesos }}</dd>
-        {% if s.monto_descontado %}<dt>Descontado</dt><dd class="mono">{{ s.monto_descontado|pesos }}<span class="sub2">Monto a cobrar de la entrega: {{ l.monto_a_cobrar|pesos }}</span></dd>{% endif %}
-        {% if s.monto_reintegrado %}<dt>Reintegrado</dt><dd class="mono">{{ s.monto_reintegrado|pesos }}<span class="sub2">{{ s.get_medio_reintegro_display }}</span></dd>{% endif %}
+        <dt>Indemnización</dt><dd class="mono"><span class="nowrap">{{ s.monto_indemnizacion|pesos }}</span></dd>
+        {% if s.monto_descontado %}<dt>Descontado</dt><dd class="mono"><span class="nowrap">{{ s.monto_descontado|pesos }}</span><span class="sub2"> · Monto a cobrar de la entrega: <span class="nowrap">{{ l.monto_a_cobrar|pesos }}</span></span></dd>{% endif %}
+        {% if s.monto_reintegrado %}<dt>Reintegrado</dt><dd class="mono"><span class="nowrap">{{ s.monto_reintegrado|pesos }}</span><span class="sub2"> · {{ s.get_medio_reintegro_display }}</span></dd>{% endif %}
         {% endif %}
         <dt>Observaciones</dt><dd>{% if s.observaciones_resolucion %}{{ s.observaciones_resolucion }}{% else %}<span class="muted">Sin observaciones</span>{% endif %}</dd>
         <dt>Aviso al cliente</dt><dd>{% if s.estado_aviso_cliente == "enviado" %}<span class="status-badge status-ok">Enviado</span>{% elif s.estado_aviso_cliente == "pendiente_envio" %}<span class="status-badge status-warn">Pendiente de envío</span>{% elif s.estado_aviso_cliente == "sin_correo" %}<span class="status-badge status-neutral">El cliente no tiene correo</span>{% else %}—{% endif %}</dd>
@@ -95,7 +96,7 @@ cantidades y montos, las pérdidas, los intentos fallidos (con el destacado de 4
     <div class="card-b flush"><table class="data-table">
       <thead><tr><th>Resolución anulada</th><th>Anulada</th><th>Motivo</th></tr></thead>
       <tbody>{% for a in ficha.historial %}<tr>
-        <td>{{ a.get_estado_anulado_display }}{% if a.monto_indemnizacion_anulado is not None %} · {{ a.monto_indemnizacion_anulado|pesos }}{% endif %}<span class="sub2">{{ a.gerente_anulado.get_full_name }} · {{ a.fecha_resolucion_anulada|date:"d/m/Y" }}</span></td>
+        <td>{{ a.get_estado_anulado_display }}{% if a.monto_indemnizacion_anulado is not None %} · <span class="nowrap">{{ a.monto_indemnizacion_anulado|pesos }}</span>{% endif %}<span class="sub2">{{ a.gerente_anulado.get_full_name }} · {{ a.fecha_resolucion_anulada|date:"d/m/Y" }}</span></td>
         <td class="nowrap">{{ a.fecha_anulacion|date:"d/m/Y" }}<span class="sub2">{{ a.usuario.get_full_name }}</span></td>
         <td>{{ a.motivo_anulacion }}</td></tr>{% endfor %}</tbody>
     </table></div>
@@ -124,13 +125,13 @@ cantidades y montos, las pérdidas, los intentos fallidos (con el destacado de 4
           {% if l.es_manual %}
           <dt><label for="monto">Indemnización</label></dt>
           <dd><input class="field-input num" id="monto" name="monto" type="text" inputmode="decimal" autocomplete="off" value="{{ datos.monto }}" placeholder="0,00">
-            <div class="hint">Entre {{ 0|pesos }} y {{ l.tope|pesos }}: lo que el cliente paga por los productos de la queja. Vacío o cero: se acepta sin indemnización.</div></dd>
+            <div class="hint">Entre <span class="nowrap">{{ 0|pesos }}</span> y <span class="nowrap">{{ l.tope|pesos }}</span>: lo que el cliente paga por los productos de la queja. Vacío o cero: se acepta sin indemnización.</div></dd>
           {% else %}
-          <dt>Indemnización</dt><dd class="mono">{{ l.calculado|pesos }}<div class="hint">Sale de la cláusula; no se puede modificar.</div></dd>
+          <dt>Indemnización</dt><dd class="mono"><span class="nowrap">{{ l.calculado|pesos }}</span><div class="hint">Sale de la cláusula; no se puede modificar.</div></dd>
           {% endif %}
           <dt>Incumplimientos del contrato</dt><dd class="mono">{{ previa.incumplimientos_antes }} → {{ previa.incumplimientos_despues }} de {{ previa.tolerados }} tolerados</dd>
         </dl>
-        {% if previa.resolveria %}<div class="alert alert-danger" role="status" style="margin-top:8px">{% icono "warn" 16 %}<div>Con esta aceptación se superan los {{ previa.tolerados }} incumplimientos tolerados: {{ l.suministro.codigo }} se resolverá y se aplicará la multa de {{ previa.multa|pesos }}.</div></div>
+        {% if previa.resolveria %}<div class="alert alert-danger" role="status" style="margin-top:8px" data-mostrar-si-decision="aceptar">{% icono "warn" 16 %}<div>Con esta aceptación se superan los {{ previa.tolerados }} incumplimientos tolerados: {{ l.suministro.codigo }} se resolverá y se aplicará la multa de <span class="nowrap">{{ previa.multa|pesos }}</span>.</div></div>
         {% elif previa.historial %}<div class="alert alert-info" role="status" style="margin-top:8px">{% icono "info" 16 %}<div>{{ l.suministro.codigo }} está {{ l.suministro.get_estado_suministro_display|lower }}: el incumplimiento se registra como historial, sin resolución.</div></div>{% endif %}
 
         <div class="fld" style="margin-top:12px">

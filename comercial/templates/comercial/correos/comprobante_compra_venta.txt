@@ -1,6 +1,6 @@
 {% load comercial %}{% autoescape off %}Hola {{ cliente }},
 
-Registramos tu compra {{ venta.codigo }} en {{ nombre_organizacion }} el {{ venta.fecha_realizacion|date:"d/m/Y" }}.
+Registramos su compra {{ venta.codigo }} en {{ nombre_organizacion }} el {{ venta.fecha_realizacion|date:"d/m/Y" }}.
 
 Fecha pactada: {{ venta.fecha_pactada_venta|date:"d/m/Y" }}
 {% if venta.modalidad_entrega == "envio" %}Modalidad: envío a domicilio

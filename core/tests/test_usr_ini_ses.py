@@ -466,8 +466,8 @@ class UsrIniSesVistaTests(TestCase):
         return self.client.get(reverse("core:inicio"))
 
     def test_flujo_principal_inicia_sesion_y_llega_al_inicio(self):
-        """USR-INI-SES flujo principal y postcondición a: tras identificarse, el inicio indica el
-        rol y la cuenta con la que se opera."""
+        """USR-INI-SES flujo principal y postcondición a: tras identificarse, el marco indica el rol y la
+        cuenta con la que se opera (en el menú de cuenta; el inicio ya no lo repite, UI-04, UX-17)."""
         capataz = crear_capataz(email="juan@infoponia.com")
 
         respuesta = self.client.post(
@@ -477,9 +477,12 @@ class UsrIniSesVistaTests(TestCase):
         )
 
         self.assertRedirects(respuesta, reverse("core:inicio"))
-        self.assertContains(respuesta, "Operás como")
-        self.assertContains(respuesta, "<b style=\"color:var(--foreground)\">Capataz</b>")
-        self.assertContains(respuesta, capataz.email)
+        self.assertContains(respuesta, "Operás como Capataz")  # el distintivo del menú de cuenta
+        self.assertContains(respuesta, capataz.email)  # también en el menú de cuenta
+        # UI-04 (UX-17): el inicio no repite «Operás como … con la cuenta …»; sin cuentas vinculadas no lleva ni el rol.
+        self.assertNotContains(respuesta, "con la cuenta")
+        self.assertNotContains(respuesta, "<b style=\"color:var(--foreground)\">Capataz</b>")
+        self.assertNotContains(respuesta, 'class="page narrow"')  # UX-16: un solo ancho
 
     def test_flujo_principal_vuelve_a_la_pantalla_pedida(self):
         """USR-INI-SES flujo principal y SEG-13: si la persona venía de otra pantalla, vuelve a ella."""

@@ -255,9 +255,9 @@ class PortalDeConfirmacionTests(Base):
         l1 = self.lineas(e)[0]
         self.abrir(token)
         casos = (
-            ({"respuesta": ""}, "Indicá si recibiste la entrega."),
-            ({"respuesta": "con_quejas"}, "Agregá al menos una queja"),
-            ({"respuesta": "con_quejas", "queja_otro": "1", "motivo_otro": "Falta algo."}, "Elegí al menos un producto."),
+            ({"respuesta": ""}, "Indique si recibió la entrega."),
+            ({"respuesta": "con_quejas"}, "Agregue al menos una queja"),
+            ({"respuesta": "con_quejas", "queja_otro": "1", "motivo_otro": "Falta algo."}, "Elija al menos un producto."),
             ({"respuesta": "con_quejas", "queja_otro": "1", "lineas_otro": [l1], "motivo_otro": ""}, "El motivo es obligatorio para este tipo de queja."),
             ({"respuesta": "no_recibi", "motivo_no_recibi": " "}, "el motivo es obligatorio"),
         )

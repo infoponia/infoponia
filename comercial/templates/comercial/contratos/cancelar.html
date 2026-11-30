@@ -47,7 +47,7 @@ entrega en curso (4a) o una venta que ya no se puede cancelar, avisa y no deja s
           <p class="muted" style="margin-top:0">La venta ya tiene entregas concretadas: lo entregado se cobra ahora, en un solo pago. El resto se cancela.</p>
           <div class="tablewrap"><table class="data-table plain">
             <thead><tr><th>Entrega</th><th>Concretada</th><th class="right">Monto</th></tr></thead>
-            <tbody>{% for f in datos.cobro.entregas %}<tr><td class="mono">{{ f.codigo }}</td><td>{{ f.fecha|date:"d/m/Y" }}</td><td class="right mono">{{ f.monto|pesos }}</td></tr>{% endfor %}</tbody>
+            <tbody>{% for f in datos.cobro.entregas %}<tr><td class="mono nowrap">{{ f.codigo }}</td><td>{{ f.fecha|date:"d/m/Y" }}</td><td class="right mono">{{ f.monto|pesos }}</td></tr>{% endfor %}</tbody>
             <tfoot><tr><th colspan="2" class="right">Monto a cobrar</th><th class="right mono">{{ datos.cobro.total|pesos }}</th></tr></tfoot>
           </table></div>
           <fieldset class="modalidad" aria-describedby="medio-ayuda">

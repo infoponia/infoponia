@@ -6,7 +6,7 @@
     <tbody>
     {% for f in filas %}
     <tr>
-      <td class="mono"><b>{{ f.codigo }}</b></td>
+      <td class="mono nowrap"><b>{{ f.codigo }}</b></td>
       <td>{{ f.tipo_texto }}</td>
       <td>{{ f.invernadero }}</td>
       <td>{{ f.resumen|default:"—" }}</td>
@@ -14,7 +14,16 @@
       <td>{% if f.prioridad_orden %}{{ f.prioridad_orden|capfirst }}{% else %}<span class="muted">—</span>{% endif %}</td>
       {% if ver_cosechas %}<td>{{ origenes|de:f.orden_id|default:"—" }}</td><td>{% with d=detalles|de:f.orden_id %}{% if d.contrato %}<span class="mono">{{ d.contrato }}</span>{% if d.fecha_entrega %} · {{ d.fecha_entrega|date:"d/m/Y" }}{% endif %}{% else %}<span class="muted">Sin contrato</span>{% endif %}{% endwith %}</td>{% endif %}
       <td><span class="status-badge {% if f.estado_orden == 'a_realizar' %}status-info{% elif f.estado_orden == 'concretada' %}status-ok{% else %}status-warn{% endif %}">{% if f.estado_orden == 'a_realizar' %}a realizar{% else %}{{ f.estado_orden }}{% endif %}</span></td>
-      <td class="right"><a class="btn btn-ghost btn-sm" href="{% url 'produccion:orden' f.orden_id %}">Ver</a>{% if f.tipo_orden == 'cosecha' %}{% with a=acciones|de:f.orden_id %}{% if a.modificar %} <a class="btn btn-ghost btn-sm" href="{{ a.modificar }}">Modificar</a>{% endif %}{% if a.cancelar %} <a class="btn btn-ghost btn-sm" href="{{ a.cancelar }}">Cancelar</a>{% endif %}{% endwith %}{% endif %}</td>
+      {# UI-04 (UX-29): la acción principal («Ver») queda a la vista y «Modificar» y «Cancelar» van al menú «Más» (un <details>, como el de los sectores: funciona sin JavaScript). Los enlaces y sus permisos no cambian. #}
+      <td class="right nowrap"><a class="btn btn-ghost btn-sm" href="{% url 'produccion:orden' f.orden_id %}">Ver</a>{% if f.tipo_orden == 'cosecha' %}{% with a=acciones|de:f.orden_id %}{% if a.modificar or a.cancelar %}
+        <details class="kb">
+          <summary class="kb-btn" aria-label="Más acciones de {{ f.codigo }}">{% icono "dots" 18 %}</summary>
+          <div class="menu" role="menu">
+            {% if a.modificar %}<a role="menuitem" href="{{ a.modificar }}">{% icono "pencil" 15 %}Modificar</a>{% endif %}
+            {% if a.modificar and a.cancelar %}<hr>{% endif %}
+            {% if a.cancelar %}<a class="danger" role="menuitem" href="{{ a.cancelar }}">{% icono "x" 15 %}Cancelar</a>{% endif %}
+          </div>
+        </details>{% endif %}{% endwith %}{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>

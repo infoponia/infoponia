@@ -86,7 +86,7 @@ class RecorridoDeResolucionDelSuministroTests(BaseDeSolicitudes):
         self.assertEqual(ReservaStock.objects.filter(detalle_suministro=x.detalle, estado_reserva__in=["activa", "lista_para_entrega"]).count(), 0)  # c y d
         self.assertEqual(StockCosechado.objects.filter(motivo_cosechado="resolucion_del_contrato").count(), 0)  # nada cosechado que pasar a la cámara en este escenario
         self.assertEqual(len(RegistroAuditoria.objects.filter(accion="resolucion_suministro")), 1)  # m
-        self.assertTrue(any(m.subject == f"Resolución de tu suministro {x.contrato.codigo}" and "$ 50.000,00" in m.body for m in mail.outbox))  # k
+        self.assertTrue(any(m.subject == f"Resolución de su suministro {x.contrato.codigo}" and "$ 50.000,00" in m.body for m in mail.outbox))  # k
         self.assertEqual(Suministro.objects.get(pk=x.contrato.pk).estado_comprobante, "enviado")
 
         # 4. Los avisos (l): el Vendedor, el Transportista, el Capataz y el Agrónomo (uno solo, con los envases).

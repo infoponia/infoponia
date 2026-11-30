@@ -207,7 +207,7 @@ class ComCnlCvtServicioTests(Base):
             self.cancelar(self.e.vendedor, v)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [v.venta.cliente.email_cliente])
-        self.assertEqual(mail.outbox[0].subject, f"Cancelación de tu compra {v.venta.codigo}")
+        self.assertEqual(mail.outbox[0].subject, f"Cancelación de su compra {v.venta.codigo}")
         self.assertIn("El cliente desistió", mail.outbox[0].body)
         self.assertEqual(CompraVenta.objects.get(pk=v.venta.pk).estado_comprobante, "enviado")
 

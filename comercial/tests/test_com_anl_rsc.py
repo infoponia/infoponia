@@ -8,7 +8,7 @@
 #     vigente o huella distinta), `sin_rescision` (vigente sin rescisión acordada) y `rescision_cerrada` (hoy es posterior a la fecha de la última entrega).
 #   - Postcondición a: los seis campos de la rescisión vuelven a nulo/vacío (la historia queda en la auditoría) y cada detalle VIGENTE vuelve a `fecha_fin_detalle = None`;
 #     los finalizados no se tocan.
-#   - Constancia: `enviar_comprobante(contrato, tipo="anulacion_rescision")` (asunto «Rescisión sin efecto de tu suministro SUM-…»); aviso al Vendedor «Rescisión sin
+#   - Constancia: `enviar_comprobante(contrato, tipo="anulacion_rescision")` (asunto «Rescisión sin efecto de su suministro SUM-…»); aviso al Vendedor «Rescisión sin
 #     efecto» / «El Gerente dejó sin efecto la rescisión de SUM-… ({cliente}). El contrato sigue como estaba.».
 #   - Auditoría: acción `anulacion_rescision`; `datos`: `motivo_anulacion` (el texto), `motivo_rescision`, `descripcion_rescision`, `fecha_acuerdo_rescision` y
 #     `fecha_ultima_entrega_rescision` de la rescisión que quedó sin efecto y `detalles` (la fecha de fin que tenía cada detalle).
@@ -167,11 +167,11 @@ class EfectosTests(BaseDeAnulacion):
 
     @override_settings(CORREO_CONFIGURADO=True)
     def test_post_c_la_constancia_sale_al_cliente(self):
-        """Postcondición c: se le envía al cliente la constancia (asunto «Rescisión sin efecto de tu suministro SUM-…»), fuera de la transacción."""
+        """Postcondición c: se le envía al cliente la constancia (asunto «Rescisión sin efecto de su suministro SUM-…»), fuera de la transacción."""
         with mock.patch(CORREO, return_value=True) as simulado:
             s = self.anular()
         cuenta, asunto, plantilla, contexto = simulado.call_args.args
-        self.assertEqual((cuenta.email, asunto), (self.e.cliente.email_cliente, f"Rescisión sin efecto de tu suministro {s.codigo}"))
+        self.assertEqual((cuenta.email, asunto), (self.e.cliente.email_cliente, f"Rescisión sin efecto de su suministro {s.codigo}"))
         self.assertEqual((plantilla, contexto["tipo"]), ("comercial/correos/comprobante_suministro.txt", "anulacion_rescision"))
         self.assertEqual(self.recargado(self.s).estado_comprobante, "enviado")
 

@@ -571,11 +571,11 @@ def enviar_correo_de_entrega(entrega_id, cambio_de_fecha=False):
     if intento is not None and intento.fecha_programada + timedelta(days=1) != entrega.fecha_programada_orden:
         intento = None
     asunto = (
-        f"No pudimos entregar tu pedido {entrega.codigo}: lo intentamos de nuevo el {entrega.fecha_programada_orden:%d/%m}"
+        f"No pudimos entregar su pedido {entrega.codigo}: lo intentamos de nuevo el {entrega.fecha_programada_orden:%d/%m}"
         if intento is not None
-        else f"Cambió la fecha de tu entrega {entrega.codigo}: ahora es el {entrega.fecha_programada_orden:%d/%m}"
+        else f"Cambió la fecha de su entrega {entrega.codigo}: ahora es el {entrega.fecha_programada_orden:%d/%m}"
         if cambio_de_fecha
-        else f"Tu entrega del {entrega.fecha_programada_orden:%d/%m} ({entrega.codigo})"
+        else f"Su entrega del {entrega.fecha_programada_orden:%d/%m} ({entrega.codigo})"
     )
     salio = correo.enviar_correo(
         Destinatario(contrato.cliente.pk, contrato.cliente.email_cliente),

@@ -111,7 +111,7 @@ def manejar(request, *, plantilla, url, enlace=None, vendedor=None, venta_id=Non
         return _pantalla(request, plantilla, "formulario", datos, url, es_cliente, decisiones=decisiones), None
     cambiaron = {f.detalle_id: f.disponible for f in datos.pendientes if vistos[f.detalle_id] != f.disponible}
     if cambiaron:  # 6b antes de mostrar el resumen: la cantidad que vio ya no es la de hoy
-        general = ["La cantidad disponible cambió mientras decidías. Revisá las cantidades y volvé a elegir."]
+        general = ["La cantidad disponible cambió mientras se decidía. Hay que revisar las cantidades y volver a elegir."]
         mantenidas = {i: v for i, v in decisiones.items() if i not in cambiaron}
         return _pantalla(request, plantilla, "formulario", datos, url, es_cliente, decisiones=mantenidas, generales=general), None
     try:

@@ -177,8 +177,12 @@ class FichaTests(BaseDeVistas):
         self.resolver(x.solicitud)
         anulacion(x.solicitud, motivo="Error de carga.")
         html = texto(self.ir("solicitud", x.solicitud.pk))
-        for esperado in ("Historial de resoluciones anuladas", "Error de carga.", "Aceptada · $ 15,00"):
+        # UI-04 (UX-31): el importe va dentro de un `<span class="nowrap">` para que «$» y el monto no queden en líneas distintas.
+        for esperado in ("Historial de resoluciones anuladas", "Error de carga.", 'Aceptada · <span class="nowrap">$ 15,00</span>'):
             self.assertIn(esperado, html)
+        # UI-04 (UX-31): la ficha del Gerente lleva el JavaScript que oculta la advertencia de multa hasta elegir «aceptar»; sin él, la advertencia queda visible.
+        self.assertIn("comercial/js/solicitud.js", html)
+        self.assertIn("<span class=\"sub2\"> · Concretada el", html)  # el separador entre el código de la entrega y su estado
 
     @override_settings(CORREO_CONFIGURADO=True)
     def test_reenviar_aviso_o_imprimir_comprobante_segun_el_estado_del_aviso(self):

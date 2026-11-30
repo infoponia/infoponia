@@ -739,10 +739,10 @@ def contexto_del_aviso(solicitud_id):
 def _plantilla_y_asunto(contexto):
     """La plantilla y el asunto del correo según el caso: comprobante de indemnización, aviso de aceptación sin indemnización o aviso de rechazo."""
     if not contexto["aceptada"]:
-        return "comercial/correos/solicitud_rechazada.txt", f"Tu {contexto['tipo']} {contexto['codigo']} no fue reconocida"
+        return "comercial/correos/solicitud_rechazada.txt", f"Su {contexto['tipo']} {contexto['codigo']} no fue reconocida"
     if contexto["monto"] and contexto["monto"] > 0:
         return "comercial/correos/indemnizacion.txt", f"Comprobante de indemnización {contexto['codigo']}"
-    return "comercial/correos/solicitud_aceptada.txt", f"Tu {contexto['tipo']} {contexto['codigo']} fue aceptada"
+    return "comercial/correos/solicitud_aceptada.txt", f"Su {contexto['tipo']} {contexto['codigo']} fue aceptada"
 
 
 def enviar_aviso_de_resolucion(solicitud_id):

@@ -130,7 +130,7 @@ class RecorridoDeAsignarTransportistaYCancelarCompraVentaTests(PlanDeCuentasMixi
         self.assertIn("Se reprogramó para hoy y se avisó el retraso.", " ".join(m.message for m in hecho.context["messages"]))
         self.assertEqual(Entrega.objects.get(pk=atrasada.pk).fecha_programada_orden, HOY)
         self.assertIn(f"Entrega con retraso: {atrasada.codigo}", self.avisos(self.e.vendedor))
-        self.assertEqual([m.subject for m in mail.outbox], [f"Cambió la fecha de tu entrega {atrasada.codigo}: ahora es el {HOY:%d/%m}"])
+        self.assertEqual([m.subject for m in mail.outbox], [f"Cambió la fecha de su entrega {atrasada.codigo}: ahora es el {HOY:%d/%m}"])
 
         # 6. Dos pestañas sobre la misma entrega: asigno en una y después en la otra, que ve «La entrega cambió mientras la mirabas».
         _, doble, _ = self.sin_transportista(cantidad=30)
@@ -196,7 +196,7 @@ class RecorridoDeAsignarTransportistaYCancelarCompraVentaTests(PlanDeCuentasMixi
         self.assertEqual(
             sorted(DetalleVenta.objects.filter(compra_venta=venta).values_list("estado_detalle_venta", flat=True)), ["cancelado", "cancelado"]
         )
-        self.assertEqual([m.subject for m in mail.outbox], [f"Cancelación de tu compra {codigo}"])
+        self.assertEqual([m.subject for m in mail.outbox], [f"Cancelación de su compra {codigo}"])
 
         # 4. Avisos: el Capataz y el Agrónomo de la cosecha, el transportista de la entrega; auditoría con el Vendedor.
         self.assertIn(f"Orden {v.cosecha.codigo} cancelada", self.avisos(self.e.capataz))

@@ -163,7 +163,7 @@ class PortalDelClienteTests(Base):
         self.abrir()
         respuesta = self.anonimo.post(PORTAL, self.formulario(None))
         self.assertEqual(respuesta.status_code, 200)
-        self.assertIn(f"Indicá qué hacés con {self.e.variedad}", texto(respuesta))
+        self.assertIn(f"Falta decidir qué se hace con {self.e.variedad}", texto(respuesta))
         self.assertEqual(DetalleVenta.objects.get(pk=self.detalle.pk).estado_detalle_venta, "pendiente_decision")
 
     def test_flujo_principal_resumen_confirmacion_y_gracias_sin_javascript(self):
@@ -197,6 +197,8 @@ class PortalDelClienteTests(Base):
         respuesta = self.anonimo.post(PORTAL, self.formulario("aceptar", disponible=99))
         pagina = texto(respuesta)
         self.assertIn("La cantidad disponible cambió", pagina)
+        self.assertIn("mientras se decidía", pagina)  # UI-04 (UX-25): sin vos ni usted, porque también lo lee el Vendedor
+        self.assertNotIn("decidías", pagina)
         self.assertIn("Recibir las 30 plantas disponibles", pagina)
         self.assertEqual(DetalleVenta.objects.get(pk=self.detalle.pk).estado_detalle_venta, "pendiente_decision")
 

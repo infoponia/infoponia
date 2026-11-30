@@ -25,7 +25,7 @@ class RecorridoDeMonitoreoPorVariableTests(MonitoreoVistasBase):
         self.entrar(self.laura)
         inicial = self.pagina().content.decode()
         self.assertEqual(inicial.count(AVISO), 1)
-        self.assertEqual(sorted(tarjetas(inicial)), ["norte/humedad", "norte/nivel", "norte/temperatura"])
+        self.assertEqual(sorted(tarjetas(inicial)), ["Sensor de humedad", "Sensor de nivel de la solución", "Sensor de temperatura"])
         self.assertEqual(re.findall(r'<h3 id="sgrupo-[a-z_]+">([^<]*)</h3>', inicial), ["Temperatura", "Humedad", "Nivel de la solución"])
         self.assertEqual(inicial.count("Sin confirmar"), 3)
         for ausente in (SIN_LECTURAS_DEL_PERIODO, SIN_DATOS_DEL_NIVEL):

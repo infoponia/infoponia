@@ -250,7 +250,7 @@ class LibroCronologicoVistaTests(VistaBase):
         primera = _texto(self.get(self.contador, LIBRO, q="Venta"))
         segunda = _texto(self.get(self.contador, LIBRO, q="Venta", pagina=2))
 
-        self.assertIn("página 1 de 2", primera)
+        self.assertIn("Página 1 de 2 · ", primera)
         self.assertEqual(primera.count('class="grp-a"'), 50)
         self.assertIn("pagina=2", primera)
         self.assertIn("q=Venta", primera[primera.index("pagina=2") - 80 : primera.index("pagina=2") + 20])
@@ -351,7 +351,7 @@ class LibroPorCuentaVistaTests(VistaBase):
         primera = _texto(self.get(self.contador, LIBRO, vista="cuenta", cuenta=cuentas.CAJA))
         segunda = _texto(self.get(self.contador, LIBRO, vista="cuenta", cuenta=cuentas.CAJA, pagina=2))
 
-        self.assertIn("página 1 de 2", primera)
+        self.assertIn("Página 1 de 2 · ", primera)
         self.assertIn("$ 100,00", primera)
         self.assertIn("$ 101,00", segunda)
         self.assertIn("vista=cuenta", primera[primera.index("pagina=2") - 120 : primera.index("pagina=2") + 20])

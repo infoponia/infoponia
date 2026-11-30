@@ -1025,7 +1025,7 @@ class UsrVncCtaVistaTests(TestCase):
     def test_seg09_cambiar_de_cuenta_genera_sesion_nueva_y_llega_al_inicio(self):
         """SEG-09: desde el menú de cuenta se pasa a otra cuenta del grupo sin volver a identificarse. La sesión
         pasa a la otra cuenta con un identificador de sesión nuevo (no se reutiliza el de la cuenta
-        anterior), la persona llega al inicio, que indica con qué rol y cuenta opera, y el cambio no se audita
+        anterior), la persona llega al inicio, que indica con qué rol opera, y el cambio no se audita
         (SEG-14). No hay un aviso de éxito que repita lo que ya dice el inicio (D-32, 14/11/2026)."""
         agronomo, vendedor = self.crear_par()
         agrupar(agronomo, vendedor)
@@ -1039,11 +1039,9 @@ class UsrVncCtaVistaTests(TestCase):
         self.assertRedirects(respuesta, reverse("core:inicio"))
         self.assertEqual(self.cuenta_en_sesion(), str(vendedor.pk))
         self.assertNotEqual(self.cookie_de_sesion(), sesion_anterior)
-        # SEG-09: el inicio indica con qué rol y con qué cuenta se opera...
-        self.assertRegex(
-            respuesta.content.decode(),
-            r'Operás como <b[^>]*>Vendedor</b> con la cuenta <span class="mono">vendedor@infoponia\.com</span>',
-        )
+        # SEG-09: el inicio indica con qué rol se opera (la cuenta ya está en el menú de cuenta; UI-04, UX-17)...
+        self.assertRegex(respuesta.content.decode(), r'Operás como <b[^>]*>Vendedor</b>\.')
+        self.assertNotContains(respuesta, "con la cuenta")
         # ...y por eso no se suma un aviso breve que lo repita (antes: «Operás como Vendedor · Vera Sáenz»).
         self.assertNotContains(respuesta, "data-aviso")
         self.assertFalse(RegistroAuditoria.objects.exists())

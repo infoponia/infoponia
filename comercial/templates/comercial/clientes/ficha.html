@@ -85,7 +85,7 @@ del alta con los datos guardados.{% endcomment %}
       <div class="card-h"><h2>Discrepancias pendientes</h2></div>
       <div class="card-b flush"><table class="data-table">
         <thead><tr><th>Discrepancia</th><th>Entrega</th><th>Desde</th></tr></thead>
-        <tbody>{% for d in ficha.discrepancias %}<tr><td class="mono"><a href="{% url 'comercial:suministro' d.contrato_id %}">{{ d.codigo }}</a></td><td class="mono">{{ d.entrega }}</td><td>{{ d.fecha|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table></div>
+        <tbody>{% for d in ficha.discrepancias %}<tr><td class="mono nowrap"><a href="{% url 'comercial:suministro' d.contrato_id %}">{{ d.codigo }}</a></td><td class="mono">{{ d.entrega }}</td><td>{{ d.fecha|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table></div>
     </div>
     {% endif %}
 
@@ -94,7 +94,7 @@ del alta con los datos guardados.{% endcomment %}
       <div class="card-h"><h2>Quejas pendientes</h2></div>
       <div class="card-b flush"><table class="data-table">
         <thead><tr><th>Queja</th><th>Entrega</th><th>Tipo</th><th>Desde</th></tr></thead>
-        <tbody>{% for q in ficha.quejas %}<tr><td class="mono"><a href="{% url 'comercial:suministro' q.contrato_id %}">{{ q.codigo }}</a></td><td class="mono">{{ q.entrega }}</td><td>{{ q.tipo }}</td><td>{{ q.fecha|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table></div>
+        <tbody>{% for q in ficha.quejas %}<tr><td class="mono nowrap"><a href="{% url 'comercial:suministro' q.contrato_id %}">{{ q.codigo }}</a></td><td class="mono">{{ q.entrega }}</td><td>{{ q.tipo }}</td><td>{{ q.fecha|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table></div>
     </div>
     {% endif %}
 

@@ -71,7 +71,7 @@ deshabilitado con su motivo. Todo se escapa.{% endcomment %}
     {% endif %}
 
     <div class="footbar">
-      <button class="btn btn-ghost" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
+      <button class="btn {% if resumen %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
       {% if resumen %}<button class="btn btn-primary" type="submit" name="accion" value="confirmar" data-enviando="Registrando…">Confirmar merma</button>{% endif %}
       <a class="btn btn-ghost" href="{% url 'produccion:registrar' %}">Cancelar</a>
     </div>

@@ -7,6 +7,8 @@ from contabilidad.tests.fabricas import PlanDeCuentasMixin
 from datetime import timedelta
 from decimal import Decimal
 
+from unittest import mock
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -294,6 +296,25 @@ class RegistrarAplicacionTests(Base):
         respuesta = self.client.post(reverse("produccion:registrar_aplicacion"), {**self.aplicacion(descripcion="<b>x</b>"), "accion": "calcular"})
         self.assertNotContains(respuesta, "<b>x</b>")
         self.assertContains(respuesta, "&lt;b&gt;x&lt;/b&gt;")
+
+
+class PaginacionDeLaBitacoraTests(Base):
+    """UI-04 (UX-36, D-109 punto 7): la bitácora usa la paginación común y la página 2 conserva el filtro."""
+
+    def test_d109_la_pagina_2_con_un_filtro_conserva_el_filtro(self):
+        """«Página 2 de 2 · 3 registros» con los enlaces del invernadero y del texto buscado, por HTMX y por HTML común (el parámetro sigue siendo `pagina`)."""
+        self.entrar(self.e.agronomo)
+        for numero in range(3):
+            self.client.post(reverse("produccion:registrar_evento"), {"accion": "confirmar", "invernadero": self.e.invernadero.pk, "descripcion": f"Corte de energía {numero}"})
+        with mock.patch("produccion.servicios.bitacora.POR_PAGINA", 2):
+            primera = self.client.get(reverse("produccion:bitacora"), {"invernadero": self.e.invernadero.pk, "q": "Corte"}).content.decode()
+            segunda = self.client.get(reverse("produccion:bitacora"), {"invernadero": self.e.invernadero.pk, "q": "Corte", "pagina": 2}, **HX).content.decode()
+        self.assertIn("Página 1 de 2 · 3 registros", primera)
+        self.assertIn("q=Corte&amp;pagina=2", primera)
+        self.assertIn('hx-target="#bitacora-resultados"', primera)
+        self.assertIn("Página 2 de 2 · 3 registros", segunda)
+        self.assertIn("q=Corte&amp;pagina=1", segunda)
+        self.assertNotIn("Siguiente", segunda)
 
 
 class RegistrarEventoTests(Base):

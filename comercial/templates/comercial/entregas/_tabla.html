@@ -26,10 +26,4 @@ acción (COM-05b, COM-ASG-TRP). «Concretar retiro» es de COM-06. Recibe «dato
   </table>
 </div>
 
-{% if datos.pagina.paginator.num_pages > 1 %}
-<nav class="pager" aria-label="Páginas">
-  {% if datos.pagina.has_previous %}<a class="rowlink" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}pagina={{ datos.pagina.previous_page_number }}">‹ Anterior</a>{% endif %}
-  <span class="muted">Página {{ datos.pagina.number }} de {{ datos.pagina.paginator.num_pages }} · {{ datos.pagina.paginator.count }} entregas</span>
-  {% if datos.pagina.has_next %}<a class="rowlink" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}pagina={{ datos.pagina.next_page_number }}">Siguiente ›</a>{% endif %}
-</nav>
-{% endif %}
+{% include "core/_paginacion.html" with numero=datos.pagina.number paginas=datos.pagina.paginator.num_pages cantidad=datos.pagina.paginator.count sustantivo="entregas" base=consulta %}

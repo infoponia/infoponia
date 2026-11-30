@@ -60,7 +60,7 @@ son botones de envío con su propia ruta (`formaction`).{% endcomment %}
       {% if lotes %}
       <table class="data-table"><thead><tr><th>Lote</th><th class="right">Stock libre</th><th>Fecha máxima de cosecha</th><th>Plantas a cosechar</th></tr></thead><tbody>
       {% for l in lotes %}
-        <tr><td class="mono">{{ l.codigo }}</td><td class="right mono">{{ l.libre }}</td><td>{{ l.fecha_maxima|date:"d/m/Y"|default:"—" }}{% if l.dias_de_exceso %} <span class="status-badge status-warn">{{ l.dias_de_exceso }} día{{ l.dias_de_exceso|pluralize }} de exceso</span>{% endif %}</td>
+        <tr><td class="mono nowrap">{{ l.codigo }}</td><td class="right mono">{{ l.libre }}</td><td>{{ l.fecha_maxima|date:"d/m/Y"|default:"—" }}{% if l.dias_de_exceso %} <span class="status-badge status-warn">{{ l.dias_de_exceso }} día{{ l.dias_de_exceso|pluralize }} de exceso</span>{% endif %}</td>
           <td><input class="field-input" id="lote_{{ l.lote_id }}" name="lote_{{ l.lote_id }}" type="number" min="0" max="{{ l.libre }}" step="1" inputmode="numeric" aria-label="Plantas a cosechar del lote {{ l.codigo }}" value="{% campo valores 'lote' l.lote_id %}">
             {% campo errores 'lote' l.lote_id as errores_del_lote %}{% for m in errores_del_lote %}<div class="err"{% llevar_vista_una_vez %}>{{ m }}</div>{% endfor %}</td></tr>
       {% endfor %}
@@ -85,7 +85,7 @@ son botones de envío con su propia ruta (`formaction`).{% endcomment %}
   {% if habilitado %}
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn btn-ghost" type="submit" formaction="{% url 'comercial:cosecha_planificar_calcular' %}" data-sin-envio-en-curso>Actualizar</button>
-    <button class="btn btn-ghost" type="submit" formaction="{% url 'comercial:cosecha_planificar_revisar' %}" data-enviando="Calculando…">Ver resumen</button>
+    <button class="btn {% if verificacion %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" formaction="{% url 'comercial:cosecha_planificar_revisar' %}" data-enviando="Calculando…">Ver resumen</button>
     {% if verificacion %}<button class="btn btn-primary" type="submit" data-enviando="Planificando…">Confirmar planificación</button>{% endif %}
   </div>
   {% endif %}

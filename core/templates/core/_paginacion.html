@@ -1,0 +1,16 @@
+{% comment %}Paginación común de las listas (UI-04, UX-36; D-109 punto 7): un solo texto, «Página 2 de 4 · 153 clientes», y los enlaces «‹ Anterior» y «Siguiente ›». Solo se ve con más de una página.
+Recibe: «numero» (la página actual), «paginas» (cuántas hay), «cantidad» y «sustantivo» (en plural: «clientes»), y «base»: la cadena de consulta con los filtros de la lista SIN «pagina» (la misma que cada lista
+ya armaba: «q=ana&estado=activo»), así cada enlace conserva los filtros y el parámetro sigue siendo «pagina». Opcionales: «ruta» (el camino de la lista; vacío = la página actual), «etiqueta» (el nombre de la navegación para
+lectores de pantalla), «singular» y «siempre» (con una sola página muestra solo «1 comando»: las listas que ya mostraban su total), y para las que cambian solo su tabla con HTMX: «hx_target», «hx_swap» y «hx_push»
+(«true» para dejar la dirección en el navegador). Sin JavaScript los enlaces funcionan como siempre.{% endcomment %}
+{% if paginas > 1 %}
+<nav class="pager" aria-label="{{ etiqueta|default:'Páginas' }}">
+  {% if numero > 1 %}<a class="btn btn-ghost btn-sm" href="{{ ruta }}?{% if base %}{{ base }}&amp;{% endif %}pagina={{ numero|add:'-1' }}"{% if hx_target %} hx-get="{{ ruta }}?{% if base %}{{ base }}&amp;{% endif %}pagina={{ numero|add:'-1' }}" hx-target="{{ hx_target }}"{% if hx_swap %} hx-swap="{{ hx_swap }}"{% endif %}{% if hx_push %} hx-push-url="true"{% endif %}{% endif %}>‹ Anterior</a>{% endif %}
+  <span class="muted">Página {{ numero }} de {{ paginas }} · {{ cantidad }} {{ sustantivo }}</span>
+  {% if numero < paginas %}<a class="btn btn-ghost btn-sm" href="{{ ruta }}?{% if base %}{{ base }}&amp;{% endif %}pagina={{ numero|add:'1' }}"{% if hx_target %} hx-get="{{ ruta }}?{% if base %}{{ base }}&amp;{% endif %}pagina={{ numero|add:'1' }}" hx-target="{{ hx_target }}"{% if hx_swap %} hx-swap="{{ hx_swap }}"{% endif %}{% if hx_push %} hx-push-url="true"{% endif %}{% endif %}>Siguiente ›</a>{% endif %}
+</nav>
+{% elif siempre and cantidad %}
+<nav class="pager" aria-label="{{ etiqueta|default:'Páginas' }}">
+  <span class="muted">{{ cantidad }} {% if cantidad == 1 and singular %}{{ singular }}{% else %}{{ sustantivo }}{% endif %}</span>
+</nav>
+{% endif %}

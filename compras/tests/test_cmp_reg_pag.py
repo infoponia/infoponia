@@ -137,7 +137,7 @@ class CmpRegPagPostcondicionesTests(PagosBase):
         correo = nuevos[0]
         self.assertEqual(correo.to, ["ventas@sur.com"])
         self.assertIn(str(self.orden), correo.subject)
-        for texto in ("300.00", "Transferencia", str(self.orden), f"{fecha:%d/%m/%Y}", self.proveedor.nombre_para_mostrar):
+        for texto in ("$ 300,00", "Transferencia", str(self.orden), f"{fecha:%d/%m/%Y}", self.proveedor.nombre_para_mostrar):
             self.assertIn(texto, correo.body)
         self.assertNotIn(self.proveedor_b.nombre_para_mostrar, correo.body)
 

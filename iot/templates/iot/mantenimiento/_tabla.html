@@ -24,11 +24,5 @@
   </table>
 </div>
 {% if lista.total %}
-<nav class="pager" aria-label="Páginas de las órdenes de mantenimiento">
-  <span class="muted">{{ lista.total }} {% if lista.total == 1 %}orden{% else %}órdenes{% endif %}</span>
-  <span class="spacer"></span>
-  {% if lista.pagina > 1 %}<a class="btn btn-ghost btn-sm" href="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:-1 }}" hx-get="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:-1 }}" hx-target="#tabla-de-mantenimientos" hx-push-url="true">Anterior</a>{% endif %}
-  <span class="muted">Página {{ lista.pagina }} de {{ lista.paginas }}</span>
-  {% if lista.pagina < lista.paginas %}<a class="btn btn-ghost btn-sm" href="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:1 }}" hx-get="{% url 'iot:mantenimientos' %}?{{ consulta_base }}&amp;pagina={{ lista.pagina|add:1 }}" hx-target="#tabla-de-mantenimientos" hx-push-url="true">Siguiente</a>{% endif %}
-</nav>
+{% url 'iot:mantenimientos' as url_mantenimientos %}{% include "core/_paginacion.html" with numero=lista.pagina paginas=lista.paginas cantidad=lista.total sustantivo="órdenes" singular="orden" siempre=True etiqueta="Páginas de las órdenes de mantenimiento" base=consulta_base ruta=url_mantenimientos hx_target="#tabla-de-mantenimientos" hx_push="true" %}
 {% endif %}

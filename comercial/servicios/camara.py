@@ -394,7 +394,7 @@ def _correo_de_faltante_cubierto(cliente_id, email, codigo, variedad, cantidad, 
         return
     correo.enviar_correo(
         Destinatario(cliente_id, email),
-        f"Tu pedido {codigo}: el faltante quedó cubierto",
+        f"Su pedido {codigo}: el faltante quedó cubierto",
         "comercial/correos/faltante_cubierto.txt",
         {"codigo": codigo, "variedad": variedad, "cantidad": cantidad, "fecha": fecha},
     )

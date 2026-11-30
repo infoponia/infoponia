@@ -1024,11 +1024,13 @@ def identificadores_anunciados_libres(sistema):
 # ---- los registrantes de sector de `maestros` (IOT-02; docs/api/extensiones_de_maestros.md, «Sectores»; los registra ``IotConfig.ready()``) ----
 
 
-def _descripcion_de_equipo_en_un_sector(equipo):
-    """«Sensor de temperatura norte/sectorA/temperatura» o «Actuador Ventilador norte/ventilador»."""
+def _descripcion_de_equipo_en_un_sector(equipo, sector):
+    """«Sensor de temperatura · Maduración N1» o «Ventilador · Maduración N1»: el tipo y el sector, no el identificador (UI-04, UX-06; D-109 punto 7).
+    El identificador no cambia en ningún dato ni URL (D-70): se sigue viendo en la ficha del equipo y en Hardware. ``sector`` es el del bucle de
+    ``contenido_de_sectores``, para no consultar la base por cada equipo."""
     if equipo.clase == "sensor":
-        return f"Sensor de {equipo.get_tipo_variable_sensor_display().lower()} {equipo.identificador_equipo}"
-    return f"Actuador {equipo.tipo_actuador.nombre_actuador} {equipo.identificador_equipo}"
+        return f"Sensor de {equipo.get_tipo_variable_sensor_display().lower()} · {sector.nombre_sector}"
+    return f"{equipo.tipo_actuador.nombre_actuador} · {sector.nombre_sector}"
 
 
 def _equipos_de_sectores(sectores):
@@ -1069,7 +1071,7 @@ def contenido_de_sectores(sectores):
     por_sector = _equipos_de_sectores(sectores)
     return {
         sector.pk: [
-            Contenido("hardware", _descripcion_de_equipo_en_un_sector(e), None, None, reverse("iot:hardware_ficha", args=[e.pk]))
+            Contenido("hardware", _descripcion_de_equipo_en_un_sector(e, sector), None, None, reverse("iot:hardware_ficha", args=[e.pk]))
             for e in por_sector[sector.pk]
         ]
         for sector in sectores

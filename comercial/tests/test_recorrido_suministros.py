@@ -133,7 +133,7 @@ class RecorridoDeSuministrosTests(ConDatosDeInventario, TestCase):
         s = Suministro.objects.get()
         self.assertRedirects(respuesta, reverse("comercial:suministro", args=[s.pk]))
         self.assertTrue(any(f"{s.codigo} pactado. Se reservaron 2 períodos y se programaron 2 cosechas." in a and "Se envió el comprobante" in a for a in avisos(respuesta)))
-        self.assertEqual(correo.call_args.args[1], f"Comprobante de tu suministro {s.codigo}")
+        self.assertEqual(correo.call_args.args[1], f"Comprobante de su suministro {s.codigo}")
         ficha = self.client.get(reverse("comercial:suministro", args=[s.pk]))
         for texto in (s.codigo, "Vigente", "Reservado", "Fuera de la ventana", "Enviado", "Mín. 50 plantas", "Mín. 5 plantas"):
             self.assertContains(ficha, texto)
