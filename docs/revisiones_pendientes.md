@@ -1626,9 +1626,18 @@ Los 6 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-03-pruebas
 - [ ] 5. Sacar `cliente:decision` de `RUTAS_PUBLICAS`: falla nombrándola; devolverla y volver a pasar.
 - [ ] 6. Leer la lista de 21 pares que reciben 403 de un servicio (en el «Cierre» de la tarea) y confirmar que ninguno es un hueco del decorador.
 
+## QA-02b · Tarea QA-02b (orden de nombres de los transportistas con acentos)
+
+Los 4 pasos son los de «Verificación a mano» de `docs/tareas/qa/QA-02b-orden-de-nombres-con-acentos.md` (ahí está el detalle). Sin pantallas nuevas: no hay «navegador real».
+
+- [ ] 1. Como Gerente, crear transportistas activos sin invernadero: «Rosa Ortiz», «Luis Ñandú», «Pía Núñez», «Eva Benítez», «Ana Álvarez», «Iván Alonso», «Zoe vera» y «Óscar Vera».
+- [ ] 2. En el Inicio, «Personal por asignar»: Alonso, Álvarez, Benítez, Núñez, Ñandú, Ortiz, Óscar Vera, Zoe vera (en ese orden).
+- [ ] 3. Con los invernaderos «Ápice», «Bosque» y «Destino» (un transportista en cada uno de los dos primeros), en la ficha de «Destino» → «Logística» → «Agregar transportista»: primero los ocho sin invernadero, después los de «Ápice» y los de «Bosque».
+- [ ] 4. Como Agrónomo, abrir la URL de agregar transportista: 403. (Después de QA-02, en la demo de Render: repetir los pasos 2 y 3 con un apellido con tilde.)
+
 ## QA · Pasos manuales de la ronda «QA 1» (informe del 27/11/2026)
 
-- [ ] 1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b.
+- [x] ~~1. (H-01, comprobación A) En el editor SQL de Neon, base `neondb`: `SELECT collname, collprovider FROM pg_collation WHERE collname IN ('und-x-icu', 'es-x-icu', 'C.utf8', 'C') ORDER BY 1;` y `SELECT version();`. Anotar si aparece `und-x-icu` (proveedor `i`) y la versión de PostgreSQL. Sin `und-x-icu`, avisar antes de QA-02b. Hecho el 30/11/2026: Neon ofrece `und-x-icu` y `es-x-icu` (proveedor `i`), PostgreSQL 17.12.~~
 - [ ] 2. (H-10) Primer deploy y cada vez que cambie R2: en el perfil de la organización, subir un logo; verlo en la pantalla; copiar la URL de la imagen y comprobar que tiene firma y vencimiento (`X-Amz-Expires=3600`); probar la URL pasado ese tiempo (debe dar «Access Denied»). Una URL del bucket sin firma no debe abrir.
 - [ ] 3. (H-04, después de QA-04) En Render → Settings → «Health Check Path»: `/salud/`; ver que el despliegue quede «Live». No cargar `/salud/base/` ahí.
 - [ ] 4. (H-03, después de QA-02) Copiar el «Build Command» de Render y pasárselo a Claude Code: tiene que coincidir con lo que corre el CI (`collectstatic`).

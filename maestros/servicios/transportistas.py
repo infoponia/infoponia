@@ -17,13 +17,13 @@ from collections import namedtuple
 
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import transaction
-from django.db.models.functions import Lower
 from django.http import Http404
 from django.utils import timezone
 
 from core import notificaciones
 from core.extensiones import DatoDeCuenta
 from core.models import RegistroAuditoria, Transportista, Usuario, referencia
+from core.orden import por_texto
 from maestros import extensiones
 from maestros.models import Invernadero, TransportistaInvernadero
 from maestros.servicios.invernaderos import (
@@ -108,16 +108,17 @@ def candidatos(actor, invernadero_id):
     """
     _exigir_gerente(actor, "modificar")
     invernadero = _invernadero_para_consultar(invernadero_id)
-    # El orden lo hace la base (con su collation, como ``Invernadero.transportistas``): ordenar en Python mandaría «Álvarez»
-    # después de «Sosa». Sin invernadero primero (nulos primero), después por invernadero y por apellido y nombre.
+    # El orden lo hace la base, con la colación ICU ``es-x-icu`` (``core.orden.por_texto``; QA-02b, D-NN-qa punto 4): ordenar
+    # en Python mandaría «Álvarez» después de «Sosa» y el orden ``C.UTF-8`` de Neon, también. Sin invernadero primero (nulos
+    # primero), después por invernadero y por apellido y nombre.
     cuentas = (
         Transportista.objects.filter(is_active=True)
         .exclude(invernadero_asignado__invernadero=invernadero)
         .select_related("invernadero_asignado__invernadero")
         .order_by(
-            Lower("invernadero_asignado__invernadero__nombre_invernadero").asc(nulls_first=True),
-            Lower("last_name"),
-            Lower("first_name"),
+            por_texto("invernadero_asignado__invernadero__nombre_invernadero").asc(nulls_first=True),
+            por_texto("last_name"),
+            por_texto("first_name"),
             "pk",
         )
     )
