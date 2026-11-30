@@ -21,14 +21,14 @@ PLANTILLAS = {
     Contrato.Tipo.COMPRA_VENTA: "comercial/correos/comprobante_compra_venta.txt",
     Contrato.Tipo.SUMINISTRO: "comercial/correos/comprobante_suministro.txt",
 }
-ASUNTOS = {Contrato.Tipo.COMPRA_VENTA: "Comprobante de tu compra {codigo}", Contrato.Tipo.SUMINISTRO: "Comprobante de tu suministro {codigo}"}
+ASUNTOS = {Contrato.Tipo.COMPRA_VENTA: "Comprobante de su compra {codigo}", Contrato.Tipo.SUMINISTRO: "Comprobante de su suministro {codigo}"}
 # COM-MOD-SUM, COM-RSC-SUM y COM-ANL-RSC: el mismo comprobante del estado actual con otro asunto y otra introducción según el hecho.
 ASUNTOS_POR_TIPO = {
-    "modificacion": "Modificación de tu suministro {codigo}",
-    "rescision": "Rescisión de tu suministro {codigo}",
-    "anulacion_rescision": "Rescisión sin efecto de tu suministro {codigo}",
-    "cancelacion": "Cancelación de tu compra {codigo}",  # COM-CNL-CVT (COM-05b), paso 9
-    "resolucion": "Resolución de tu suministro {codigo}",  # COM-RSV-SUM (COM-07b), postcondición k
+    "modificacion": "Modificación de su suministro {codigo}",
+    "rescision": "Rescisión de su suministro {codigo}",
+    "anulacion_rescision": "Rescisión sin efecto de su suministro {codigo}",
+    "cancelacion": "Cancelación de su compra {codigo}",  # COM-CNL-CVT (COM-05b), paso 9
+    "resolucion": "Resolución de su suministro {codigo}",  # COM-RSV-SUM (COM-07b), postcondición k
 }
 # El comprobante de cancelación de una compra-venta y el aviso de resolución de un suministro tienen su propio texto (no son los de registro con otro asunto).
 PLANTILLAS_POR_TIPO = {"cancelacion": "comercial/correos/cancelacion_compra_venta.txt", "resolucion": "comercial/correos/resolucion_suministro.txt"}

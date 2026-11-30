@@ -55,6 +55,13 @@ def campos(error):
     return sorted(error.error_dict) if hasattr(error, "error_dict") else []
 
 
+def mensajes(error):
+    """Los textos de un `ValidationError` con o sin `error_dict` (UI-04, UX-25: el cliente los lee en el portal)."""
+    if hasattr(error, "error_dict"):
+        return [e.message for lista in error.error_dict.values() for e in lista]
+    return [e.message for e in error.error_list]
+
+
 def motivo_de(error):
     """El `params["motivo"]` de un `enlace_no_sirve`."""
     return error.error_dict["__all__"][0].params["motivo"]
@@ -240,17 +247,20 @@ class ResumenYValidacionTests(Base):
         _, datos = self.datos()
         error = self.error(datos, DatosDeRespuesta(""))
         self.assertEqual((codigos(error), campos(error)), (["respuesta_obligatoria"], ["respuesta"]))
+        self.assertEqual(mensajes(error), ["Indique si recibió la entrega."])  # UI-04 (UX-25): «usted» para el cliente
 
     def test_ext_3a_6a_con_quejas_pero_sin_agregar_ninguna_se_pide_una_o_estar_conforme(self):
         """Extensión 3a.6a: «con quejas» sin ninguna queja da `quejas_vacias`."""
         _, datos = self.datos()
         self.assertEqual(codigos(self.error(datos, self.con_quejas())), ["quejas_vacias"])
+        self.assertEqual(mensajes(self.error(datos, self.con_quejas())), ["Agregue al menos una queja o indique que recibió la entrega y está conforme."])  # UI-04 (UX-25)
 
     def test_ext_3a_4a_una_queja_sin_detalles_se_rechaza(self):
         """Extensión 3a.4a: cada queja necesita al menos un detalle (`queja_sin_detalles`, campo `lineas_<tipo>`)."""
         _, datos = self.datos()
         error = self.error(datos, self.con_quejas(QuejaPedida(ESTADO, [], "Mal estado.")))
         self.assertEqual((codigos(error), campos(error)), (["queja_sin_detalles"], [f"lineas_{ESTADO}"]))
+        self.assertEqual(mensajes(error), ["Elija al menos un producto."])  # UI-04 (UX-25)
 
     def test_ext_3a_4b_el_motivo_es_obligatorio_en_estado_y_otro_pero_no_en_retraso(self):
         """Extensión 3a.4b y regla «Motivo de la queja»: obligatorio en «estado de la mercadería» y «otro» (`motivo_obligatorio`); opcional en «retraso»."""
@@ -278,6 +288,7 @@ class ResumenYValidacionTests(Base):
         x, datos = self.datos(retraso=2)
         error = self.error(datos, self.con_quejas(QuejaPedida(RETRASO, [x.lineas[1].pk])))  # la segunda no llegó con retraso
         self.assertEqual((codigos(error), campos(error)), (["linea_no_valida"], [f"lineas_{RETRASO}"]))
+        self.assertEqual(mensajes(error), ["Elija solo productos de esta entrega que llegaron con retraso."])  # UI-04 (UX-25)
         confirmacion.resumen_de_respuesta(datos, self.con_quejas(QuejaPedida(RETRASO, [x.lineas[0].pk])))
 
     def test_regla_una_linea_de_otra_entrega_no_vale(self):
@@ -298,6 +309,7 @@ class ResumenYValidacionTests(Base):
         _, datos = self.datos()
         error = self.error(datos, self.no_recibi("  "))
         self.assertEqual((codigos(error), campos(error)), (["motivo_obligatorio"], ["motivo_no_recibi"]))
+        self.assertEqual(mensajes(error), ["Cuéntenos qué pasó: el motivo es obligatorio."])  # UI-04 (UX-25)
 
     def test_ext_3a_5a_quitar_una_queja_la_saca_del_resumen_y_el_resumen_no_escribe(self):
         """Extensión 3a.5a y paso 4: el resumen solo trae las quejas que quedan, con sus productos y su motivo, y la advertencia de que el enlace no podrá volver a usarse; no registra nada."""
@@ -400,8 +412,9 @@ class RegistrarRespuestaTests(Base):
             r = self.registrar(x, self.con_quejas(QuejaPedida(ESTADO, [x.lineas[0].pk], "Mal estado."), QuejaPedida(OTRO, [x.lineas[1].pk], "Otra cosa.")))
         (correo,) = mail.outbox
         self.assertEqual(correo.to, [self.e.cliente.email_cliente])
+        self.assertEqual(correo.subject, f"Acuse de su respuesta sobre la entrega {x.entrega.codigo}")  # UI-04 (UX-25)
         self.assertIn(x.entrega.codigo, correo.body)
-        self.assertIn("Confirmaste que recibiste la entrega", correo.body)
+        self.assertIn("Confirmó que recibió la entrega", correo.body)
         for q in Queja.objects.all():
             self.assertIn(f"{q.codigo}: {q.get_tipo_queja_display()}", correo.body)
         self.assertTrue(r.acuse_enviado)
@@ -413,7 +426,7 @@ class RegistrarRespuestaTests(Base):
         with self.captureOnCommitCallbacks(execute=True):
             self.registrar(x, self.no_recibi())
         (correo,) = mail.outbox
-        self.assertIn("no reconocés la entrega", correo.body)
+        self.assertIn("no reconoce la entrega", correo.body)
 
     def test_ext_6a_un_segundo_envio_del_mismo_enlace_no_registra_nada(self):
         """Extensión 6a: el enlace ya usado (por ejemplo, la respuesta enviada desde otra pestaña) da `enlace_no_sirve` (usado), sin registrar nada más."""
@@ -530,7 +543,7 @@ class ReenviarAcuseTests(Base):
         x = self.nueva()
         self.registrar(x, self.no_recibi())
         self.assertTrue(confirmacion.reenviar_acuse(x.enlace.pk))
-        self.assertIn("no reconocés la entrega", mail.outbox[-1].body)
+        self.assertIn("no reconoce la entrega", mail.outbox[-1].body)
 
     def test_ext_8a_sin_respuesta_registrada_no_hay_acuse_que_reenviar(self):
         """Solo desde la pantalla final: con el enlace todavía vigente, `acuse_no_disponible`."""

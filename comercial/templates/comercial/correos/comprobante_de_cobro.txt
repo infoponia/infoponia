@@ -1,6 +1,6 @@
 {% load comercial %}{% autoescape off %}Hola, {{ cliente }}:
 
-Registramos tu pago. Este es el comprobante de cobro {{ codigo }}.
+Registramos su pago. Este es el comprobante de cobro {{ codigo }}.
 
 Fecha del pago: {{ fecha|date:"d/m/Y" }}
 Medio de pago: {{ medio }}

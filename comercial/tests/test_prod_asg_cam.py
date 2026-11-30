@@ -218,6 +218,7 @@ class ProdAsgCamServicioTests(Base):
             self.asignar(p)
         (correo,) = [m for m in mail.outbox if "faltante" in m.subject]  # COM-05a1: cambiada: ahora también se planifica la entrega (aviso y correo propios); se mira solo lo de este caso de uso
         self.assertEqual(correo.to, [self.e.cliente.email_cliente])
+        self.assertTrue(correo.subject.startswith("Su pedido"))  # UI-04 (UX-25): «usted» para el cliente
 
     def test_ext_11a_cliente_sin_correo_el_vendedor_recibe_el_aviso_de_que_se_lo_informe(self):
         """Extensión 11a: sin correo del cliente no se envía nada y la notificación al Vendedor dice que el detalle dejó de estar pendiente y que el cliente no tiene correo."""

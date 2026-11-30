@@ -119,7 +119,7 @@ class ComEvlDscServicioTests(BaseDeSolicitudes):
         (correo,) = mail.outbox
         self.assertEqual(correo.to, [self.e.cliente.email_cliente])
         self.assertIn("Comprobante de indemnización", correo.subject)
-        for texto in ("$ 15,00", "sin validez fiscal", x.entrega.codigo, "Descontado de lo que debés por la entrega"):
+        for texto in ("$ 15,00", "sin validez fiscal", x.entrega.codigo, "Descontado de lo que debe por la entrega"):
             self.assertIn(texto, correo.body)
         self.assertEqual(self.solicitud(x).estado_aviso_cliente, "enviado")
         (aviso,) = self.avisos(self.e.vendedor, f"{x.solicitud.codigo} aceptada")

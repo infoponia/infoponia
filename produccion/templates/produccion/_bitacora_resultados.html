@@ -9,7 +9,7 @@ informa y se ofrece «Quitar filtros» (regla 8). Todo se escapa: las descripcio
   <div class="empty">{% icono "clock" 28 %}<b>Sin eventos registrados</b><span>La bitácora se arma con cada siembra, transición, merma, aplicación de insumos y evento registrado.</span></div>
   {% endif %}
 {% else %}
-  <p class="sm muted" role="status">{{ pagina.total }} registro{{ pagina.total|pluralize }}{% if pagina.paginas > 1 %} · página {{ pagina.pagina }} de {{ pagina.paginas }}{% endif %}</p>
+  <p class="sm muted" role="status">{{ pagina.total }} registro{{ pagina.total|pluralize }}</p>
   {% for dia in pagina.dias %}
   <h2 class="sm" style="margin:14px 0 6px">{{ dia.fecha|date:"l j \d\e F \d\e Y" }}</h2>
   <div class="card"><div class="card-b flush"><table class="data-table">
@@ -28,10 +28,5 @@ informa y se ofrece «Quitar filtros» (regla 8). Todo se escapa: las descripcio
     </tbody>
   </table></div></div>
   {% endfor %}
-  {% if pagina.paginas > 1 %}
-  <nav class="row" style="margin-top:12px;gap:8px" aria-label="Páginas de la bitácora">
-    {% if pagina.pagina > 1 %}<a class="btn btn-ghost btn-sm" href="{% url 'produccion:bitacora' %}?{{ consulta }}&pagina={{ pagina.pagina|add:'-1' }}" hx-get="{% url 'produccion:bitacora' %}?{{ consulta }}&pagina={{ pagina.pagina|add:'-1' }}" hx-target="#bitacora-resultados" hx-swap="innerHTML show:none">Anterior</a>{% endif %}
-    {% if pagina.pagina < pagina.paginas %}<a class="btn btn-ghost btn-sm" href="{% url 'produccion:bitacora' %}?{{ consulta }}&pagina={{ pagina.pagina|add:'1' }}" hx-get="{% url 'produccion:bitacora' %}?{{ consulta }}&pagina={{ pagina.pagina|add:'1' }}" hx-target="#bitacora-resultados" hx-swap="innerHTML show:none">Siguiente</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% url 'produccion:bitacora' as url_bitacora %}{% include "core/_paginacion.html" with numero=pagina.pagina paginas=pagina.paginas cantidad=pagina.total sustantivo="registros" etiqueta="Páginas de la bitácora" base=consulta ruta=url_bitacora hx_target="#bitacora-resultados" hx_swap="innerHTML show:none" %}
 {% endif %}

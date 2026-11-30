@@ -114,7 +114,9 @@ def _validar(pedido, detalles, lineas, validez, observaciones):
         except ValidationError as error:
             cantidad = None
             codigo = error.code if error.code in ("cantidad_invalida", "decimales_de_la_unidad") else "cantidad_invalida"
-            agregar(f"cantidad_{detalle_id}", error.messages[0], codigo)
+            # UI-04 (UX-25): el portal habla de «usted»; el mensaje de `inventario.unidades` (voseo, lo leen también las cuentas del sistema) se reemplaza solo acá.
+            mensaje = "Ingrese una cantidad válida." if error.messages[0] == "Ingresá una cantidad válida." else error.messages[0]
+            agregar(f"cantidad_{detalle_id}", mensaje, codigo)
         # D-89 punto 2: se carga el total o el unitario, no los dos ni ninguno.
         campo_precio = f"precio_{detalle_id}"
         tiene_total, tiene_unitario = not _vacio(total), not _vacio(unitario)

@@ -178,8 +178,8 @@ class FormularioFiltroUsuarios(forms.Form):
         widget=BuscadorInput(
             attrs={
                 "class": "field-input",
-                "placeholder": "Buscar por nombre, apellido o email",
-                "aria-label": "Buscar",
+                "placeholder": "Nombre o email",
+                "aria-label": "Buscar por nombre, apellido o email",
                 "autocomplete": "off",
                 "style": "min-width:260px",
             }

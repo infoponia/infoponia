@@ -82,7 +82,7 @@ class RecorridoDeConfirmacionDelClienteTests(PlanDeCuentasMixin, ConDatosDeInven
         antes = len(mail.outbox)
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("comercial:entrega_concretar", args=[e.pk]), {**datos, "huella": huella_de(resumen)})
-        nuevos = [m for m in mail.outbox[antes:] if m.subject.startswith("Comprobante de tu entrega")]
+        nuevos = [m for m in mail.outbox[antes:] if m.subject.startswith("Comprobante de su entrega")]
         self.assertEqual(len(nuevos), 1, "un solo correo por entrega: el comprobante con el enlace")
         return nuevos[0]
 

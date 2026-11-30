@@ -95,11 +95,12 @@ class FichaConSectoresVistaTests(SectoresVistasBase):
         lote = Contenido("lote", "L-7 · Lechuga Crespa", 40, None, None)
         with (
             con_agujeros(**{f"s{sector.pk}": (40, 10)}),
-            con_extension("_PERFILES", lambda ids: {i: "Hoja verde" for i in ids}),
+            con_extension("_PERFILES", lambda ids: {i: "hoja_verde" for i in ids}),  # la clave real que informa `produccion` (UI-04, UX-06)
             con_extension("_CONTENIDOS", lambda ss: {s.pk: [lote] for s in ss}),
         ):
             respuesta = self.client.get(self.ficha)
         self.assertContains(respuesta, "Perfil familiar: Hoja verde")
+        self.assertNotContains(respuesta, "hoja_verde")
         self.assertContains(respuesta, "libres de 100 agujeros")
         self.assertContains(respuesta, "width:40%")
         self.assertContains(respuesta, "width:10%")

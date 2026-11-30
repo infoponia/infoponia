@@ -68,7 +68,7 @@ se envían con «Filtrar»: sin JavaScript funciona igual. Sin las acciones de C
         <tfoot><tr><td colspan="3" class="right"><b>Totales ({{ pagina.paginator.count }} asiento{{ pagina.paginator.count|pluralize }})</b></td><td class="right mono"><b>{{ total_general|pesos }}</b></td><td class="right mono"><b>{{ total_general|pesos }}</b></td></tr></tfoot>
       </table>
     </div>
-    {% include "contabilidad/_paginacion.html" with numero=pagina.number total=pagina.paginator.num_pages cantidad=pagina.paginator.count base=consulta_base %}
+    {% include "core/_paginacion.html" with numero=pagina.number paginas=pagina.paginator.num_pages cantidad=pagina.paginator.count sustantivo="asientos" etiqueta="Páginas del libro" base=consulta_base %}
     {% else %}
     <div class="empty"><b>{% if hay_filtros %}No hay asientos con esos filtros{% else %}Este ejercicio todavía no tiene asientos{% endif %}</b><span>{% if hay_filtros %}Probá quitar algún filtro.{% else %}Los asientos aparecen acá a medida que las operaciones del sistema los generan.{% endif %}</span></div>
     {% endif %}
@@ -123,7 +123,7 @@ se envían con «Filtrar»: sin JavaScript funciona igual. Sin las acciones de C
         </tbody>
       </table>
     </div>
-    {% include "contabilidad/_paginacion.html" with numero=pagina_de_cuenta.numero total=pagina_de_cuenta.total_paginas cantidad=pagina_de_cuenta.cantidad base=consulta_base %}
+    {% include "core/_paginacion.html" with numero=pagina_de_cuenta.numero paginas=pagina_de_cuenta.total_paginas cantidad=pagina_de_cuenta.cantidad sustantivo="movimientos" etiqueta="Páginas del libro" base=consulta_base %}
     {% else %}
     <div class="empty" style="margin-top:16px"><b>Esta cuenta no tiene movimientos en el ejercicio</b><span>Si es patrimonial, igual arrastra el saldo de los ejercicios anteriores.</span></div>
     {% endif %}

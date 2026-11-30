@@ -141,7 +141,7 @@ class ComRsvQjaServicioTests(BaseDeSolicitudes):
             self.resolver(x.solicitud, monto="300", medio="transferencia")
         (correo,) = mail.outbox
         self.assertIn("Comprobante de indemnización", correo.subject)
-        for texto in ("$ 300,00", "Descontado de lo que debés por la entrega: $ 100,00", "Reintegrado a vos: $ 200,00 (transferencia)", "sin validez fiscal"):
+        for texto in ("$ 300,00", "Descontado de lo que debe por la entrega: $ 100,00", "Reintegrado a usted: $ 200,00 (transferencia)", "sin validez fiscal"):
             self.assertIn(texto, correo.body)
 
     def test_ext_4a_3a_el_monto_cargado_no_valido_se_rechaza_con_el_tope(self):

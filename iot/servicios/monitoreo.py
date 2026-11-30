@@ -115,7 +115,7 @@ def panel(actor, invernadero_id, periodo, ahora):
     nodo = NodoCentral.objects.get(sistema=sistema)
     conect = conectividad(nodo, ahora)
     sensores = list(Sensor.objects.filter(sistema=sistema).exclude(estado_hardware="inactivo").select_related("sector").order_by("identificador_equipo", "pk"))
-    actuadores = list(Actuador.objects.filter(sistema=sistema).exclude(estado_hardware="inactivo").order_by("identificador_equipo", "pk"))
+    actuadores = list(Actuador.objects.filter(sistema=sistema).exclude(estado_hardware="inactivo").select_related("sector").order_by("identificador_equipo", "pk"))  # UI-04: la fila nombra al actuador por su sector
     activos = list(AlertaIot.objects.filter(sistema=sistema, alerta__estado_alerta=Alerta.Estado.ACTIVA).select_related("alerta", "telemetria"))
     umbral = umbral_efectivo([invernadero.pk])[invernadero.pk]
     nombres_de_variedades = (

@@ -886,12 +886,12 @@ class EfectosTests(BaseDeModificacion):
 
     @override_settings(CORREO_CONFIGURADO=True)
     def test_post_h_el_comprobante_modificado_sale_al_cliente_con_cada_cambio(self):
-        """Postcondición h y paso 11: se envía el comprobante del contrato modificado (asunto «Modificación de tu suministro SUM-…», con la lista de
+        """Postcondición h y paso 11: se envía el comprobante del contrato modificado (asunto «Modificación de su suministro SUM-…», con la lista de
         cambios y la fecha desde la que rige cada uno); `estado_comprobante = enviado`."""
         with mock.patch(CORREO, return_value=True) as enviar:
             s = self.modificar(self.cambios(self.mod(cantidad="25")))
         cuenta, asunto, plantilla, contexto = enviar.call_args.args
-        self.assertEqual((cuenta.email, asunto), (self.e.cliente.email_cliente, f"Modificación de tu suministro {s.codigo}"))
+        self.assertEqual((cuenta.email, asunto), (self.e.cliente.email_cliente, f"Modificación de su suministro {s.codigo}"))
         self.assertEqual(plantilla, "comercial/correos/comprobante_suministro.txt")
         self.assertEqual(contexto["tipo"], "modificacion")
         self.assertIn(en(17), [c.rige_desde for c in contexto["cambios"]])

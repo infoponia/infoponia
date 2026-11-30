@@ -298,7 +298,9 @@ class BandejaYConcretarTests(Base):
     def test_el_sistema_propone_lo_planificado_y_hoy(self):
         html = self.client.get(self.url).content.decode()
         self.assertIn(f'value="{hoy():%Y-%m-%d}"', html)
-        self.assertIn('placeholder="40"', html)
+        # UI-04 (UX-33): lo planificado va como ayuda («Vacío: 40 (lo planificado)») y no como texto de ejemplo del campo.
+        self.assertIn("Vacío: 40 (lo planificado)", html)
+        self.assertNotIn('placeholder="40"', html)
         self.assertNotIn("Confirmar concreción", html)
 
     def test_ui02_lo_reservado_lleva_la_unidad_en_plural_y_con_su_etiqueta(self):

@@ -1,4 +1,4 @@
-{% load iconos %}{% comment %}Tarjeta de un sector (sectorCard del prototipo; PROD-CNS-SCT, reglas 3, 4 y 6). Recibe «t»: el sector, sus agujeros, su
+{% load iconos formato_maestros %}{% comment %}Tarjeta de un sector (sectorCard del prototipo; PROD-CNS-SCT, reglas 3, 4 y 6). Recibe «t»: el sector, sus agujeros, su
 perfil (o None: «Sin plantas: acepta cualquier perfil»), su contenido (lotes, órdenes y hardware que entregan `produccion` e
 `iot`; hoy vacío), los porcentajes de la barra y las «acciones» de acciones_permitidas (D-30: lo que no corresponde no se
 muestra). El menú «⋯» es un <details>, que funciona sin JavaScript. Un sector fuera de servicio muestra que cuenta como
@@ -25,7 +25,7 @@ capacidad pero no recibe plantas ni órdenes; uno dado de baja, que no cuenta y 
   </div>
   <div class="perf">
     {% if s.estado_sector == "inactivo" %}Dado de baja: no cuenta como capacidad. Conserva su historial.
-    {% elif t.perfil %}Perfil familiar: {{ t.perfil }}
+    {% elif t.perfil %}Perfil familiar: {{ t.perfil|perfil_legible }}
     {% else %}Sin plantas: acepta cualquier perfil{% endif %}
   </div>
   {% if s.estado_sector == "fuera_de_servicio" %}

@@ -126,7 +126,7 @@ class ComAsgTrpServicioTests(Base):
         with self.captureOnCommitCallbacks(execute=True):
             self.asignar(self.e.vendedor, e, self.t1)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].subject, f"Cambió la fecha de tu entrega {e.codigo}: ahora es el {HOY:%d/%m}")
+        self.assertEqual(mail.outbox[0].subject, f"Cambió la fecha de su entrega {e.codigo}: ahora es el {HOY:%d/%m}")
         self.assertEqual(Entrega.objects.get(pk=e.pk).estado_aviso_cliente, "enviado")
         _, _, otra = self.nueva(fecha=HOY - timedelta(days=1))
         with mock.patch.object(correo, "enviar_correo", return_value=False), self.captureOnCommitCallbacks(execute=True):

@@ -12,7 +12,7 @@
       <tbody>
       {% for lote in lotes %}
       <tr>
-        <td class="mono"><b>{{ lote.codigo }}</b></td>
+        <td class="mono nowrap"><b>{{ lote.codigo }}</b></td>
         <td>{{ lote.variedad_nombre }}</td>
         <td>{{ lote.etapa_nombre }}</td>
         <td class="right mono">{{ lote.cantidad_actual }} <span class="muted">de {{ lote.cantidad_inicial }}</span></td>

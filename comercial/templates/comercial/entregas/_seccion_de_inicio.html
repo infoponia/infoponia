@@ -11,7 +11,7 @@
     <div class="card-title">Próximas entregas</div>
     <table class="data-table"><thead><tr><th>Entrega</th><th>Cliente</th><th>Fecha</th></tr></thead><tbody>
     {% for p in g.proximas %}
-      <tr><td class="mono">{{ p.codigo }}</td><td>{{ p.cliente }}</td><td class="nowrap">{{ p.fecha|date:"d/m/Y" }}<span class="sub2{% if p.atrasada %} danger-t{% endif %}">{{ p.cuando }}</span></td></tr>
+      <tr><td class="mono nowrap">{{ p.codigo }}</td><td>{{ p.cliente }}</td><td class="nowrap">{{ p.fecha|date:"d/m/Y" }}<span class="sub2{% if p.atrasada %} danger-t{% endif %}">{{ p.cuando }}</span></td></tr>
     {% endfor %}
     </tbody></table>
     <div class="acts-fila"><a class="btn btn-ghost" href="{{ g.url_de_la_lista }}">Ver todas</a></div>

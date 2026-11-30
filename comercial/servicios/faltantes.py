@@ -280,11 +280,11 @@ def _validar_decisiones(pendientes, decisiones, disponible=None):
         clave = f"decision_{d.pk}"
         valor = decisiones.get(d.pk)
         if valor is None or valor == "":
-            errores[clave] = [ValidationError(f"Indicá qué hacés con {d.variedad}.", code="faltan_decisiones")]
+            errores[clave] = [ValidationError(f"Falta decidir qué se hace con {d.variedad}.", code="faltan_decisiones")]
         elif valor not in (ACEPTAR, RECHAZAR):
-            errores[clave] = [ValidationError("Elegí una de las dos opciones.", code="decision_invalida")]
+            errores[clave] = [ValidationError("Hay que elegir una de las dos opciones.", code="decision_invalida")]
         elif valor == ACEPTAR and disponible is not None and disponible[d.pk] == 0:
-            errores[clave] = [ValidationError(f"No hay producto disponible de {d.variedad}: solo podés no recibirlo.", code="solo_rechazar")]
+            errores[clave] = [ValidationError(f"No hay producto disponible de {d.variedad}: solo se puede no recibirlo.", code="solo_rechazar")]
     if errores:
         raise ValidationError(errores)
 
@@ -430,7 +430,7 @@ def _enviar_acuse(cliente_id, email, contexto):
     if not correo.correo_configurado():
         logger.warning("No se envió el acuse de %s: el correo del sistema no está configurado.", contexto["codigo"])
         return
-    if not correo.enviar_correo(Destinatario(cliente_id, email), f"Tu decisión sobre la compra {contexto['codigo']}", "comercial/correos/acuse_faltante.txt", contexto):
+    if not correo.enviar_correo(Destinatario(cliente_id, email), f"Su decisión sobre la compra {contexto['codigo']}", "comercial/correos/acuse_faltante.txt", contexto):
         logger.warning("No se pudo enviar el acuse de %s al cliente %s.", contexto["codigo"], cliente_id)
 
 
@@ -453,7 +453,7 @@ def _registrar(venta_id, enlace_id, decisiones, vistos, vendedor, previo, hoy):
         ids = {d.pk for d in pendientes}
         fuera = sorted(i for i in decisiones if i not in ids)
         if fuera:
-            _error(NO_CAMPO, "detalle_ya_no_pendiente", "Algún producto ya no espera tu decisión: revisá la compra.", detalles=fuera)
+            _error(NO_CAMPO, "detalle_ya_no_pendiente", "Algún producto ya no espera una decisión: hay que revisar la compra.", detalles=fuera)
         if not _contenido_en(_alcance(venta), previo):
             raise _AlcanceCambio()
         _validar_decisiones(pendientes, decisiones)  # 4a: la forma, antes de comparar con lo que vio la pantalla
@@ -461,7 +461,7 @@ def _registrar(venta_id, enlace_id, decisiones, vistos, vendedor, previo, hoy):
         if vistos is not None:
             cambiaron = {i: disponible[i] for i in sorted(ids) if vistos.get(i) != disponible[i]}
             if cambiaron:
-                _error(NO_CAMPO, "disponible_cambio", "La cantidad disponible cambió: revisá lo que ves y volvé a decidir.", disponibles=cambiaron)
+                _error(NO_CAMPO, "disponible_cambio", "La cantidad disponible cambió: hay que revisar lo que se ve y volver a decidir.", disponibles=cambiaron)
         _validar_decisiones(pendientes, decisiones, disponible)
 
         filas, confirmados, rechazados = [], [], []
@@ -562,4 +562,4 @@ def registrar_decision(enlace_id, decisiones, disponibles_vistos, *, vendedor=No
             return _registrar(venta_id, enlace_id, decisiones, disponibles_vistos, vendedor, _alcance(venta), hoy)
         except _AlcanceCambio:
             continue
-    _error(NO_CAMPO, "cambio_simultaneo", "La compra cambió mientras se registraba la decisión. Volvé a abrirla.")
+    _error(NO_CAMPO, "cambio_simultaneo", "La compra cambió mientras se registraba la decisión. Hay que volver a abrirla.")

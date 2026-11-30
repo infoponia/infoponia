@@ -149,7 +149,7 @@ class PortalDeConfirmacionTests(Marcas, t_confirmacion.Base):
 
     def test_ui06_el_primer_error_lleva_la_vista(self):
         respuesta = self.anonimo.post(t_confirmacion.PORTAL, {"accion": "revisar"})
-        self.error_marcado(respuesta, "Indicá si recibiste la entrega.")
+        self.error_marcado(respuesta, "Indique si recibió la entrega.")
 
 
 class PortalDeFaltantesTests(Marcas, t_faltantes.Base):
@@ -166,7 +166,7 @@ class PortalDeFaltantesTests(Marcas, t_faltantes.Base):
         self.resumen_marcado(self.anonimo.post(t_faltantes.PORTAL, self.formulario("aceptar")), "Resumen de la decisión")
 
     def test_ui06_el_primer_error_lleva_la_vista(self):
-        self.error_marcado(self.anonimo.post(t_faltantes.PORTAL, self.formulario(None)), f"Indicá qué hacés con {self.e.variedad}")
+        self.error_marcado(self.anonimo.post(t_faltantes.PORTAL, self.formulario(None)), f"Falta decidir qué se hace con {self.e.variedad}")
 
 
 class ResolverSolicitudTests(Marcas, t_solicitudes.BaseDeVistas):

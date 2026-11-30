@@ -83,7 +83,7 @@ class ComprasConfig(AppConfig):
         # `compras` (A1), la registra `compras`. El enlace del asiento del pago lleva a la ficha de su orden; y la sección «Pagos a proveedores pendientes» del Inicio del responsable contable.
         from compras.servicios import pagos
 
-        registrar_entrada(("Pagos a proveedores", "compras:pagos", "cart"), (Usuario.Rol.CONTADOR, Usuario.Rol.GERENTE), despues_de="Contabilidad")
+        registrar_entrada(("Pagos a proveedores", "compras:pagos", "card"), (Usuario.Rol.CONTADOR, Usuario.Rol.GERENTE), despues_de="Contabilidad")
         extensiones_de_contabilidad.registrar_enlace_de_origen("pago", pagos.enlace_de_origen)
 
         # CMP-06 (D-90 punto 3): el asiento inverso de una corrección enlaza con la ficha de su orden.

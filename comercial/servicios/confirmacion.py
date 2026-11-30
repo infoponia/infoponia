@@ -223,10 +223,10 @@ def _validar(datos, respuesta):
         errores.setdefault(campo, []).append(ValidationError(mensaje, code=codigo))
 
     if respuesta.respuesta not in RESPUESTAS:
-        agregar("respuesta", "respuesta_obligatoria", "Indicá si recibiste la entrega.")
+        agregar("respuesta", "respuesta_obligatoria", "Indique si recibió la entrega.")
     elif respuesta.respuesta == CON_QUEJAS:
         if not respuesta.quejas:
-            agregar("__all__", "quejas_vacias", "Agregá al menos una queja o indicá que recibiste la entrega y estás conforme.")  # 3a.6a
+            agregar("__all__", "quejas_vacias", "Agregue al menos una queja o indique que recibió la entrega y está conforme.")  # 3a.6a
         disponibles = {valor for valor, _ in tipos_de_queja_disponibles(datos)}
         lineas = {l.detalle_id: l for l in datos.lineas}
         vistos = set()
@@ -239,9 +239,9 @@ def _validar(datos, respuesta):
                 continue
             vistos.add(q.tipo)
             if not q.lineas:
-                agregar(f"lineas_{q.tipo}", "queja_sin_detalles", "Elegí al menos un producto.")  # 3a.4a
+                agregar(f"lineas_{q.tipo}", "queja_sin_detalles", "Elija al menos un producto.")  # 3a.4a
             elif any(i not in lineas or (q.tipo == Tipo.RETRASO and lineas[i].dias_de_retraso <= 0) for i in q.lineas):
-                agregar(f"lineas_{q.tipo}", "linea_no_valida", "Elegí solo productos de esta entrega" + (" que llegaron con retraso." if q.tipo == Tipo.RETRASO else "."))
+                agregar(f"lineas_{q.tipo}", "linea_no_valida", "Elija solo productos de esta entrega" + (" que llegaron con retraso." if q.tipo == Tipo.RETRASO else "."))
             motivo = (q.motivo or "").strip()
             if len(motivo) > LARGO_DEL_MOTIVO:
                 agregar(f"motivo_{q.tipo}", "motivo_largo", f"El motivo pasa de {LARGO_DEL_MOTIVO} caracteres.")
@@ -252,7 +252,7 @@ def _validar(datos, respuesta):
         if len(motivo) > LARGO_DEL_MOTIVO:
             agregar("motivo_no_recibi", "motivo_largo", f"El motivo pasa de {LARGO_DEL_MOTIVO} caracteres.")
         elif not motivo:
-            agregar("motivo_no_recibi", "motivo_obligatorio", "Contanos qué pasó: el motivo es obligatorio.")  # 3b.1a
+            agregar("motivo_no_recibi", "motivo_obligatorio", "Cuéntenos qué pasó: el motivo es obligatorio.")  # 3b.1a
     if errores:
         raise ValidationError(errores)
 
@@ -318,7 +318,7 @@ def _enviar_acuse(cliente_id, email, contexto, resultado):
         logger.warning("No se envió el acuse de %s: el correo del sistema no está configurado.", contexto["codigo"])
         resultado["enviado"] = False
         return
-    resultado["enviado"] = bool(correo.enviar_correo(Destinatario(cliente_id, email), f"Acuse de tu respuesta sobre la entrega {contexto['codigo']}", "comercial/correos/acuse_confirmacion.txt", contexto))
+    resultado["enviado"] = bool(correo.enviar_correo(Destinatario(cliente_id, email), f"Acuse de su respuesta sobre la entrega {contexto['codigo']}", "comercial/correos/acuse_confirmacion.txt", contexto))
     if not resultado["enviado"]:
         logger.warning("No se pudo enviar el acuse de %s al cliente %s.", contexto["codigo"], cliente_id)
 

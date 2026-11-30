@@ -37,7 +37,7 @@ Sin JavaScript, cada ventana es esta página con la ventana abierta («plantilla
     {% if equipo.clase == "sensor" %}
     <div class="facts">
       <div><span class="k">Nombre</span><span class="v">{% if equipo.nombre_sensor %}{{ equipo.nombre_sensor }}{% else %}—{% endif %}</span></div>
-      <div><span class="k">Calibración</span><span class="v">{% if equipo.valor_calibracion_min is not None %}{{ equipo.valor_calibracion_min }} a {{ equipo.valor_calibracion_max }} {{ equipo.unidad_medida }}{% else %}No aplica{% endif %}</span></div>
+      <div><span class="k">Calibración</span><span class="v">{% if equipo.valor_calibracion_min is not None %}{{ equipo.valor_calibracion_min|floatformat:"2g" }} a {{ equipo.valor_calibracion_max|floatformat:"2g" }} {{ equipo.unidad_medida }}{% else %}No aplica{% endif %}</span></div>
       <div><span class="k">Última lectura</span><span class="v">{% if ultimo %}{{ ultimo }}{% else %}—{% endif %}</span>{% if ultimo %}<span class="d">Medida el {{ ultimo_en|date:"d/m/Y H:i" }} (hace {{ ultimo_en|timesince }})</span>{% else %}<span class="d">Todavía no mandó lecturas</span>{% endif %}</div>
     </div>
     {% else %}

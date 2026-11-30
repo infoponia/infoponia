@@ -84,7 +84,7 @@ de él (accion «actualizar»), SIN validar y sin mover el scroll; validar y cal
     {% endif %}
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-ghost" type="submit" name="accion" value="calcular" data-enviando="Calculando…"{% if not ofrecido.lote %} disabled aria-disabled="true"{% endif %}>Ver resumen</button>
+      <button class="btn {% if resumen %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" name="accion" value="calcular" data-enviando="Calculando…"{% if not ofrecido.lote %} disabled aria-disabled="true"{% endif %}>Ver resumen</button>
       {% if resumen %}<button class="btn btn-primary" type="submit" name="accion" value="confirmar" data-enviando="Planificando…">Confirmar transición</button>{% endif %}
       <a class="btn btn-ghost" href="{% url 'produccion:ordenes' %}">Cancelar</a>
     </div>

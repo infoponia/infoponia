@@ -105,7 +105,7 @@ límite, los detalles (una línea por cadena «reemplaza a», con el precio vige
     <div class="card">
       <div class="card-title">Entregas que el cliente no reconoce</div>
       <table class="data-table"><thead><tr><th>Entrega</th><th>Situación</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>
-      {% for p in ficha.por_atender %}<tr><td class="mono">{{ p.codigo }}</td><td>El cliente dice que no la recibió.</td><td class="right"><a class="btn btn-primary btn-sm" href="{% url 'comercial:entrega_no_reconocida' p.entrega_id %}">Atender</a></td></tr>{% endfor %}
+      {% for p in ficha.por_atender %}<tr><td class="mono nowrap">{{ p.codigo }}</td><td>El cliente dice que no la recibió.</td><td class="right"><a class="btn btn-primary btn-sm" href="{% url 'comercial:entrega_no_reconocida' p.entrega_id %}">Atender</a></td></tr>{% endfor %}
       </tbody></table>
     </div>
     {% endif %}

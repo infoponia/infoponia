@@ -389,7 +389,7 @@ class ComCncEntServicioTests(Base):
             self.concretar(x, medio_pago="tarjeta_debito")
         (correo,) = mail.outbox
         self.assertEqual(correo.to, [self.e.cliente.email_cliente])
-        self.assertIn("$5000,00", correo.body)  # el formato de moneda del proyecto usa coma decimal
+        self.assertIn("$ 5.000,00", correo.body)  # UI-04 (UX-34): «$ 1.500,50», con el filtro `pesos` de `comercial`, como en las pantallas
         self.assertIn("Tarjeta de débito", correo.body)
         self.assertIn("uso interno", correo.body)
         self.assertEqual(self.refrescar(x).estado_aviso_cliente, "enviado")
@@ -566,7 +566,7 @@ class ComCncEntServicioTests(Base):
         self.assertEqual((enlace.estado_envio, self.refrescar(x).estado_aviso_cliente, mail.outbox), ("pendiente_envio", "pendiente_envio", []))
         with override_settings(CORREO_CONFIGURADO=True, URL_DEL_SITIO="https://sitio.test"), self.captureOnCommitCallbacks(execute=True):
             entregas.planificar_entregas(HOY)
-        comprobantes = [m for m in mail.outbox if m.subject.startswith("Comprobante de tu entrega")]
+        comprobantes = [m for m in mail.outbox if m.subject.startswith("Comprobante de su entrega")]
         self.assertEqual(len(comprobantes), 1)
         self.assertIn("https://sitio.test/cliente/", comprobantes[0].body)
         enlace.refresh_from_db()
@@ -575,7 +575,7 @@ class ComCncEntServicioTests(Base):
         self.assertEqual(EnlaceCliente.objects.filter(entrega=x.entrega.pk).count(), 1)  # la misma fila: no es un reemplazo
         with override_settings(CORREO_CONFIGURADO=True, URL_DEL_SITIO="https://sitio.test"), self.captureOnCommitCallbacks(execute=True):
             entregas.planificar_entregas(HOY)
-        self.assertEqual(len([m for m in mail.outbox if m.subject.startswith("Comprobante de tu entrega")]), 1)  # idempotente
+        self.assertEqual(len([m for m in mail.outbox if m.subject.startswith("Comprobante de su entrega")]), 1)  # idempotente
 
     def test_ext_15a_un_enlace_usado_o_vencido_no_se_reemite_y_una_concretada_sin_enlace_recibe_el_comprobante_sin_enlace(self):
         """15a: un enlace ya usado o vencido no se reintenta; una entrega concretada antes de COM-06b (sin enlace; estado de paso, D-68 punto 1) sigue recibiendo el comprobante sin enlace."""
@@ -589,7 +589,7 @@ class ComCncEntServicioTests(Base):
         EnlaceCliente.objects.filter(entrega=x.entrega.pk).delete()  # una concretada antes de COM-06b
         with override_settings(CORREO_CONFIGURADO=True, URL_DEL_SITIO="https://sitio.test"), self.captureOnCommitCallbacks(execute=True):
             entregas.planificar_entregas(HOY)
-        (correo,) = [m for m in mail.outbox if m.subject.startswith("Comprobante de tu entrega")]
+        (correo,) = [m for m in mail.outbox if m.subject.startswith("Comprobante de su entrega")]
         self.assertNotIn("http", correo.body)
 
     def test_post_m_y_ext_14c_por_debajo_del_minimo_se_crea_una_sola_discrepancia_con_su_alerta(self):

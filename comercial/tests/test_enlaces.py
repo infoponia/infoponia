@@ -117,6 +117,7 @@ class EnviarEnlaceTests(Base):
         self.assertEqual(creado.estado_envio, "enviado")
         destinatario, asunto, plantilla, contexto = envio.call_args.args
         self.assertEqual((destinatario.email, plantilla), (self.venta.cliente.email_cliente, "comercial/correos/enlace_faltante.txt"))
+        self.assertEqual(asunto, f"Su compra {self.venta.codigo}: hace falta su decisión")  # UI-04 (UX-25): «usted» para el cliente
         self.assertEqual(contexto["url"], f"https://sitio.test/cliente/{token}/")
         self.assertEqual(contexto["lineas"], [{"variedad": str(self.e.variedad), "solicitada": 50, "disponible": 0}])
         self.assertEqual(contexto["vence"], creado.fecha_vencimiento)
@@ -373,6 +374,7 @@ class EnviarYReemitirConfirmacionTests(ConfirmacionDeEntregaBase):
             enlaces.enviar_enlace(creado.pk, token)
         destinatario, asunto, plantilla, contexto = envio.call_args.args
         self.assertEqual((destinatario.email, plantilla), (self.contrato.cliente.email_cliente, "comercial/correos/confirmacion_entrega.txt"))
+        self.assertEqual(asunto, f"Comprobante de su entrega {self.entrega.codigo}: confirme que la recibió")  # UI-04 (UX-25)
         self.assertEqual((contexto["url"], contexto["vence"], contexto["codigo"]), (f"https://sitio.test/cliente/{token}/", HOY + timedelta(days=3), self.entrega.codigo))
         self.assertEqual(contexto["lineas"][0]["variedad"], str(self.e.variedad))
         creado.refresh_from_db()

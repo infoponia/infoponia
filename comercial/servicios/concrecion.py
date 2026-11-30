@@ -950,7 +950,7 @@ def enviar_comprobante_de_concrecion(entrega_id):
         return False
     contexto = contexto_del_comprobante(entrega)
     plantilla = "comercial/correos/comprobante_de_venta.txt" if contexto["es_venta"] else "comercial/correos/comprobante_de_entrega.txt"
-    asunto = f"Comprobante de tu compra {contexto['contrato']}" if contexto["es_venta"] else f"Comprobante de tu entrega {entrega.codigo}"
+    asunto = f"Comprobante de su compra {contexto['contrato']}" if contexto["es_venta"] else f"Comprobante de su entrega {entrega.codigo}"
     salio = correo.enviar_correo(Destinatario(cliente.pk, cliente.email_cliente), asunto, plantilla, contexto)
     if salio:
         Entrega.objects.filter(pk=entrega.pk, estado_aviso_cliente=AVISO.PENDIENTE_ENVIO).update(estado_aviso_cliente=AVISO.ENVIADO)

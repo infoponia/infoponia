@@ -179,6 +179,14 @@ class ReglasDeLaLineaTests(CotizacionBase):
                 self.assertEqual(codigos_de(error, f"cantidad_{self.d_lechuga.pk}"), [codigo])
         cotizaciones.resumir_cotizacion(self.enlace_sur, [(self.d_nutriente.pk, "2.125", "10.00", None, 1)], self.validez, "")
 
+    def test_d109_el_error_de_una_cantidad_que_no_es_un_numero_habla_de_usted(self):
+        """D-109 punto 7 (UI-04, UX-25): el portal del proveedor habla de «usted»; el mensaje de una cantidad que no es un número es «Ingrese…» (el de `inventario.unidades`, que leen las cuentas del
+        sistema, sigue en voseo). Solo cambia el texto: el código (`cantidad_invalida`) y el campo son los de siempre."""
+        campo = f"cantidad_{self.d_lechuga.pk}"
+        error = self.datos_de_error(lineas=[(self.d_lechuga.pk, "abc", "10.00", None, 1)])
+        self.assertEqual(codigos_de(error, campo), ["cantidad_invalida"])
+        self.assertEqual(error.message_dict[campo], ["Ingrese una cantidad válida."])
+
     def test_ext_6b_el_precio_tiene_que_ser_mayor_que_cero_y_con_hasta_dos_decimales(self):
         """Extensión 6b: se aplica al que cargó (total o unitario): mayor que cero y con hasta dos decimales."""
         campo = f"precio_{self.d_lechuga.pk}"

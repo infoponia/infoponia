@@ -21,7 +21,7 @@
 #     restricción de la base exige la fecha: decisión de aplicación del 24/11/2026).
 #   - `cerrar_rescisiones(hoy) -> ResumenDePaso(procesados=N, creados=0, resueltos=N, detalle="N suministros rescindidos")` (paso diario 35, «Cerrar rescisiones de
 #     suministros»), un contrato por transacción, idempotente.
-#   - Comprobante: `enviar_comprobante(contrato, tipo="rescision")` (asunto «Rescisión de tu suministro SUM-…»); «Reenviar» deduce el tipo del estado (con una
+#   - Comprobante: `enviar_comprobante(contrato, tipo="rescision")` (asunto «Rescisión de su suministro SUM-…»); «Reenviar» deduce el tipo del estado (con una
 #     rescisión acordada o rescindido, la constancia de la rescisión).
 
 from datetime import timedelta
@@ -394,7 +394,7 @@ class EfectosTests(BaseDeRescision):
 
     @override_settings(CORREO_CONFIGURADO=True)
     def test_post_e_la_constancia_sale_al_cliente(self):
-        """Postcondición e y paso 7: se envía al cliente la constancia (asunto «Rescisión de tu suministro SUM-…»); `estado_comprobante = enviado`. Sale fuera
+        """Postcondición e y paso 7: se envía al cliente la constancia (asunto «Rescisión de su suministro SUM-…»); `estado_comprobante = enviado`. Sale fuera
         de la transacción (D-14, D-54)."""
         base = len(connection.savepoint_ids)
 
@@ -405,7 +405,7 @@ class EfectosTests(BaseDeRescision):
         with mock.patch(CORREO, side_effect=enviar) as simulado:
             s = self.rescindir()
         cuenta, asunto, plantilla, contexto = simulado.call_args.args
-        self.assertEqual((cuenta.email, asunto), (self.e.cliente.email_cliente, f"Rescisión de tu suministro {s.codigo}"))
+        self.assertEqual((cuenta.email, asunto), (self.e.cliente.email_cliente, f"Rescisión de su suministro {s.codigo}"))
         self.assertEqual((plantilla, contexto["tipo"]), ("comercial/correos/comprobante_suministro.txt", "rescision"))
         self.assertEqual(self.recargado(self.s).estado_comprobante, "enviado")
 
@@ -428,7 +428,7 @@ class EfectosTests(BaseDeRescision):
         with mock.patch(CORREO, return_value=True) as simulado:
             self.assertEqual(comprobantes.reenviar_comprobante(self.gerente, s.pk), "enviado")
         _, asunto, _, contexto = simulado.call_args.args
-        self.assertEqual((asunto, contexto["tipo"]), (f"Rescisión de tu suministro {s.codigo}", "rescision"))
+        self.assertEqual((asunto, contexto["tipo"]), (f"Rescisión de su suministro {s.codigo}", "rescision"))
 
     def test_ext_7b_un_cliente_sin_correo_deja_la_constancia_para_imprimir(self):
         """7b: sin correo del cliente, la rescisión permanece registrada y la constancia queda «para imprimir»."""

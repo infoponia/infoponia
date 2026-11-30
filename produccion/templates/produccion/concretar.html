@@ -21,7 +21,9 @@ Sin JavaScript funciona igual (un POST con su «accion»). Todo se escapa.{% end
       <div class="card"><div class="card-title">2 · Cuántos plantines en cada sector</div>
         {% for f in propuesta.distribucion %}
         <div class="fld"><label for="sembrado_{{ f.sector_id }}">{{ f.nombre }} <span class="muted">(planificados: {{ f.planificados }})</span></label>
-          <input class="field-input" id="sembrado_{{ f.sector_id }}" name="sembrado_{{ f.sector_id }}" type="number" min="0" max="{{ f.planificados }}" step="1" inputmode="numeric" placeholder="{{ f.propuesto }}" value="{% campo valores 'sembrado' f.sector_id %}"></div>
+          <input class="field-input" id="sembrado_{{ f.sector_id }}" name="sembrado_{{ f.sector_id }}" type="number" min="0" max="{{ f.planificados }}" step="1" inputmode="numeric" aria-describedby="ayuda-sembrado-{{ f.sector_id }}" value="{% campo valores 'sembrado' f.sector_id %}">
+          {# UI-04 (UX-33): lo planificado ya no se ve como texto de ejemplo gris (parecía cargado): va como ayuda. Con el campo vacío se toma lo propuesto, como siempre. #}
+          <div class="hint" id="ayuda-sembrado-{{ f.sector_id }}">Vacío: {{ f.propuesto }} (lo planificado)</div></div>
         {% endfor %}
         {% if errores.sembrado %}<div class="err"{% llevar_vista primero "sembrado" %}>{{ errores.sembrado }}</div>{% else %}<div class="hint">Si no escribís nada, se toma lo planificado.</div>{% endif %}
         <div class="fld" style="margin-top:8px"><label for="motivo_diferencia">Motivo de la diferencia (opcional)</label>
@@ -71,7 +73,7 @@ Sin JavaScript funciona igual (un POST con su «accion»). Todo se escapa.{% end
       {% endif %}
 
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-ghost" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
+        <button class="btn {% if resumen %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" name="accion" value="calcular" data-enviando="Calculando…">Ver resumen</button>
         {% if resumen %}<button class="btn btn-primary" type="submit" name="accion" value="confirmar" data-enviando="Concretando…">Confirmar concreción</button>{% endif %}
         <a class="btn btn-ghost" href="{% url 'produccion:bandeja' %}">Cancelar</a>
       </div>

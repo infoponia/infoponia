@@ -156,6 +156,7 @@ class ComDcdFltServicioTests(Base):
                 callback()
         destinatario, asunto, plantilla, contexto = envio.call_args.args
         self.assertEqual((destinatario.email, plantilla), (self.venta.cliente.email_cliente, "comercial/correos/acuse_faltante.txt"))
+        self.assertEqual(asunto, f"Su decisión sobre la compra {self.venta.codigo}")  # UI-04 (UX-25): «usted» para el cliente
         self.assertEqual((contexto["filas"][0]["cantidad"], contexto["filas"][0]["subtotal"], contexto["total"]), (30, Decimal("300.00"), Decimal("300.00")))
 
     def test_post_f_un_registro_de_auditoria_con_origen_cliente_mediante_enlace(self):
@@ -342,6 +343,7 @@ class ComDcdFltServicioTests(Base):
         with self.assertRaises(ValidationError) as error:
             faltantes.registrar_decision(enlace.pk, {d.pk: ACEPTAR}, {d.pk: 0})
         self.assertEqual(codigos(error.exception), ["solo_rechazar"])
+        self.assertEqual(error.exception.message_dict[f"decision_{d.pk}"], [f"No hay producto disponible de {d.variedad}: solo se puede no recibirlo."])  # UI-04 (UX-25): impersonal
         faltantes.registrar_decision(enlace.pk, {d.pk: RECHAZAR}, {d.pk: 0})
         d.refresh_from_db()
         self.assertEqual(d.estado_detalle_venta, "rechazado")
@@ -369,12 +371,15 @@ class ComDcdFltServicioTests(Base):
             faltantes.resumen_de_decision(faltantes.datos_de_decision(self.enlace), {})
         self.assertEqual(list(error.exception.error_dict), [f"decision_{self.detalle.pk}"])
         self.assertEqual(codigos(error.exception), ["faltan_decisiones"])
+        # UI-04 (UX-25): lo leen el cliente y el Vendedor que decide por él: frase impersonal, sin vos ni usted.
+        self.assertEqual(error.exception.message_dict[f"decision_{self.detalle.pk}"], [f"Falta decidir qué se hace con {self.detalle.variedad}."])
         with self.assertRaises(ValidationError) as error:
             faltantes.registrar_decision(self.enlace.pk, {}, {})
         self.assertEqual(codigos(error.exception), ["faltan_decisiones"])
         with self.assertRaises(ValidationError) as error:
             self.decidir("quizas")
         self.assertEqual(codigos(error.exception), ["decision_invalida"])
+        self.assertEqual(error.exception.message_dict[f"decision_{self.detalle.pk}"], ["Hay que elegir una de las dos opciones."])  # UI-04 (UX-25)
 
     def test_ext_4b_cambiar_la_decision_antes_de_confirmar_no_guarda_nada(self):
         """Extensión 4b: se puede pedir el resumen de una decisión y después el de otra; recién registrar escribe, y con la última elegida."""
@@ -405,6 +410,8 @@ class ComDcdFltServicioTests(Base):
             self.decidir(extra={segundo.pk: RECHAZAR}, vistos={self.detalle.pk: 30, segundo.pk: 0})
         self.assertEqual(codigos(error.exception), ["detalle_ya_no_pendiente"])
         self.assertEqual(error.exception.error_dict["__all__"][0].params["detalles"], [segundo.pk])
+        # UI-04 (UX-25): lo leen el cliente y el Vendedor que decide por él: frase impersonal, sin vos ni usted.
+        self.assertEqual(error.exception.error_dict["__all__"][0].message, "Algún producto ya no espera una decisión: hay que revisar la compra.")
 
     def test_ext_6b_la_cantidad_disponible_cambio_al_registrar(self):
         """Extensión 6b: una merma en cámara bajó lo cubierto de 30 a 20 mientras el cliente miraba: no registra y trae la cantidad nueva; después puede volver a decidir."""
@@ -413,6 +420,7 @@ class ComDcdFltServicioTests(Base):
             self.decidir()
         self.assertEqual(codigos(error.exception), ["disponible_cambio"])
         self.assertEqual(error.exception.error_dict["__all__"][0].params["disponibles"], {self.detalle.pk: 20})
+        self.assertEqual(error.exception.error_dict["__all__"][0].message, "La cantidad disponible cambió: hay que revisar lo que se ve y volver a decidir.")  # UI-04 (UX-25)
         self.detalle.refresh_from_db()
         self.assertEqual(self.detalle.estado_detalle_venta, "pendiente_decision")
         self.decidir(vistos={self.detalle.pk: 20})

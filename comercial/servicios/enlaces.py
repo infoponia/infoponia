@@ -220,7 +220,7 @@ def enviar_enlace(enlace_id, token):
     if cliente.email_cliente and settings.URL_DEL_SITIO and correo.correo_configurado():
         enviado = correo.enviar_correo(
             Destinatario(cliente.pk, cliente.email_cliente),
-            f"Tu compra {venta.codigo}: hace falta tu decisión",
+            f"Su compra {venta.codigo}: hace falta su decisión",
             "comercial/correos/enlace_faltante.txt",
             {
                 "codigo": venta.codigo,
@@ -257,7 +257,7 @@ def _enviar_confirmacion(enlace, token):
         contexto["url"] = settings.URL_DEL_SITIO + RUTA_PUBLICA.format(token=token)
         contexto["vence"] = vencimiento_de(enlace)
         enviado = correo.enviar_correo(
-            Destinatario(cliente.pk, cliente.email_cliente), f"Comprobante de tu entrega {entrega.codigo}: confirmá que la recibiste", "comercial/correos/confirmacion_entrega.txt", contexto
+            Destinatario(cliente.pk, cliente.email_cliente), f"Comprobante de su entrega {entrega.codigo}: confirme que la recibió", "comercial/correos/confirmacion_entrega.txt", contexto
         )
     EnlaceCliente.objects.filter(pk=enlace.pk).update(estado_envio=EstadoEnvio.ENVIADO if enviado else EstadoEnvio.PENDIENTE_ENVIO)
     Entrega.objects.filter(pk=entrega.pk).update(estado_aviso_cliente=Entrega.EstadoDelAviso.ENVIADO if enviado else Entrega.EstadoDelAviso.PENDIENTE_ENVIO)

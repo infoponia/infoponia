@@ -812,13 +812,13 @@ class ComprobanteTests(BaseDePacto):
 
     @override_settings(CORREO_CONFIGURADO=True)
     def test_post_g_con_correo_el_comprobante_sale_y_el_suministro_queda_enviado(self):
-        """Postcondición g y paso 15: se envía al cliente el comprobante (asunto «Comprobante de tu suministro SUM-…», plantilla del
+        """Postcondición g y paso 15: se envía al cliente el comprobante (asunto «Comprobante de su suministro SUM-…», plantilla del
         suministro); `estado_comprobante = enviado`."""
         with mock.patch("comercial.servicios.comprobantes.correo.enviar_correo", return_value=True) as enviar:
             s = self.pactar()
         cuenta, asunto, plantilla, contexto = enviar.call_args.args
         self.assertEqual((cuenta.email, cuenta.pk), (self.e.cliente.email_cliente, self.e.cliente.pk))
-        self.assertEqual(asunto, f"Comprobante de tu suministro {s.codigo}")
+        self.assertEqual(asunto, f"Comprobante de su suministro {s.codigo}")
         self.assertEqual(plantilla, "comercial/correos/comprobante_suministro.txt")
         self.assertEqual(contexto["suministro"].pk, s.pk)
         self.assertEqual(s.estado_comprobante, "enviado")
@@ -894,7 +894,7 @@ class ComprobanteTests(BaseDePacto):
         antes = RegistroAuditoria.objects.count()
         with override_settings(CORREO_CONFIGURADO=True), mock.patch("comercial.servicios.comprobantes.correo.enviar_correo", return_value=True) as enviar:
             self.assertEqual(comprobantes.reenviar_comprobante(self.e.vendedor, s.pk), "enviado")
-        self.assertEqual(enviar.call_args.args[1], f"Comprobante de tu suministro {s.codigo}")
+        self.assertEqual(enviar.call_args.args[1], f"Comprobante de su suministro {s.codigo}")
         self.assertEqual(RegistroAuditoria.objects.count(), antes)
         with self.assertRaises(PermissionDenied):
             comprobantes.reenviar_comprobante(crear_vendedor(email="otro@infoponia.com"), s.pk)

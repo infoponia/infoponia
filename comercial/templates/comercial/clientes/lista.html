@@ -44,12 +44,6 @@ apellido; filtro por estado; 50 por página. Es un formulario GET común: sin Ja
     </table>
   </div>
 
-  {% if pagina.paginator.num_pages > 1 %}
-  <nav class="pager" aria-label="Páginas">
-    {% if pagina.has_previous %}<a class="rowlink" href="?q={{ q|urlencode }}&amp;estado={{ estado|urlencode }}&amp;pagina={{ pagina.previous_page_number }}">‹ Anterior</a>{% endif %}
-    <span class="muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} clientes</span>
-    {% if pagina.has_next %}<a class="rowlink" href="?q={{ q|urlencode }}&amp;estado={{ estado|urlencode }}&amp;pagina={{ pagina.next_page_number }}">Siguiente ›</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% with q_url=q|urlencode estado_url=estado|urlencode %}{% include "core/_paginacion.html" with numero=pagina.number paginas=pagina.paginator.num_pages cantidad=pagina.paginator.count sustantivo="clientes" base="q="|add:q_url|add:"&estado="|add:estado_url %}{% endwith %}
 </div>
 {% endblock %}

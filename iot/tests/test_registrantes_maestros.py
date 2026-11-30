@@ -239,15 +239,15 @@ class ContenidoDeSectoresTests(RegistrantesBase):
         self.sector = crear_sector(self.norte, "Sector A")
 
     def test_con_equipos_da_un_contenido_de_hardware_por_equipo_con_el_enlace_a_su_ficha(self):
-        """API «Sectores» y «Cómo se aplica», «Conexión con maestros»: «Sensor de temperatura norte/sectorA/temperatura», con la URL de su ficha."""
+        """API «Sectores» y «Cómo se aplica», «Conexión con maestros»: «Sensor de temperatura · Sector A» (tipo y sector, UI-04, UX-06), con la URL de su ficha."""
         sensor = fabricas.sensor(self.sistema, "norte/sectorA/temperatura", sector=self.sector)
         actuador = fabricas.actuador(self.sistema, fabricas.tipo_actuador("Extractor"), "norte/sectorA/ventilador", sector=self.sector)
         contenido = extensiones.contenido_registrado([self.sector])[self.sector.pk]
         self.assertEqual(
             contenido,
             [
-                Contenido("hardware", "Sensor de temperatura norte/sectorA/temperatura", None, None, reverse("iot:hardware_ficha", args=[sensor.pk])),
-                Contenido("hardware", "Actuador Extractor norte/sectorA/ventilador", None, None, reverse("iot:hardware_ficha", args=[actuador.pk])),
+                Contenido("hardware", "Sensor de temperatura · Sector A", None, None, reverse("iot:hardware_ficha", args=[sensor.pk])),
+                Contenido("hardware", "Extractor · Sector A", None, None, reverse("iot:hardware_ficha", args=[actuador.pk])),
             ],
         )
 
@@ -262,5 +262,6 @@ class ContenidoDeSectoresTests(RegistrantesBase):
         sensor = fabricas.sensor(self.sistema, "norte/sectorA/temperatura", sector=self.sector)
         self.client.force_login(self.laura)
         respuesta = self.client.get(reverse("maestros:invernadero", args=[self.norte.pk]))
-        self.assertContains(respuesta, "Sensor de temperatura norte/sectorA/temperatura")
+        self.assertContains(respuesta, "Sensor de temperatura · Sector A")
         self.assertContains(respuesta, reverse("iot:hardware_ficha", args=[sensor.pk]))
+        self.assertNotContains(respuesta, "norte/sectorA/temperatura")  # UI-04 (UX-06): el identificador no se muestra en la tarjeta

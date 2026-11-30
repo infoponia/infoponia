@@ -59,7 +59,7 @@
   </div>
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn btn-ghost" type="submit" formaction="{% url 'comercial:cosecha_concretar_calcular' cosecha.pk %}" data-sin-envio-en-curso>Actualizar</button>
-    <button class="btn btn-ghost" type="submit" formaction="{% url 'comercial:cosecha_concretar_revisar' cosecha.pk %}" data-enviando="Calculando…">Ver resumen</button>
+    <button class="btn {% if resumen %}btn-ghost{% else %}btn-primary{% endif %}" type="submit" formaction="{% url 'comercial:cosecha_concretar_revisar' cosecha.pk %}" data-enviando="Calculando…">Ver resumen</button>
     {% if resumen %}<button class="btn btn-primary" type="submit" data-enviando="Concretando…">Confirmar concreción</button>{% endif %}
   </div>
 </form>

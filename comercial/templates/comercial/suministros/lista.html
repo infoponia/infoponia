@@ -61,12 +61,6 @@ contrato al que le queda un solo incumplimiento tolerado (o ya usó todos). «Pa
     </table>
   </div>
 
-  {% if pagina.paginator.num_pages > 1 %}
-  <nav class="pager" aria-label="Páginas">
-    {% if pagina.has_previous %}<a class="rowlink" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}">‹ Anterior</a>{% endif %}
-    <span class="muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} suministros</span>
-    {% if pagina.has_next %}<a class="rowlink" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}pagina={{ pagina.next_page_number }}">Siguiente ›</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% include "core/_paginacion.html" with numero=pagina.number paginas=pagina.paginator.num_pages cantidad=pagina.paginator.count sustantivo="suministros" base=consulta %}
 </div>
 {% endblock %}
