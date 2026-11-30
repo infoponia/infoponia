@@ -89,3 +89,16 @@ que crear.
     nombra por su tarea o su regla (el número se asigna al final y puede cambiar).
     Ejemplo: `test_d09_un_solo_gerente_activo`
 - Cada prueba tiene un docstring con la fuente exacta (caso de uso y regla, o decisión).
+
+## Calidad de la suite (ronda «QA 1», D-NN-qa)
+
+Reglas que salen del informe del 27/11/2026 (`docs/informes/informe_qa_2026-11-27.md`). Ninguna reemplaza a las anteriores.
+
+- **Contadores** (desde QA-01). Una prueba no fija el ancho de un código con contador: usá `\d{4,}`, no `\d{4}`. La numeración pasa de 9999 en una base reutilizada con `--keepdb`.
+- **Etiquetas** (desde QA-01). Toda clase que sea `TransactionTestCase` lleva `@tag("concurrencia")` o `@tag("migracion")`. Sin etiqueta corre en la tanda paralela del CI, donde no puede.
+- **Orden de la base** (desde QA-02). El CI crea la base con el mismo orden que Neon (`C.UTF-8`): bajo ese orden, las letras con acento van después de todas las ASCII. Una prueba que ordena nombres no puede depender del orden de la base: usá el ayudante de `core/orden.py` (QA-02b) y, si agregás una lista ordenada por nombre, una prueba con un nombre con tilde y uno en mayúscula.
+- **Autorización por ruta** (desde QA-03). Toda ruta nueva declara sus roles con `rol_requerido` o figura en `core/tests/datos/rutas_sin_roles.py` con su motivo; si no, `test_autorizacion_general` falla. Esa prueba ya comprueba el 403 de cada rol no permitido: no la repitas ruta por ruta, pero sí probá el alcance por invernadero y los estados.
+- **Pruebas que dicen «no pasa nada»** (desde QA-05). Las llamadas `*_no_advierte`, `*_no_hace_nada`, `*_no_bloquea` y `*_sin_efecto` comprueban el resultado (que no haya advertencia, que el estado no cambie, que no haya registros nuevos); no basta con que el servicio no levante una excepción.
+- **Bordes** (desde QA-05). Una regla con un valor límite (`>` contra `>=`, cero, el último día, la última unidad) tiene una prueba **justo en el límite**, una **un paso antes** y una **un paso después**; en dinero y stock, al menos dos pruebas distintas por borde.
+- **Orden aleatorio** (desde QA-07). Cada semana la suite corre con `--shuffle`: una prueba no depende de que otra haya corrido antes. Si falla con una semilla, reproducila con `python manage.py test --shuffle <semilla> …`.
+- **Bloqueos** (desde QA-08). Un servicio que toma `select_for_update` sobre stock o saldos tiene una prueba de carrera de dos hilos (`@tag("concurrencia")`) que falla si se quita el bloqueo. Quitar el bloqueo para comprobarlo sigue prohibido salvo en las tareas que lo piden (QA-08) o si el estudiante lo pide.

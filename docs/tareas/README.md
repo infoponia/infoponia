@@ -31,6 +31,7 @@ de programar su primera tarea. Los planes de ronda (tareas, orden, casos de uso 
 | DOC | documentación |
 | DIA | proceso diario (en core; D-56) |
 | EST | estadisticas (app nueva, nivel 8; D-93) |
+| QA | calidad de las pruebas y del CI (ronda «QA 1», D-NN-qa) |
 
 ## Pendientes
 
@@ -95,7 +96,25 @@ La etapa 2 que D-73 dejó afuera: el Agrónomo (o el Gerente sin Agrónomo activ
 `docs/casos_de_uso/iot/mantenimiento_manual.md`. Van **antes de UI-08h** (D-111, punto 19). La orden de trabajo genérica (sin hija) queda
 como límite conocido (estudiante, 29/11/2026).
 
-Sin tareas pendientes en esta ronda: IOT-08a (PR #113) e IOT-08b (hecha en la rama `feature/tarea-08b`; falta el PR y la revisión a mano).
+| ID | Título | App | Estado | Depende de / espera | Archivo |
+|---|---|---|---|---|---|
+| IOT-08b | Concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento (IOT-CNC-MNT) | iot (y migraciones en core, produccion y contabilidad) | pendiente | CON-04a, CON-05 (IOT-08a, hecha) | `iot/IOT-08b-concretar-mantenimiento.md` |
+
+### Ronda «QA 1» (D-NN-qa; informe del 27/11/2026)
+
+Plan completo en `docs/informes/informe_qa_2026-11-27.md`. Orden recomendado: QA-01, QA-03, QA-05, QA-02b, QA-02, QA-04, QA-07, QA-06, QA-08. Ninguna cambia modelos ni migraciones.
+
+| ID | Título | App | Estado | Depende de / espera | Archivo |
+|---|---|---|---|---|---|
+| QA-01 | Higiene de pruebas: etiqueta de migración y contadores de cinco dígitos (H-07, H-02) | core, comercial (pruebas) | pendiente | — | `qa/QA-01-higiene-de-pruebas.md` |
+| QA-03 | Pruebas generales de autorización por ruta (H-05) | core (pruebas) | pendiente | — | `qa/QA-03-pruebas-generales-de-autorizacion.md` |
+| QA-05 | Bordes sin prueba, segundo caso en dinero y stock, y aserciones (H-08, H-11, H-06) | varias (pruebas) | pendiente | QA-01 | `qa/QA-05-bordes-y-aserciones.md` |
+| QA-02b | El orden alfabético de los nombres no depende de la base (H-01) | maestros, core | pendiente | Comprobación A en Neon (D-NN-qa, punto 4) | `qa/QA-02b-orden-de-nombres-con-acentos.md` |
+| QA-02 | El CI se parece a producción: orden de la base, `collectstatic`, `check --deploy` (H-01, H-03) | CI, settings | pendiente | QA-02b | `qa/QA-02-ci-parecido-a-produccion.md` |
+| QA-04 | Ruta de salud para Render (H-04) | core | pendiente | QA-02 | `qa/QA-04-ruta-de-salud.md` |
+| QA-07 | Corridas semanales en orden aleatorio y con cobertura (informativas) | CI | pendiente | QA-02 | `qa/QA-07-corridas-semanales.md` |
+| QA-06 | Matriz de trazabilidad: casos de uso contra pruebas (H-09) | core, docs | pendiente | — | `qa/QA-06-matriz-de-trazabilidad.md` |
+| QA-08 | Pruebas de carrera donde ninguna prueba nota que falte un bloqueo (H-12), una app por PR | varias (pruebas) | bloqueada | Lista por archivo del experimento (Paso 0) | `qa/QA-08-pruebas-de-carrera-donde-nadie-vigila-el-bloqueo.md` |
 
 ## Tareas hechas antes del traspaso (18/11/2026)
 
