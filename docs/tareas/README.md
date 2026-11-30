@@ -106,7 +106,6 @@ Plan completo en `docs/informes/informe_qa_2026-11-27.md`. Orden recomendado: QA
 
 | ID | Título | App | Estado | Depende de / espera | Archivo |
 |---|---|---|---|---|---|
-| QA-05 | Bordes sin prueba, segundo caso en dinero y stock, y aserciones (H-08, H-11, H-06) | varias (pruebas) | pendiente | QA-01 (hecha) | `qa/QA-05-bordes-y-aserciones.md` |
 | QA-02 | El CI se parece a producción: orden de la base, `collectstatic`, `check --deploy` (H-01, H-03) | CI, settings | pendiente | QA-02b (hecha) | `qa/QA-02-ci-parecido-a-produccion.md` |
 | QA-04 | Ruta de salud para Render (H-04) | core | pendiente | QA-02 | `qa/QA-04-ruta-de-salud.md` |
 | QA-07 | Corridas semanales en orden aleatorio y con cobertura (informativas) | CI | pendiente | QA-02 | `qa/QA-07-corridas-semanales.md` |

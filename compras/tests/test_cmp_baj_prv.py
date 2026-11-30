@@ -137,6 +137,9 @@ class CmpBajPrvServicioTests(TestCase):
         """CMP-BAJ-PRV regla 5: los pedidos «en cotización» donde está invitado no son un impedimento (hoy no hay pedidos: la lista es vacía)."""
         self.assertEqual([i.codigo for i in proveedores.impedimentos_de_baja(self.proveedor)], [])
         self.baja()
+        # QA-05, H-06: «no bloquea» = la baja se hizo.
+        self.proveedor.refresh_from_db()
+        self.assertEqual(self.proveedor.estado_proveedor, "inactivo")
 
     # ---- postcondición b: auditoría ----
 

@@ -477,6 +477,9 @@ class ClientesBajaVistaTests(ConGeoref, TestCase):
             self.assertContains(respuesta, "2 entregas sin cobrar")
             respuesta = self.client.post(self.url)
         self.assertEqual(respuesta.status_code, 302)
+        # QA-05, H-06: «no bloquea» = el cliente quedó dado de baja.
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.estado_cliente, "inactivo")
 
     def test_post_a_confirmar_da_de_baja_y_vuelve_a_la_ficha_con_un_aviso(self):
         """Postcondición a: pasa a inactivo y vuelve a la ficha con un aviso."""

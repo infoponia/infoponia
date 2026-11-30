@@ -549,8 +549,10 @@ class ConRegAsiResumenTests(ConRegAsiBase):
 
     def test_regla_el_resumen_no_bloquea_el_ejercicio(self):
         """Resumen previo: no toma ningún bloqueo (el único bloqueo del manual es el del ejercicio, al registrar)."""
-        with mock.patch.object(asientos, "_bloquear_ejercicio", side_effect=AssertionError("el resumen no bloquea")):
+        with mock.patch.object(asientos, "_bloquear_ejercicio", side_effect=AssertionError("el resumen no bloquea")) as bloquear:
             self.resumir()
+        # QA-05, H-06: si el resumen atrapara la excepción del mock la prueba pasaría igual: se comprueba que nunca se llamó.
+        bloquear.assert_not_called()
 
 
 class ConRegAsiResumenConEjercicioVencidoTests(PlanDeCuentasMixin, TestCase):
