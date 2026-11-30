@@ -106,9 +106,8 @@ Plan completo en `docs/informes/informe_qa_2026-11-27.md`. Orden recomendado: QA
 
 | ID | Título | App | Estado | Depende de / espera | Archivo |
 |---|---|---|---|---|---|
-| QA-02 | El CI se parece a producción: orden de la base, `collectstatic`, `check --deploy` (H-01, H-03) | CI, settings | pendiente | QA-02b (hecha) | `qa/QA-02-ci-parecido-a-produccion.md` |
-| QA-04 | Ruta de salud para Render (H-04) | core | pendiente | QA-02 | `qa/QA-04-ruta-de-salud.md` |
-| QA-07 | Corridas semanales en orden aleatorio y con cobertura (informativas) | CI | pendiente | QA-02 | `qa/QA-07-corridas-semanales.md` |
+| QA-04 | Ruta de salud para Render (H-04) | core | pendiente | QA-02 (hecha) | `qa/QA-04-ruta-de-salud.md` |
+| QA-07 | Corridas semanales en orden aleatorio y con cobertura (informativas) | CI | pendiente | QA-02 (hecha) | `qa/QA-07-corridas-semanales.md` |
 | QA-06 | Matriz de trazabilidad: casos de uso contra pruebas (H-09) | core, docs | pendiente | — | `qa/QA-06-matriz-de-trazabilidad.md` |
 | QA-08 | Pruebas de carrera donde ninguna prueba nota que falte un bloqueo (H-12), una app por PR | varias (pruebas) | bloqueada | Lista por archivo del experimento (Paso 0) | `qa/QA-08-pruebas-de-carrera-donde-nadie-vigila-el-bloqueo.md` |
 

@@ -23,6 +23,8 @@ jobs:
           POSTGRES_USER: infoponia_ci
           POSTGRES_PASSWORD: infoponia_ci
           POSTGRES_DB: infoponia_ci
+          # QA-02 (H-01): mismo orden de la base de Neon (C.UTF-8). Solo se aplica al crear el cluster; el paso «Mostrar y exigir el orden de la base» lo comprueba.
+          POSTGRES_INITDB_ARGS: "--locale=C.UTF-8"
         ports:
           - 5432:5432
         # Espera a que Postgres esté listo antes de dejar avanzar al resto del job.
@@ -35,7 +37,8 @@ jobs:
     env:
       # Variables falsas de prueba, solo para que el proyecto arranque en CI. No son secretos.
       DATABASE_URL: postgres://infoponia_ci:infoponia_ci@localhost:5432/infoponia_ci
-      DJANGO_SECRET_KEY: clave-falsa-de-ci-no-usar-en-produccion
+      # QA-02: falsa; solo para que `check --deploy` no avise de clave corta (W009).
+      DJANGO_SECRET_KEY: clave-falsa-de-ci-no-usar-en-produccion-solo-para-check-deploy-0123456789
       DJANGO_DEBUG: "0"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
       # USR-07 (D-106 punto 4): con DJANGO_DEBUG=0 el proyecto no arranca sin las cuatro variables de R2. Son falsas: ninguna prueba
@@ -61,6 +64,28 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
+      # QA-02 (H-01): imprime la versión de PostgreSQL y el orden de las bases, y falla si la base de la conexión no usa C.UTF-8 (el orden de Neon).
+      # Si este paso falla en el PR, es el primer lugar a mirar: el contenedor no creó la base con `--locale=C.UTF-8`.
+      - name: Mostrar y exigir el orden de la base
+        run: |
+          python - <<'EOF'
+          import os
+          import sys
+
+          import psycopg
+
+          with psycopg.connect(os.environ["DATABASE_URL"]) as conexion:
+              print(conexion.execute("SELECT version()").fetchone()[0])
+              for fila in conexion.execute("SELECT datname, datcollate, datctype FROM pg_database ORDER BY datname"):
+                  print("datname=%s datcollate=%s datctype=%s" % fila)
+              collate = conexion.execute(
+                  "SELECT datcollate FROM pg_database WHERE datname = current_database()"
+              ).fetchone()[0]
+          if collate != "C.UTF-8":
+              sys.exit("La base del CI usa el orden %r y no C.UTF-8 (el de Neon, H-01)." % collate)
+          print("Orden de la base: C.UTF-8 (igual al de Neon)")
+          EOF
+
       # Chequeo general del proyecto Django (configuración, modelos, etc.).
       - name: Chequear proyecto
         run: python manage.py check
@@ -68,6 +93,20 @@ jobs:
       # Detecta modelos modificados sin su migración correspondiente.
       - name: Verificar migraciones faltantes
         run: python manage.py makemigrations --check --dry-run
+
+      # QA-02 (H-03): como el Build Command de Render (`pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`).
+      - name: Juntar los archivos estáticos
+        run: python manage.py collectstatic --noinput
+
+      # QA-02 (H-03): avisos de seguridad del despliegue. W005 y W021 están decididas (D-99, USR-09a) y se silencian en config/settings.py.
+      - name: Chequear el despliegue
+        run: python manage.py check --deploy --fail-level WARNING
+
+      # QA-02 (H-03): la aplicación arranca con la configuración de producción (DEBUG apagado, R2 y base simuladas) y llega a la base.
+      - name: Arrancar la aplicación con la configuración de producción
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings
+        run: python -c "import config.wsgi; from django.db import connection; connection.ensure_connection(); print('La aplicación arranca y llega a la base')"
 
       # Corre la suite en paralelo (un proceso por núcleo). Excluye las pruebas de concurrencia y de migraciones, que no pueden correr en paralelo:
       # van en los dos pasos siguientes. Con tblib, un fallo en paralelo muestra su traza completa.
