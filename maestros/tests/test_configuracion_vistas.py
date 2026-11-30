@@ -3,12 +3,14 @@
 # entrada del menú.
 
 import re
+from html.parser import HTMLParser
 
 from django.test import TestCase
 from django.urls import reverse
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 
+from core import colores
 from core.models import RegistroAuditoria
 from core.tests.fabricas import (
     CLAVE,
@@ -269,12 +271,12 @@ class ConfiguracionVistasTests(ConDatosDeMaestros, TestCase):
         """Guardar la organización con HTMX: ``HX-Redirect`` a la misma pestaña, el mensaje llega tras la recarga, el CUIT con
         guiones se acepta y se guarda sin ellos, y el color 1 tiñe el marco desde esa carga (D-48)."""
         respuesta = self.client.post(URL_ORGANIZACION, organizacion(
-            nombre_organizacion="Vivero Los Álamos", cuit_organizacion="30-71234567-1", color_primario="#2e7d32"), **HTMX)
+            nombre_organizacion="Vivero Los Álamos", cuit_organizacion="30-71234567-1", color_primario="#1a6b3c"), **HTMX)  # UI-09: ``#2e7d32`` ya no cumple el papel de principal (D-110)
         self.assertEqual(respuesta.status_code, 204)
         self.assertEqual(respuesta["HX-Redirect"], URL_ORGANIZACION_PANTALLA)
         recarga = self.client.get(respuesta["HX-Redirect"])
         self.assertContains(recarga, "Se guardó la configuración.")
-        self.assertContains(recarga, "--primary:#2E7D32")
+        self.assertContains(recarga, "--primary:#1A6B3C")
         self.assertContains(recarga, "Vivero Los Álamos")
         self.assertEqual(PerfilOrganizacion.objects.get().cuit_organizacion, "30712345671")
         self.assertEqual(RegistroAuditoria.objects.filter(accion="modificacion_perfil").count(), 1)
@@ -419,3 +421,206 @@ class ConfiguracionLogoVistasTests(VaciaImagenesMixin, ConDatosDeMaestros, TestC
                 self.assertEqual(self.enviar(logo=archivo_de_imagen("l.png")).status_code, 403)
         self.assertEqual(archivos_guardados("logos"), set())
         self.assertEqual(self.guardado().logo.name, "")
+
+
+# ---- UI-09 (D-110 punto 8): elegir los cuatro colores en la pestaña «Organización» ----
+
+AVISO_DEL_ROJO = "El color principal se parece al rojo que el sistema usa para los errores. Los botones pueden parecer advertencias."
+AVISO_1_Y_3 = "Los colores 1 y 3 casi no se distinguen."
+CAMPOS_DE_COLOR_DE_LA_PANTALLA = ("color_primario", "color_secundario", "color_terciario", "color_cuaternario")
+VOID = {"input", "br", "img", "hr", "meta", "link"}
+
+
+class _Arbol(HTMLParser):
+    """Un recorrido mínimo del HTML que recuerda, de cada etiqueta de interés, si algún antecesor está oculto (``hidden``)."""
+
+    def __init__(self):
+        super().__init__()
+        self.pila = []
+        self.inputs = []  # (atributos, ¿oculto por un antecesor?)
+        self.botones = []  # atributos de cada <button>
+
+    def handle_starttag(self, etiqueta, atributos):
+        atributos = dict(atributos)
+        oculto = any("hidden" in a for a in self.pila)
+        if etiqueta == "input":
+            self.inputs.append((atributos, oculto or "hidden" in atributos))
+        if etiqueta == "button":
+            self.botones.append(atributos)
+        if etiqueta not in VOID:
+            self.pila.append(atributos)
+
+    def handle_endtag(self, etiqueta):
+        if etiqueta not in VOID and self.pila:
+            self.pila.pop()
+
+
+def analizar(html):
+    arbol = _Arbol()
+    arbol.feed(html)
+    return arbol
+
+
+class ConfiguracionColoresVistasTests(ConDatosDeMaestros, TestCase):
+    """La pestaña «Organización» con los cuatro colores: muestras, «Personalizado», «Sin color», error con propuesta, avisos y respaldo sin JavaScript."""
+
+    def setUp(self):
+        self.gerente = crear_gerente()
+        self.client.login(username=self.gerente.email, password=CLAVE)
+
+    def pestana(self):
+        return self.client.get(URL_ORGANIZACION_PANTALLA).content.decode()
+
+    def guardado(self):
+        return PerfilOrganizacion.objects.get()
+
+    # ---- el formulario ----
+
+    def test_d110_8_sin_javascript_quedan_los_cuatro_campos_del_codigo_a_la_vista(self):
+        """D-110 punto 8: los cuatro campos ``color_*`` (con su ``name`` de siempre) existen y **ningún antecesor los oculta**; sin JavaScript queda
+        el campo del código, como hoy."""
+        arbol = analizar(self.pestana())
+        por_nombre = {atributos.get("name"): oculto for atributos, oculto in arbol.inputs if atributos.get("name") in CAMPOS_DE_COLOR_DE_LA_PANTALLA}
+        self.assertEqual(set(por_nombre), set(CAMPOS_DE_COLOR_DE_LA_PANTALLA))
+        self.assertEqual(set(por_nombre.values()), {False})
+
+    def test_d110_8_todo_lo_que_necesita_javascript_viene_oculto(self):
+        """Las muestras, «Personalizado», «Sin color» y «Usar este color» llevan ``data-solo-js`` y ``hidden``: sin JavaScript no se ven ni se tocan."""
+        html = self.pestana()
+        self.assertEqual(html.count("data-solo-js"), html.count("data-solo-js hidden"))
+        self.assertGreaterEqual(html.count("data-solo-js hidden"), 8)  # 4 grupos de muestras + 4 de «Personalizado»
+        self.assertIn('<script src="/static/maestros/js/colores.js?v=', html.replace("&amp;", "&"))
+
+    def test_d110_8_cada_color_ofrece_diez_muestras_con_su_nombre_accesible(self):
+        """D-110 punto 8: diez muestras por papel como botones de opción con el nombre y el código en su nombre accesible («Verde bosque, #1A6B3C»)."""
+        arbol = analizar(self.pestana())
+        muestras = [b for b in arbol.botones if "data-muestra" in b]
+        self.assertEqual(len(muestras), 40)
+        esperadas = {f"{nombre}, {color}" for papel in colores.MUESTRAS for nombre, color in colores.MUESTRAS[papel]}
+        etiquetas = {b["aria-label"] for b in muestras}
+        self.assertEqual(etiquetas, esperadas)
+        self.assertIn("Verde bosque, #1A6B3C", etiquetas)
+        for b in muestras:
+            self.assertEqual(b["role"], "radio")
+            self.assertRegex(b["aria-label"], r", #[0-9A-F]{6}$")
+            self.assertRegex(b["style"], r"^--muestra:#[0-9A-F]{6}$")
+
+    def test_d110_8_sin_color_solo_en_los_colores_2_a_4_y_personalizado_no_se_envia(self):
+        """«Sin color» existe en los colores 2 a 4 (no en el 1) y el selector «Personalizado» no tiene ``name``: no se envía; el que se envía es el campo del código."""
+        arbol = analizar(self.pestana())
+        self.assertEqual(len([b for b in arbol.botones if "data-sin-color" in b]), 3)
+        selectores = [a for a, _ in arbol.inputs if a.get("type") == "color"]
+        self.assertEqual(len(selectores), 4)
+        self.assertTrue(all("name" not in a for a in selectores))
+
+    def test_d110_8_la_vista_previa_muestra_los_colores_guardados_y_nunca_un_valor_invalido(self):
+        """La vista previa se dibuja con los colores válidos guardados (``--pv-*``); lo que no es ``#RRGGBB`` no llega a ningún ``style``."""
+        perfil = PerfilOrganizacion.objects.get()
+        PerfilOrganizacion.objects.filter(pk=perfil.pk).update(color_primario="#1A6B3C", color_secundario="#445566")
+        html = self.pestana()
+        self.assertIn('data-previa style="--pv-principal:#1A6B3C;--pv-marca:#445566"', html)
+        respuesta = self.client.post(URL_ORGANIZACION, organizacion(color_primario="red;background:url(x)"))
+        self.assertNotIn("url(", " ".join(re.findall(r'style="([^"]*)"', respuesta.content.decode())))
+
+    # ---- guardar ----
+
+    def test_d110_8_guardar_una_muestra_de_cada_papel(self):
+        """Elegir una muestra de cada papel y guardar: se guardan los cuatro y la pantalla recarga sin avisos de contraste."""
+        elegidas = {campo: colores.MUESTRAS[papel][1][1] for campo, papel in zip(CAMPOS_DE_COLOR_DE_LA_PANTALLA, colores.MUESTRAS)}
+        respuesta = self.client.post(URL_ORGANIZACION, organizacion(**elegidas))
+        self.assertRedirects(respuesta, URL_ORGANIZACION_PANTALLA, fetch_redirect_response=False)
+        self.assertEqual({c: getattr(self.guardado(), c) for c in CAMPOS_DE_COLOR_DE_LA_PANTALLA}, elegidas)
+
+    def test_d110_8_guardar_un_personalizado_que_cumple(self):
+        """Un código escrito o elegido con el selector que cumple su papel se guarda en mayúsculas."""
+        self.client.post(URL_ORGANIZACION, organizacion(color_primario="#2e7c32"), **HTMX)
+        self.assertEqual(self.guardado().color_primario, "#2E7C32")
+
+    def test_d110_8_guardar_uno_que_no_cumple_muestra_el_error_en_su_campo_con_la_propuesta(self):
+        """D-110 puntos 3 y 8: ``#F1C40F`` como principal no se guarda; el error sale en el campo del color con el mensaje y la propuesta (con
+        y sin HTMX), y el botón «Usar este color» lleva la propuesta."""
+        propuesta = colores.propuesta("#F1C40F", "principal")
+        for extra in ({}, HTMX):
+            with self.subTest(htmx=bool(extra)):
+                respuesta = self.client.post(URL_ORGANIZACION, organizacion(color_primario="#F1C40F"), **extra)
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual(set(respuesta.context["form"].errors), {"color_primario"})
+                self.assertEqual(respuesta.context["form"].non_field_errors(), [])
+                self.assertContains(respuesta, f"Te proponemos {propuesta}, el mismo tono más oscuro.")
+                self.assertContains(respuesta, f'data-usar-propuesta="{propuesta}"')
+                self.assertEqual(self.guardado().color_primario, "")
+
+    def test_d110_8_la_propuesta_va_dentro_del_error_del_campo_y_con_el_numeral(self):
+        """El error está dentro del bloque del color 1 (no es un error general) y trae la propuesta con ``#``, lista para copiar sin JavaScript."""
+        html = self.client.post(URL_ORGANIZACION, organizacion(color_primario="#F1C40F")).content.decode()
+        bloque = html.split('data-color-papel="principal"')[1].split('data-color-papel="marca"')[0]
+        propuesta = colores.propuesta("#F1C40F", "principal")
+        self.assertIn(f'<div class="err">Este color no se lee bien en el sistema. Te proponemos {propuesta}, el mismo tono más oscuro.</div>', bloque)
+        otros = html.split('data-color-papel="marca"')[1]
+        self.assertNotIn("Te proponemos", otros)
+
+    def test_d110_5_un_color_guardado_antes_que_no_cumple_da_el_error_en_ese_color_al_modificar_otro_dato(self):
+        """Precisión del estudiante: si hay un color guardado antes que no cumple y el Gerente modifica otro dato, el error ``color_sin_contraste``
+        se ve en el campo de ese color, con la propuesta, y no como error general del formulario. El otro dato no se guarda."""
+        PerfilOrganizacion.objects.update(color_primario="#F1C40F")
+        propuesta = colores.propuesta("#F1C40F", "principal")
+        for extra in ({}, HTMX):
+            with self.subTest(htmx=bool(extra)):
+                respuesta = self.client.post(URL_ORGANIZACION, organizacion(nombre_organizacion="Vivero Nuevo"), **extra)
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual(set(respuesta.context["form"].errors), {"color_primario"})
+                self.assertEqual(respuesta.context["form"].non_field_errors(), [])
+                bloque = respuesta.content.decode().split('data-color-papel="principal"')[1].split('data-color-papel="marca"')[0]
+                self.assertIn(f"Te proponemos {propuesta}, el mismo tono más oscuro.", bloque)
+                self.assertIn(f'data-usar-propuesta="{propuesta}"', bloque)
+                self.assertNotEqual(self.guardado().nombre_organizacion, "Vivero Nuevo")
+
+    # ---- los avisos ----
+
+    def test_d110_4_el_rojo_guarda_y_avisa_junto_al_formulario(self):
+        """Un principal ``#C0392B`` se guarda y la pestaña recargada avisa que se parece al rojo de error (como la advertencia de los parámetros)."""
+        respuesta = self.client.post(URL_ORGANIZACION, organizacion(color_primario="#C0392B"), follow=True)
+        self.assertEqual(self.guardado().color_primario, "#C0392B")
+        self.assertContains(respuesta, "Se guardó la configuración.")
+        self.assertContains(respuesta, f'<div class="alert alert-warn" role="status" style="margin-top:14px">')
+        self.assertContains(respuesta, AVISO_DEL_ROJO)
+
+    def test_d110_4_el_aviso_sigue_visible_en_cada_visita_mientras_el_color_sea_asi(self):
+        """El aviso depende de lo guardado: vuelve a salir al abrir la pestaña."""
+        PerfilOrganizacion.objects.update(color_primario="#C0392B")
+        self.assertIn(AVISO_DEL_ROJO, self.pestana())
+
+    def test_d110_4_los_colores_1_y_3_casi_iguales_avisan(self):
+        """``#1A6B3C`` y ``#1B6C3D`` como colores 1 y 3 se guardan y avisan."""
+        self.client.post(URL_ORGANIZACION, organizacion(color_primario="#1A6B3C", color_secundario="#445566", color_terciario="#1B6C3D"))
+        self.assertIn(AVISO_1_Y_3, self.pestana())
+        self.assertNotIn(AVISO_DEL_ROJO, self.pestana())
+
+    def test_d110_4_sin_motivo_no_hay_avisos(self):
+        """Con colores buenos y distintos, la pestaña no muestra ningún aviso de color."""
+        PerfilOrganizacion.objects.update(color_primario="#1A6B3C", color_secundario="#445566", color_terciario="#112233")
+        html = self.pestana()
+        self.assertNotIn(AVISO_DEL_ROJO, html)
+        self.assertNotIn(AVISO_1_Y_3, html)
+        self.assertNotIn("alert-warn", html)
+
+    def test_d110_4_con_un_error_los_avisos_son_los_de_lo_escrito(self):
+        """Si el envío falla por otro dato, el aviso del rojo sale igual con lo que se escribió (no se pierde)."""
+        respuesta = self.client.post(URL_ORGANIZACION, organizacion(nombre_organizacion="", color_primario="#C0392B"), **HTMX)
+        self.assertContains(respuesta, "Ingresá el nombre de la organización.")
+        self.assertContains(respuesta, AVISO_DEL_ROJO)
+
+    def test_d110_4_las_advertencias_de_los_parametros_no_cambian(self):
+        """La pestaña «Parámetros operativos» sigue con su advertencia de la regla 5 y sin avisos de color."""
+        respuesta = self.client.get(URL)
+        self.assertNotContains(respuesta, AVISO_DEL_ROJO)
+        self.assertNotContains(respuesta, 'data-color-papel')
+
+    # ---- permisos ----
+
+    def test_d110_solo_el_gerente_ve_y_guarda_los_colores(self):
+        """Sin cambios en los permisos: otro rol recibe 403 al guardar colores y no cambia nada."""
+        self.client.logout()
+        self.client.login(username=crear_agronomo().email, password=CLAVE)
+        self.assertEqual(self.client.post(URL_ORGANIZACION, organizacion(color_primario="#1A6B3C")).status_code, 403)
+        self.assertEqual(self.guardado().color_primario, "")

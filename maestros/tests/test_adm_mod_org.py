@@ -12,6 +12,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, TransactionTestCase, tag
 from PIL import Image
 
+from core import colores
 from core.extensiones import Identidad
 from core.models import RegistroAuditoria
 from core.tests.concurrencia import correr_a_la_vez, separar
@@ -193,14 +194,15 @@ class AdmModOrgServicioTests(ConDatosDeMaestros, TestCase):
 
     def test_regla_5_cuatro_colores_en_orden_se_guardan_en_mayusculas(self):
         """Regla 5 y decisión de la tarea: hasta cuatro colores, guardados en mayúsculas de modo uniforme."""
-        self.modificar(color_primario="#2e7d32", color_secundario="#aabbcc", color_terciario="#112233",
+        # UI-09 (D-110, regla 5 bis): los colores de entrada cumplen su papel (``#2e7d32`` y ``#aabbcc`` ya no se guardan).
+        self.modificar(color_primario="#1a6b3c", color_secundario="#445566", color_terciario="#112233",
                        color_cuaternario="#FFeeDD")
         fila = guardado()
-        self.assertEqual([getattr(fila, c) for c in CAMPOS_COLOR], ["#2E7D32", "#AABBCC", "#112233", "#FFEEDD"])
+        self.assertEqual([getattr(fila, c) for c in CAMPOS_COLOR], ["#1A6B3C", "#445566", "#112233", "#FFEEDD"])
 
     def test_regla_5_sin_ningun_color_se_usa_la_paleta_del_sistema(self):
         """Regla 5: sin colores el perfil guarda vacío y ``identidad`` no trae color principal."""
-        self.modificar(color_primario="#2E7D32")
+        self.modificar(color_primario="#1A6B3C")  # UI-09: ``#2E7D32`` ya no cumple el papel de principal (D-110)
         self.modificar(color_primario="")
         self.assertEqual(guardado().color_primario, "")
         self.assertEqual(perfil.identidad().color_principal, "")
@@ -234,13 +236,13 @@ class AdmModOrgServicioTests(ConDatosDeMaestros, TestCase):
         """Postcondición b y D-36: un registro con usuario, el perfil como afectado y, de cada dato modificado, su valor
         anterior y su valor nuevo; un opcional vacío va como nulo y no figuran los que no cambiaron."""
         self.modificar(nombre_organizacion="Vivero Los Álamos", cuit_organizacion="30-71234567-1",
-                       color_primario="#2e7d32")
+                       color_primario="#1a6b3c")  # UI-09: ``#2e7d32`` ya no cumple el papel de principal (D-110)
         (registro,) = auditorias()
         self.assertEqual(registro.usuario_id, self.gerente.pk)
         self.assertEqual(registro.detalle, {"cambios": {
             "nombre_organizacion": {"antes": settings.NOMBRE_ORGANIZACION, "despues": "Vivero Los Álamos"},
             "cuit_organizacion": {"antes": None, "despues": CUIT_VALIDO},
-            "color_primario": {"antes": None, "despues": "#2E7D32"},
+            "color_primario": {"antes": None, "despues": "#1A6B3C"},
         }})
         self.assertEqual([(a["modelo"], a["id"]) for a in registro.afectados],
                          [("maestros.perfilorganizacion", guardado().pk)])
@@ -263,9 +265,10 @@ class AdmModOrgServicioTests(ConDatosDeMaestros, TestCase):
     # ---- identidad (D-48) ----
 
     def test_d48_identidad_devuelve_el_nombre_y_el_color_principal(self):
-        """D-48: ``identidad`` devuelve ``Identidad(nombre, color_principal)`` del perfil guardado."""
-        self.modificar(nombre_organizacion="Vivero Los Álamos", color_primario="#2E7D32")
-        self.assertEqual(perfil.identidad(), Identidad("Vivero Los Álamos", "#2E7D32"))
+        """D-48: ``identidad`` devuelve ``Identidad(nombre, color_principal, logo_url, colores)`` del perfil guardado; ``colores`` (UI-09,
+        D-110 punto 6) son los cuatro tal como están guardados, ``""`` el que falta."""
+        self.modificar(nombre_organizacion="Vivero Los Álamos", color_primario="#1A6B3C")  # UI-09: ``#2E7D32`` ya no cumple
+        self.assertEqual(perfil.identidad(), Identidad("Vivero Los Álamos", "#1A6B3C", None, ("#1A6B3C", "", "", "")))
 
     def test_d48_identidad_sin_fila_o_con_nombre_vacio_es_none_y_no_crea_la_fila(self):
         """D-48: sin fila, o con el nombre vacío, devuelve ``None`` (core usa NOMBRE_ORGANIZACION); no crea la fila."""
@@ -530,7 +533,7 @@ class AdmModOrgLogoServicioTests(VaciaImagenesMixin, ConDatosDeMaestros, TestCas
         auditoría y no llama al almacenamiento (ni para guardar ni para borrar)."""
         with mock.patch("core.imagenes.default_storage") as almacenamiento:
             with self.captureOnCommitCallbacks(execute=True):
-                fila = perfil.modificar_perfil(self.gerente, quitar_logo=True)
+                fila = perfil.modificar_perfil(self.gerente, quitar_logo=True).perfil  # UI-09: devuelve ``Resultado(perfil, advertencias)``
         self.assertEqual(almacenamiento.mock_calls, [])
         self.assertEqual(fila.logo.name, "")
         self.assertEqual(auditorias(), [])
@@ -547,7 +550,7 @@ class AdmModOrgLogoServicioTests(VaciaImagenesMixin, ConDatosDeMaestros, TestCas
         nombre = self.cargar()
         with mock.patch("core.imagenes.default_storage", wraps=default_storage) as almacenamiento:
             with self.captureOnCommitCallbacks(execute=True):
-                fila = perfil.modificar_perfil(self.gerente, logo=None, email_organizacion="a@b.com")
+                fila = perfil.modificar_perfil(self.gerente, logo=None, email_organizacion="a@b.com").perfil  # UI-09: ``Resultado``
         self.assertEqual(almacenamiento.method_calls, [])
         self.assertEqual(fila.logo.name, nombre)
         self.assertEqual(guardado().logo.name, nombre)
@@ -559,3 +562,268 @@ class AdmModOrgLogoServicioTests(VaciaImagenesMixin, ConDatosDeMaestros, TestCas
         """Regla de redondeo (D-106 punto 11): al achicar, el lado mayor pasa a 512 y el menor se proporciona y se redondea al
         entero más cercano. Caso fijo: 1000 × 400 → 512 × 204,8 → 512 × 205."""
         self.assertEqual(self.abrir(self.cargar(tamano=(1000, 400))).size, (512, 205))
+
+
+MENSAJE_SIN_CONTRASTE = "Este color no se lee bien en el sistema. Te proponemos {propuesta}, el mismo tono {sentido}."
+AVISO_DEL_ROJO = (
+    "El color principal se parece al rojo que el sistema usa para los errores. Los botones pueden parecer advertencias."
+)
+AVISO_1_Y_3 = "Los colores 1 y 3 casi no se distinguen."
+# Un color de cada papel que no cumple (D-110 punto 1): el amarillo no se lee con texto blanco; ``#336699`` es oscuro para un fondo.
+ILEGIBLES = {
+    "color_primario": ("#F1C40F", "principal", "más oscuro"),
+    "color_secundario": ("#F1C40F", "marca", "más oscuro"),
+    "color_terciario": ("#F1C40F", "acento", "más oscuro"),
+    "color_cuaternario": ("#336699", "fondo", "más claro"),
+}
+# Un perfil con los cuatro colores válidos y bien distintos entre sí (principal, marca, acento y fondo).
+CUATRO_BUENOS = {"color_primario": "#1A6B3C", "color_secundario": "#445566", "color_terciario": "#112233", "color_cuaternario": "#E8F5EC"}
+
+
+class AdmModOrgColoresServicioTests(ConDatosDeMaestros, TestCase):
+    """UI-09 (D-110 puntos 3 a 5): ADM-MOD-ORG regla 5 bis. Cada color cargado cumple el requisito de su papel; si no, error
+    ``color_sin_contraste`` en su campo con la propuesta del mismo tono; avisos que no impiden guardar; y colores viejos que no
+    cumplen se leen sin error. Los cálculos son de ``core/colores.py``."""
+
+    def setUp(self):
+        self.gerente = crear_gerente()
+
+    def modificar(self, **datos):
+        return perfil.modificar_perfil(self.gerente, **datos)
+
+    def errores(self, **datos):
+        return error_de(lambda: self.modificar(**datos))
+
+    def con_los_anteriores(self, campo, color):
+        """Los datos de color que hacen falta para que ``campo`` no esté fuera de orden, con ``color`` en ``campo``."""
+        orden = ["color_primario", "color_secundario", "color_terciario", "color_cuaternario"]
+        previos = {c: CUATRO_BUENOS[c] for c in orden[: orden.index(campo)]}
+        return previos | {campo: color}
+
+    # ---- regla 5 bis: el contraste ----
+
+    def test_regla_5_bis_un_color_sin_contraste_da_error_en_su_campo_con_la_propuesta(self):
+        """Regla 5 bis y D-110 puntos 1 y 3: en cada papel, un color que no cumple da ``color_sin_contraste`` solo en su campo, y el
+        ``params`` trae la propuesta del mismo tono (la de ``core/colores.py``)."""
+        for campo, (color, papel, _) in ILEGIBLES.items():
+            with self.subTest(campo=campo):
+                error = self.errores(**self.con_los_anteriores(campo, color))
+                self.assertEqual(set(error.error_dict), {campo})
+                self.assertEqual(codigos_de(error, campo), ["color_sin_contraste"])
+                self.assertEqual(error.error_dict[campo][0].params["propuesta"], colores.propuesta(color, papel))
+
+    def test_regla_5_bis_el_mensaje_es_el_de_d110_con_la_propuesta_y_el_sentido(self):
+        """D-110 punto 3: «Este color no se lee bien en el sistema. Te proponemos #XXXXXX, el mismo tono más oscuro.» (más claro
+        para el fondo)."""
+        for campo, (color, papel, sentido) in ILEGIBLES.items():
+            with self.subTest(campo=campo):
+                error = self.errores(**self.con_los_anteriores(campo, color))
+                esperado = MENSAJE_SIN_CONTRASTE.format(propuesta=colores.propuesta(color, papel), sentido=sentido)
+                self.assertEqual(error.error_dict[campo][0].messages, [esperado])
+
+    def test_regla_5_bis_la_propuesta_va_con_numeral_y_sin_texto_pegado(self):
+        """Sin JavaScript la persona copia la propuesta del mensaje al campo: ``#RRGGBB`` completo, con el «#», rodeado de un espacio y
+        de una coma, y el ``params`` la trae sola."""
+        error = self.errores(color_primario="#F1C40F")
+        (e,) = error.error_dict["color_primario"]
+        self.assertRegex(e.params["propuesta"], r"^#[0-9A-F]{6}$")
+        self.assertIn(f"Te proponemos {e.params['propuesta']}, el mismo tono", e.messages[0])
+        self.assertRegex(e.messages[0], r" #[0-9A-F]{6}, ")
+
+    def test_regla_5_bis_la_propuesta_cumple_y_se_puede_guardar(self):
+        """D-110 punto 3: la propuesta que da el error se guarda tal cual, en cada papel."""
+        for campo, (color, _, _) in ILEGIBLES.items():
+            with self.subTest(campo=campo):
+                propuesta = self.errores(**self.con_los_anteriores(campo, color)).error_dict[campo][0].params["propuesta"]
+                self.modificar(**self.con_los_anteriores(campo, propuesta))
+                self.assertEqual(getattr(guardado(), campo), propuesta)
+
+    def test_regla_5_bis_un_color_en_minusculas_sin_contraste_tambien_se_rechaza_y_la_propuesta_va_en_mayusculas(self):
+        """El rechazo no depende de las mayúsculas del color escrito."""
+        error = self.errores(color_primario="#f1c40f")
+        self.assertEqual(codigos_de(error, "color_primario"), ["color_sin_contraste"])
+        self.assertEqual(error.error_dict["color_primario"][0].params["propuesta"], colores.propuesta("#F1C40F", "principal"))
+
+    def test_regla_5_bis_el_2e7d32_se_rechaza_justo_por_su_version_suave(self):
+        """Borde (QA-05): ``#2E7D32`` da 4,49 contra su versión suave y no se guarda como principal; su propuesta ``#2E7C32`` (4,55) sí."""
+        error = self.errores(color_primario="#2E7D32")
+        self.assertEqual(codigos_de(error, "color_primario"), ["color_sin_contraste"])
+        self.modificar(color_primario="#2E7C32")
+        self.assertEqual(guardado().color_primario, "#2E7C32")
+
+    def test_regla_5_bis_cada_papel_mide_lo_suyo(self):
+        """D-110 punto 1: ``#2F6FDB`` (4,18 contra su versión suave) no sirve como principal ni como acento, pero sí como marca (solo
+        texto blanco encima); ``#E8F5EC`` no sirve como principal pero sí como fondo."""
+        self.assertEqual(codigos_de(self.errores(color_primario="#2F6FDB"), "color_primario"), ["color_sin_contraste"])
+        self.modificar(color_primario="#1A6B3C", color_secundario="#2F6FDB")
+        self.assertEqual(guardado().color_secundario, "#2F6FDB")
+        error = self.errores(color_terciario="#2F6FDB")
+        self.assertEqual(codigos_de(error, "color_terciario"), ["color_sin_contraste"])
+        self.modificar(color_terciario="#1A6B3C", color_cuaternario="#E8F5EC")
+        self.assertEqual(guardado().color_cuaternario, "#E8F5EC")
+        self.assertEqual(codigos_de(self.errores(color_primario="#E8F5EC"), "color_primario"), ["color_sin_contraste"])
+
+    def test_regla_5_bis_las_muestras_de_cada_papel_se_guardan(self):
+        """D-110 punto 8: lo que ofrece la pantalla se puede guardar (las muestras de cada papel)."""
+        for papel, campo in zip(("principal", "marca", "acento", "fondo"), ILEGIBLES):
+            for nombre, color in colores.MUESTRAS[papel]:
+                with self.subTest(papel=papel, muestra=nombre):
+                    self.modificar(**CUATRO_BUENOS | {campo: color})
+                    self.assertEqual(getattr(guardado(), campo), color)
+
+    def test_regla_7_un_color_sin_contraste_no_deja_guardar_los_demas_datos(self):
+        """Regla 7 (todo o nada): con un color ilegible no se guarda ni el nombre válido ni los otros colores, y no se audita."""
+        antes = PerfilOrganizacion.objects.values().get()
+        error = self.errores(nombre_organizacion="Vivero Nuevo", color_primario="#1A6B3C", color_secundario="#F1C40F")
+        self.assertEqual(set(error.error_dict), {"color_secundario"})
+        self.assertEqual(PerfilOrganizacion.objects.values().get(), antes)
+        self.assertEqual(auditorias(), [])
+
+    def test_regla_7_el_error_de_contraste_viene_junto_con_los_demas_errores(self):
+        """Regla 7: se informan todos los errores juntos, cada uno en su campo (el color, el CUIT y el nombre)."""
+        error = self.errores(nombre_organizacion="", cuit_organizacion="123", color_primario="#F1C40F")
+        self.assertEqual(set(error.error_dict), {"nombre_organizacion", "cuit_organizacion", "color_primario"})
+        self.assertEqual(codigos_de(error, "color_primario"), ["color_sin_contraste"])
+
+    def test_regla_5_bis_no_cambia_los_errores_de_formato_ni_de_orden(self):
+        """D-110 punto 3: «Los errores y los mensajes de formato y de orden de hoy no cambian»: un formato mal escrito da solo
+        ``color_formato`` y un color fuera de orden da solo ``color_fuera_de_orden``, aunque además no tendría contraste."""
+        error = self.errores(color_primario="amarillo")
+        self.assertEqual(error.error_dict["color_primario"][0].messages, ["Ingresá el color con el formato #RRGGBB."])
+        self.assertEqual(codigos_de(error, "color_primario"), ["color_formato"])
+        error = self.errores(color_secundario="#F1C40F")  # sin color 1 y sin contraste
+        self.assertEqual(codigos_de(error, "color_secundario"), ["color_fuera_de_orden"])
+        self.assertEqual(error.error_dict["color_secundario"][0].messages, ["Cargá primero el color 1."])
+
+    # ---- el servicio devuelve Resultado(perfil, advertencias) ----
+
+    def test_regla_5_bis_modificar_devuelve_el_perfil_y_las_advertencias_como_la_configuracion(self):
+        """D-110 punto 4: ``modificar_perfil`` devuelve ``Resultado(perfil, advertencias)``, igual que ``modificar_configuracion``."""
+        resultado = self.modificar(nombre_organizacion="Vivero Los Álamos")
+        self.assertEqual((resultado.perfil.pk, resultado.advertencias), (guardado().pk, []))
+        self.assertEqual(resultado.perfil.nombre_organizacion, "Vivero Los Álamos")
+        self.assertEqual(tuple(perfil.Resultado._fields), ("perfil", "advertencias"))
+
+    # ---- los avisos que no impiden guardar ----
+
+    def test_regla_5_bis_un_principal_parecido_al_rojo_guarda_y_avisa(self):
+        """D-110 punto 4: ``#C0392B`` cumple el papel y se parece al rojo de error: se guarda y devuelve el aviso."""
+        resultado = self.modificar(color_primario="#C0392B")
+        self.assertEqual(guardado().color_primario, "#C0392B")
+        self.assertEqual(resultado.advertencias, [AVISO_DEL_ROJO])
+
+    def test_regla_5_bis_los_colores_1_y_3_casi_iguales_guardan_y_avisan(self):
+        """D-110 punto 4: ``#1A6B3C`` y ``#1B6C3D`` (contraste menor que 1,3) se guardan y avisan que casi no se distinguen."""
+        resultado = self.modificar(color_primario="#1A6B3C", color_secundario="#445566", color_terciario="#1B6C3D")
+        self.assertEqual(resultado.advertencias, [AVISO_1_Y_3])
+        self.assertEqual(guardado().color_terciario, "#1B6C3D")
+
+    def test_regla_5_bis_los_dos_avisos_pueden_ir_juntos_en_ese_orden(self):
+        """Un principal rojizo casi igual al acento da los dos avisos: primero el del rojo."""
+        resultado = self.modificar(color_primario="#C0392B", color_secundario="#445566", color_terciario="#C1392C")
+        self.assertEqual(resultado.advertencias, [AVISO_DEL_ROJO, AVISO_1_Y_3])
+
+    def test_regla_5_bis_colores_distintos_y_sin_rojo_no_advierten(self):
+        """Los cuatro colores buenos de la prueba: la lista de advertencias está vacía (no basta con que no falle)."""
+        self.assertEqual(self.modificar(**CUATRO_BUENOS).advertencias, [])
+
+    def test_regla_5_bis_sin_colores_no_advierte(self):
+        """Sin color 1 ni 3 no hay nada que avisar."""
+        self.assertEqual(self.modificar(nombre_organizacion="Vivero").advertencias, [])
+
+    def test_regla_5_bis_sin_color_3_no_hay_aviso_de_1_y_3(self):
+        """El aviso de 1 y 3 necesita los dos cargados: con solo el 1 y el 2 iguales no avisa."""
+        self.assertEqual(self.modificar(color_primario="#1A6B3C", color_secundario="#1A6B3C").advertencias, [])
+
+    def test_regla_5_bis_el_aviso_sigue_al_guardar_sin_cambios_y_no_audita(self):
+        """Como la regla 5 de los parámetros: el aviso depende de lo guardado, no de si algo cambió; y sin cambios no audita (D-28)."""
+        self.modificar(color_primario="#C0392B")
+        antes = len(auditorias())
+        resultado = self.modificar(color_primario="#C0392B")
+        self.assertEqual(resultado.advertencias, [AVISO_DEL_ROJO])
+        self.assertEqual(len(auditorias()), antes)
+
+    def test_regla_5_bis_la_funcion_pura_de_los_avisos_recibe_los_colores_1_y_3(self):
+        """``advertencias_de_los_colores(principal, acento)`` es pura (la usa también la pantalla con lo escrito): vacío es «no hay»."""
+        self.assertEqual(perfil.advertencias_de_los_colores("", ""), [])
+        self.assertEqual(perfil.advertencias_de_los_colores("#C0392B", ""), [AVISO_DEL_ROJO])
+        self.assertEqual(perfil.advertencias_de_los_colores("#1A6B3C", "#1B6C3D"), [AVISO_1_Y_3])
+        self.assertEqual(perfil.advertencias_de_los_colores("#1A6B3C", "#112233"), [])
+
+    # ---- auditoría y D-28 ----
+
+    def test_post_b_la_auditoria_de_los_colores_no_cambia(self):
+        """D-110 punto 9: el registro sigue siendo el antes y el después de cada color; la propuesta no se audita."""
+        self.modificar(color_primario="#1A6B3C")
+        self.modificar(color_primario="#145431", color_secundario="#445566")
+        self.assertEqual(auditorias()[-1].detalle, {"cambios": {
+            "color_primario": {"antes": "#1A6B3C", "despues": "#145431"},
+            "color_secundario": {"antes": None, "despues": "#445566"},
+        }})
+
+    def test_d28_guardar_los_mismos_colores_no_audita(self):
+        """D-28: con los cuatro colores ya guardados, guardarlos otra vez no escribe ni audita."""
+        self.modificar(**CUATRO_BUENOS)
+        antes = len(auditorias())
+        self.modificar(**CUATRO_BUENOS)
+        self.assertEqual(len(auditorias()), antes)
+
+    def test_regla_5_bis_un_rechazo_por_contraste_no_audita(self):
+        """Regla 7: un rechazo por contraste no deja registro de auditoría."""
+        self.errores(color_primario="#F1C40F")
+        self.assertEqual(auditorias(), [])
+
+    # ---- D-110 punto 5: colores guardados antes que no cumplen ----
+
+    def test_d110_5_un_color_viejo_que_no_cumple_se_lee_y_se_muestra_sin_error(self):
+        """D-110 punto 5: un perfil con colores guardados antes que no cumplen (se arman sin pasar por el servicio) se lee con
+        ``identidad()`` y ``obtener()`` sin lanzar nada y con los valores tal como están guardados; la validación recién actúa al guardar."""
+        PerfilOrganizacion.objects.update(color_primario="#F1C40F", color_secundario="#F1C40F", color_terciario="#AABBCC", color_cuaternario="#336699")
+        self.assertEqual(perfil.obtener().color_primario, "#F1C40F")
+        self.assertEqual(perfil.identidad().colores, ("#F1C40F", "#F1C40F", "#AABBCC", "#336699"))
+        self.assertEqual(perfil.identidad().color_principal, "#F1C40F")
+
+    def test_d110_5_modificar_otro_dato_pide_corregir_el_color_viejo_en_ese_color(self):
+        """D-110 punto 5 y paso 2 de la tarea: con un color guardado antes que no cumple, modificar otro dato sin tocar el color da
+        ``color_sin_contraste`` en ese color (con su propuesta) y no guarda el otro dato."""
+        PerfilOrganizacion.objects.update(color_primario="#F1C40F")
+        error = self.errores(nombre_organizacion="Vivero Nuevo")
+        self.assertEqual(set(error.error_dict), {"color_primario"})
+        self.assertEqual(codigos_de(error, "color_primario"), ["color_sin_contraste"])
+        self.assertEqual(error.error_dict["color_primario"][0].params["propuesta"], colores.propuesta("#F1C40F", "principal"))
+        self.assertNotEqual(guardado().nombre_organizacion, "Vivero Nuevo")
+
+    def test_d110_5_corregir_el_color_viejo_junto_con_el_otro_dato_guarda_todo(self):
+        """Con el color corregido en la misma operación, se guarda todo."""
+        PerfilOrganizacion.objects.update(color_primario="#F1C40F")
+        self.modificar(nombre_organizacion="Vivero Nuevo", color_primario="#846B08")
+        self.assertEqual((guardado().nombre_organizacion, guardado().color_primario), ("Vivero Nuevo", "#846B08"))
+
+    def test_d110_5_vaciar_el_ultimo_color_cargado_que_no_cumple_corrige(self):
+        """Vaciar un color viejo que no cumple corrige **solo si es el último cargado** (regla 5: los colores se cargan en orden y
+        quitar el último no deja ninguno fuera de orden). Caso: el color 1 es el único cargado; otro caso: el 4.º, con los tres
+        primeros buenos."""
+        PerfilOrganizacion.objects.update(color_primario="#F1C40F")
+        self.modificar(color_primario="")
+        self.assertEqual(guardado().color_primario, "")
+        PerfilOrganizacion.objects.update(**CUATRO_BUENOS | {"color_cuaternario": "#336699"})  # el 4.º no cumple como fondo
+        self.modificar(color_cuaternario="")
+        self.assertEqual([getattr(guardado(), c) for c in CAMPOS_COLOR], ["#1A6B3C", "#445566", "#112233", ""])
+
+    def test_d110_5_vaciar_el_color_1_con_el_2_al_4_cargados_da_fuera_de_orden_en_el_2(self):
+        """Si el color malo es el 1 y los colores 2 a 4 están cargados, vaciarlo **no** corrige: da ``color_fuera_de_orden`` en el
+        color 2 (el primero que queda sin el anterior; el 3 y el 4 siguen en orden entre sí) y no se guarda nada. Las salidas
+        son corregirlo con la propuesta o vaciar también los demás. Regla 5, que no cambia."""
+        PerfilOrganizacion.objects.update(**CUATRO_BUENOS | {"color_primario": "#F1C40F"})
+        error = self.errores(color_primario="")
+        self.assertEqual(set(error.error_dict), {"color_secundario"})
+        self.assertEqual(codigos_de(error, "color_secundario"), ["color_fuera_de_orden"])
+        self.assertEqual(error.error_dict["color_secundario"][0].messages, ["Cargá primero el color 1."])
+        self.assertEqual(guardado().color_primario, "#F1C40F")
+        self.assertEqual(auditorias(), [])
+        # Corregirlo con la propuesta guarda; vaciar los cuatro, también.
+        self.modificar(color_primario=colores.propuesta("#F1C40F", "principal"))
+        self.assertEqual(guardado().color_primario, colores.propuesta("#F1C40F", "principal"))
+        PerfilOrganizacion.objects.update(color_primario="#F1C40F")
+        self.modificar(color_primario="", color_secundario="", color_terciario="", color_cuaternario="")
+        self.assertEqual([getattr(guardado(), c) for c in CAMPOS_COLOR], ["", "", "", ""])

@@ -1,7 +1,8 @@
-{% load iconos %}{% comment %}Pestaña «Organización» (ADM-MOD-ORG): los datos de identidad, hasta cuatro colores y el logo (USR-07, D-106). Recibe «form» y «logo_actual» (la URL del logo guardado, o nada).
+{% load iconos %}{% comment %}Pestaña «Organización» (ADM-MOD-ORG): los datos de identidad, hasta cuatro colores y el logo (USR-07, D-106). Recibe «form», «advertencias» (los avisos de los colores, que no impiden guardar) y «logo_actual» (la URL del logo guardado, o nada).
 La casilla «Quitar el logo» solo existe si ya hay un logo cargado.
-Las muestras de color usan solo valores ya validados como #RRGGBB (``form.colores``). Con HTMX el formulario se reemplaza a sí mismo
-con los errores por campo; sin JavaScript es un POST común.{% endcomment %}
+Los cuatro colores (UI-09, D-110 punto 8): cada uno con sus muestras ya verificadas, «Personalizado» con el selector del navegador, «Sin color» (los colores 2 a 4) y el campo del código, que es el que se envía (el ``name`` no cambia). Las
+muestras, el selector, «Sin color» y «Usar este color» son de JavaScript (``data-solo-js``, ocultos): sin JavaScript queda el campo del código, y el mensaje de error ya trae el código propuesto para copiarlo. Los valores que van a un
+``style`` son solo ``#RRGGBB`` ya validados (``form.colores`` y ``form.estilo_de_la_vista_previa``). Con HTMX el formulario se reemplaza a sí mismo con los errores por campo; sin JavaScript es un POST común.{% endcomment %}
 <form id="form-organizacion" method="post" novalidate action="{% url 'configuracion:guardar_organizacion' %}"
       hx-post="{% url 'configuracion:guardar_organizacion' %}" hx-target="this" hx-swap="outerHTML"
       enctype="multipart/form-data" hx-encoding="multipart/form-data">
@@ -21,21 +22,42 @@ con los errores por campo; sin JavaScript es un POST común.{% endcomment %}
     </div>
     <div class="card">
       <div class="card-title">Identidad visual</div>
-      <p class="muted sm" style="margin:-6px 0 14px">Hasta 4 colores, todos opcionales. El primero es el principal: tiñe botones, enlaces y selecciones de todo el sistema. Si no cargás ninguno, se usa la paleta del sistema.</p>
-      <div class="grid2">
-        {% for campo, muestra in form.colores %}
-        <div class="fld">
-          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-          <div class="row" style="gap:10px;flex-wrap:nowrap">
-            <span aria-hidden="true" style="width:36px;height:36px;border-radius:8px;border:1px solid var(--border);flex:none;background:{% if muestra %}{{ muestra }}{% else %}repeating-linear-gradient(45deg,#fff 0 6px,#eee 6px 12px){% endif %}"></span>
-            {{ campo }}
-          </div>
-          {% for error in campo.errors %}<div class="err">{{ error }}</div>{% endfor %}
+      <p class="muted sm" style="margin:-6px 0 14px">Hasta 4 colores, todos opcionales, que se cargan en orden. Elegí una muestra o escribí otro código: al guardar se controla que el color se lea bien en el sistema. Si no cargás ninguno, se usa la paleta del sistema.</p>
+      {% for c in form.colores %}
+      <fieldset class="color-papel" data-color-papel="{{ c.papel }}">
+        <legend>Color {{ c.numero }} · {{ c.titulo }}{% if c.opcional %} (opcional){% endif %}</legend>
+        <p class="hint">{{ c.uso }}</p>
+        <div class="color-muestras" role="radiogroup" aria-label="Muestras para el color {{ c.numero }} ({{ c.titulo }})" data-solo-js hidden>
+          {% for nombre, color, elegida in c.muestras %}<button type="button" class="color-muestra" role="radio" aria-checked="{% if elegida %}true{% else %}false{% endif %}" aria-label="{{ nombre }}, {{ color }}" title="{{ nombre }}, {{ color }}" data-muestra="{{ color }}" style="--muestra:{{ color }}" tabindex="{% if elegida or forloop.first and not c.muestra %}0{% else %}-1{% endif %}"></button>{% endfor %}
         </div>
-        {% endfor %}
+        <div class="color-otros" data-solo-js hidden>
+          <label>Personalizado <input type="color" value="{% if c.muestra %}{{ c.muestra|lower }}{% else %}#000000{% endif %}" aria-label="Personalizado: elegir otro color para el color {{ c.numero }}"></label>
+          {% if c.opcional %}<button type="button" class="btn btn-ghost" data-sin-color aria-pressed="{% if not c.muestra and not c.campo.value %}true{% else %}false{% endif %}">Sin color</button>{% endif %}
+        </div>
+        <div class="fld">
+          <label for="{{ c.campo.id_for_label }}">{{ c.campo.label }}</label>
+          <div class="color-codigo">
+            <span class="color-cuadro" data-color-cuadro aria-hidden="true"{% if c.muestra %} style="background:{{ c.muestra }}"{% endif %}></span>
+            {{ c.campo }}
+          </div>
+          {% for error in c.campo.errors %}<div class="err">{{ error }}</div>{% endfor %}
+          {% if c.propuesta %}<div class="color-propuesta"><button type="button" class="btn btn-ghost" data-usar-propuesta="{{ c.propuesta }}" data-solo-js hidden>Usar este color</button></div>{% endif %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <div class="color-previa" role="group" aria-label="Vista previa de los colores" data-previa style="{{ form.estilo_de_la_vista_previa }}">
+        <div class="color-previa-t">Vista previa</div>
+        <div class="color-previa-fila">
+          <span class="pv-boton">Botón principal</span>
+          <span class="pv-enlace">Un enlace</span>
+          <span class="pv-logo" aria-hidden="true">Ab</span>
+          <span class="pv-paso" aria-hidden="true">1</span>
+        </div>
+        <div class="pv-nota">El fondo es el de la pantalla de ingreso. Es solo una muestra: la verificación de que se lean bien es al tocar «Guardar cambios».</div>
       </div>
+      {% for aviso in advertencias %}<div class="alert alert-warn" role="status" style="margin-top:14px">{% icono "warn" 16 %}<div>{{ aviso }}</div></div>{% endfor %}
       {# Logo (ADM-MOD-ORG regla 4, D-106 puntos 10 a 12). Se ve en el encabezado y en las pantallas sin sesión; no va en los correos. #}
-      <div class="fld" style="margin-top:6px">
+      <div class="fld" style="margin-top:18px">
         <label for="{{ form.logo.id_for_label }}">{{ form.logo.label }}</label>
         {% if logo_actual %}
         <div class="row" style="gap:12px;margin-bottom:8px">

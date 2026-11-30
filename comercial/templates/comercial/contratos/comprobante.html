@@ -8,8 +8,10 @@ venta del alcance y se abre desde la ficha. Dice «Comprobante interno, sin vali
   <title>Comprobante {{ venta.codigo }} · InfoPonia</title>
   <link rel="stylesheet" href="{% static_v 'core/css/infoponia.css' %}">
   <link rel="stylesheet" href="{% static_v 'comercial/css/comercial.css' %}">
+  {% include "core/_colores_de_la_organizacion.html" %}
 </head>
 <body class="comprobante">
+  {% include "core/_franja_de_marca.html" %}
   <main class="comprobante-hoja">
     <h1>{% if cancelacion %}Cancelación de la compra {{ venta.codigo }}{% else %}Comprobante de compra {{ venta.codigo }}{% endif %}</h1>
     <p class="muted">Registrada el {{ venta.fecha_realizacion|date:"d/m/Y" }}{% if cancelacion %} · cancelada el {{ cancelacion.fecha|date:"d/m/Y" }}{% endif %}</p>

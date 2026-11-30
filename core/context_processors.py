@@ -18,9 +18,11 @@ def marco(request):
     if not hasattr(request, "_identidad_de_la_organizacion"):
         request._identidad_de_la_organizacion = extensiones.identidad_registrada()
     registrada = request._identidad_de_la_organizacion
+    colores_organizacion = identidad.colores_de_la_organizacion(registrada)  # UI-09, D-110 punto 6: los cuatro, ya ajustados
     contexto = {
         "nombre_organizacion": identidad.nombre_de_la_organizacion(registrada),
-        "color_principal": identidad.color_principal(registrada),
+        "color_principal": colores_organizacion.principal,
+        "colores_organizacion": colores_organizacion,
         "logo_url": identidad.logo_de_la_organizacion(registrada),
     }
     usuario = getattr(request, "user", None)

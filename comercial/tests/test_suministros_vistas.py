@@ -24,6 +24,8 @@ from comercial.tests.fabricas import (
     suministro,
     verificar_invariantes_de_reservas,
 )
+from core import extensiones
+from core.extensiones import Identidad
 from core.models import Notificacion, RegistroAuditoria
 from core.tests.fabricas import crear_gerente
 from inventario.tests.fabricas import ConDatosDeInventario
@@ -512,6 +514,22 @@ class FichaCalendarioYComprobanteTests(BaseDeVistas):
         self.assertContains(pagina, "Cláusula del suministrante")
         self.assertContains(pagina, "entregas, del")
         self.assertNotContains(pagina, "<nav")
+
+    def test_d110_1_el_comprobante_lleva_la_franja_de_marca_con_el_nombre_y_los_colores(self):
+        """UI-09 (D-110 punto 1, papel 2): el comprobante imprimible, que no hereda del marco, lleva la franja superior con el nombre de la
+        organización y sus colores en un ``<style>``; sin colores la franja sale igual (con el color por defecto) y sin ``<style>`` de color."""
+        s = self.propio(duracion=6)
+        con_color = lambda: Identidad("Vivero Los Álamos", "#1A6B3C", None, ("#1A6B3C", "#445566", "", ""))
+        sin_color = lambda: Identidad("Vivero Los Álamos", "")
+        with mock.patch.object(extensiones, "_IDENTIDAD", [con_color]):
+            pagina = self.client.get(reverse("comercial:suministro_comprobante", args=[s.pk])).content.decode()
+        self.assertIn('<div class="franja-marca">Vivero Los Álamos</div>', pagina)
+        self.assertIn("--marca:#445566", pagina)
+        self.assertIn("--primary:#1A6B3C", pagina)
+        with mock.patch.object(extensiones, "_IDENTIDAD", [sin_color]):
+            pagina = self.client.get(reverse("comercial:suministro_comprobante", args=[s.pk])).content.decode()
+        self.assertIn('<div class="franja-marca">Vivero Los Álamos</div>', pagina)
+        self.assertNotIn("--marca:", pagina)
 
     def test_regla_2_la_ficha_del_cliente_lista_los_suministros_y_la_lista_cuenta_los_vigentes(self):
         """COM-03a completa COM-01: la ficha del cliente lista sus suministros (el Vendedor, solo los suyos) y «Contratos vigentes» los suma."""

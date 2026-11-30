@@ -691,13 +691,23 @@ def _advertencias_de_lo_escrito(form, configuracion):
     return api_configuracion.advertencias_de(valores)
 
 
+def _advertencias_de_los_colores_escritos(form, perfil):
+    """Los avisos de D-110 punto 4 para lo que el Gerente escribió (o, si el formulario no está enviado, lo guardado): el color principal parecido al
+    rojo de error y los colores 1 y 3 casi iguales. Como las advertencias de los parámetros, se recalculan en cada dibujo y no impiden guardar."""
+    def escrito(campo):
+        return str(form.data.get(campo, getattr(perfil, campo))).strip() if form.is_bound else getattr(perfil, campo)
+
+    return api_perfil.advertencias_de_los_colores(escrito("color_primario"), escrito("color_terciario"))
+
+
 def _contexto_de_configuracion(pestana, form_parametros=None, form_perfil=None, form_iot=None, advertencias_al_guardar=()):
     """Lo que dibuja la pantalla: la pestaña activa, su formulario (los valores guardados si no viene uno con errores) y,
-    en los parámetros, la advertencia de la regla 5 junto al formulario."""
+    en los parámetros, la advertencia de la regla 5 junto al formulario; en la organización, los avisos de los colores (UI-09, D-110 punto 4)."""
     contexto = {"pestana": pestana}
     if pestana == PESTANA_ORGANIZACION:
         guardado = api_perfil.obtener()
         contexto["form"] = form_perfil or FormularioPerfil(perfil=guardado)
+        contexto["advertencias"] = _advertencias_de_los_colores_escritos(contexto["form"], guardado)
         # D-106 punto 12: la casilla «Quitar el logo» se muestra solo si ya hay un logo cargado (con su URL firmada).
         contexto["logo_actual"] = guardado.logo.url if guardado.logo else None
     else:

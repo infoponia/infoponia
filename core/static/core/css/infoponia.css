@@ -24,6 +24,9 @@
   --status-ok:#18784a;--status-warn:#9a5b00;--status-danger:#b42828;--status-neutral:#5a6573;
   --ok-bg:#e9f6ef;--warn-bg:#fdf3e1;--danger-bg:#fdecec;--neutral-bg:#eef1f4;
   --e-ger:#4f7cc4;--e-cre:#1f9488;--e-flo:#9a5cb8;--e-fru:#c2577a;--e-mad:#7d8a22;
+  /* Los cuatro papeles de color de la organización (UI-09, D-110). Sin colores cargados valen lo de siempre; el marco los reescribe en un
+     <style> solo si hay algún color (core/_colores_de_la_organizacion.html). Los estados, las etapas y el texto nunca los usan (D-110 punto 2). */
+  --marca:var(--primary);--acento:var(--primary);--acento-soft:var(--primary-soft);--fondo-marca:var(--background);--acento-punto:var(--border-strong);
   --header-height:56px;--footer-height:34px;--sidebar-width:224px;
   --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -226,14 +229,14 @@ select.field-input{padding-right:30px}
 header.top{background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;position:relative;z-index:30}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand b{font-size:15.5px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logo{width:32px;height:32px;background:var(--primary);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.logo{width:32px;height:32px;background:var(--marca);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
 .icon-btn{position:relative;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 9px;color:var(--muted-foreground);display:flex;align-items:center;min-height:38px}
 .icon-btn:hover{background:var(--secondary)}
 .dotn{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--status-danger);border:1.5px solid #fff}
 .acct{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:5px 14px 5px 6px;min-height:44px;flex-shrink:0}
 .acct > svg{margin-left:2px;color:var(--muted-foreground)}
 .acct:hover{background:var(--secondary)}
-.avatar{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;letter-spacing:.02em;flex-shrink:0}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--marca);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;letter-spacing:.02em;flex-shrink:0}
 .acct .who{line-height:1.25;text-align:left;white-space:nowrap}
 .acct .who b{display:block;font-size:13.5px;font-weight:600}
 .acct .who span{font-size:12px;color:var(--muted-foreground)}
@@ -319,7 +322,7 @@ footer.bot button{background:none;border:none;font:inherit;color:inherit;text-de
 .kpi{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;text-align:left;display:grid;gap:4px;position:relative;box-shadow:var(--shadow);overflow:hidden}
 button.kpi:hover{border-color:var(--border-strong);box-shadow:0 2px 8px rgba(16,24,40,.07)}
 .kpi .k{font-size:13px;font-weight:500;color:var(--muted-foreground);display:flex;align-items:center;gap:7px}
-.kpi .k::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--border-strong)}
+.kpi .k::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acento-punto)}
 .kpi .v{font-size:28px;font-weight:650;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .kpi .v small{font-size:16px;font-weight:600;color:var(--muted-foreground);margin-left:2px}
 .kpi .c{font-size:13px;color:var(--muted-foreground)}
@@ -420,7 +423,7 @@ button.kpi:hover{border-color:var(--border-strong);box-shadow:0 2px 8px rgba(16,
 .sec.hl .sec-num{background:#fff;color:var(--status-warn)}
 .sec-h{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;margin-bottom:18px}
 .sec.off .sec-h{margin-bottom:0}
-.sec-num{width:26px;height:26px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-num{width:26px;height:26px;border-radius:50%;background:var(--acento-soft);color:var(--acento);font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sec.off .sec-num{background:var(--secondary);color:var(--faint)}
 .footbar{position:sticky;bottom:0;background:var(--background);border-top:1px solid var(--border);padding:14px 0 18px;margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;z-index:5}
 .with-aside{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
@@ -633,7 +636,11 @@ select.field-input{appearance:auto}
 .vlist .t span{font-size:13px;color:var(--muted-foreground);overflow-wrap:anywhere}
 
 /* ---- pantallas sin sesión ---- */
-.auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px 20px}
+.auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px 20px;background:var(--fondo-marca)}
+/* Fondo de marca (D-110, papel 4): las pantallas sin sesión (.auth) y los portales del cliente y del proveedor (.portal.fondo-marca). */
+.fondo-marca{background:var(--fondo-marca)}
+/* Franja superior de los comprobantes imprimibles (D-110, papel 2): el nombre de la organización sobre el color de marca. */
+.franja-marca{background:var(--marca);color:#fff;padding:10px 20px;font-size:15px;font-weight:650;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
 .auth-brand b{font-size:18px;letter-spacing:-.01em}
 .auth-brand small{display:block;font-size:12px;color:var(--muted-foreground);line-height:1.2}

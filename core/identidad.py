@@ -1,13 +1,19 @@
 # Identidad de la organización para el marco, las pantallas sin sesión y los correos (D-48). Combina la identidad que
 # registró ``maestros`` (punto de extensión de ``core/extensiones.py``) con los valores por defecto: sin registrante, o con
 # un nombre vacío, el nombre sale de ``settings.NOMBRE_ORGANIZACION`` (D-25) y no hay color propio (se usa la paleta del
-# sistema, D-47). Desde USR-07 también el logo (D-106): sin él, el marco muestra el ícono.
+# sistema, D-47). Desde USR-07 también el logo (D-106): sin él, el marco muestra el ícono. Desde UI-09 los cuatro colores (D-110):
+# ``colores_de_la_organizacion`` los entrega ya listos para el CSS.
 
 import re
+from collections import namedtuple
 
 from django.conf import settings
 
-from core import extensiones
+from core import colores, extensiones
+
+# Los cuatro colores listos para el CSS (D-110 punto 6), en el orden de los papeles: ``None`` es un color que falta.
+ColoresDeLaOrganizacion = namedtuple("ColoresDeLaOrganizacion", "principal marca acento fondo")
+_PAPELES = ColoresDeLaOrganizacion._fields
 
 # Un color de la organización solo se escribe en el HTML si cumple esto: va dentro de un <style> y no puede traer nada más.
 # Marca de «todavía no se consultó la identidad» (``None`` ya significa «no hay identidad»).
@@ -24,12 +30,31 @@ def nombre_de_la_organizacion(registrada=_CONSULTAR):
     return nombre or settings.NOMBRE_ORGANIZACION
 
 
+def colores_de_la_organizacion(registrada=_CONSULTAR):
+    """Los cuatro colores de la organización ya listos para el CSS (D-110 puntos 5 y 6), como ``ColoresDeLaOrganizacion``:
+    ``(principal, marca, acento, fondo)``, cada uno en ``#RRGGBB`` mayúsculas, o ``None`` si falta o no es válido (se valida otra
+    vez al escribirlo, D-48). Un color guardado que no cumple su papel sale con la propuesta de ``core/colores.py`` en su lugar
+    (D-110 punto 5): el sistema siempre se lee. Una ``Identidad`` sin ``colores`` (la armada con dos o tres valores) aporta solo su
+    color principal. Reutiliza la identidad ya consultada en el pedido (``registrada``)."""
+    registrada = extensiones.identidad_registrada() if registrada is _CONSULTAR else registrada
+    if registrada is None:
+        return ColoresDeLaOrganizacion(None, None, None, None)
+    guardados = registrada.colores if registrada.colores is not None else (registrada.color_principal,)
+    guardados = tuple(guardados) + (None,) * (len(_PAPELES) - len(guardados))
+    listos = []
+    for papel, color in zip(_PAPELES, guardados):
+        if isinstance(color, str) and _COLOR_VALIDO.match(color):
+            color = color.upper()
+            listos.append(color if colores.cumple(color, papel) else colores.propuesta(color, papel))
+        else:
+            listos.append(None)
+    return ColoresDeLaOrganizacion(*listos)
+
+
 def color_principal(registrada=_CONSULTAR):
     """Color principal de la organización (``#RRGGBB``), o ``None`` si no hay o no es válido (se valida otra vez al
-    escribirlo, D-48)."""
-    registrada = extensiones.identidad_registrada() if registrada is _CONSULTAR else registrada
-    color = registrada.color_principal if registrada else None
-    return color if isinstance(color, str) and _COLOR_VALIDO.match(color) else None
+    escribirlo, D-48). Si el guardado no cumple el papel de principal, el ajustado (D-110 punto 6)."""
+    return colores_de_la_organizacion(registrada).principal
 
 
 def logo_de_la_organizacion(registrada=_CONSULTAR):

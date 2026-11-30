@@ -4,7 +4,7 @@ celular. Muestra los mensajes de Django con las convenciones de D-29 (el portal 
 {% block titulo %}Su compra · {{ nombre_organizacion }}{% endblock %}
 {% block cuerpo %}
 <link rel="stylesheet" href="{% static_v 'comercial/css/comercial.css' %}">
-<div class="portal">
+<div class="portal fondo-marca">
   <div class="auth-brand portal-marca">
     <div class="logo">{% icono "leafmark" 16 %}</div>
     <div><b>{{ nombre_organizacion }}</b><small>{% block subtitulo %}Su compra{% endblock %}</small></div>

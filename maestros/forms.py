@@ -3,11 +3,13 @@
 # vista pasa sus errores al formulario. Provincia, departamento y localidad son listas encadenadas de Georef (regla 3).
 
 import re
+from collections import namedtuple
 from decimal import Decimal
 
 from django import forms
 from django.urls import reverse_lazy
 
+from core import colores as paleta
 from maestros.models import PARAMETROS_DE_CONFIGURACION, PARAMETROS_IOT, TipoEtapa
 from maestros.servicios import geografia
 from maestros.servicios import perfil as perfil_servicio
@@ -387,6 +389,20 @@ class FormularioConfiguracionIot(forms.Form):
         return {campo: self.cleaned_data.get(campo, "") for campo in self.fields if campo in self.data}
 
 
+# Un color de la pestaña «Organización» tal como lo dibuja la plantilla (UI-09, D-110 punto 8): su número y su papel, dónde se usa, el campo del
+# código (que es el que se envía), el valor escrito si es ``#RRGGBB`` válido, las muestras (``(nombre, color, elegida)``), si es opcional
+# («Sin color», los colores 2 a 4) y la propuesta del error ``color_sin_contraste`` (vacía si no hay).
+ColorDelFormulario = namedtuple("ColorDelFormulario", "numero papel titulo uso campo muestra muestras opcional propuesta")
+# Cómo se llama cada papel y dónde se ve (D-110 punto 1); en voseo, porque lo lee el Gerente.
+TEXTOS_DE_LOS_PAPELES = {
+    "principal": ("Principal", "Botones, enlaces, ítem activo del menú, foco del teclado y gráficos."),
+    "marca": ("Marca", "Cuadro del encabezado (si no hay logo), avatar sin foto y franja de los comprobantes impresos."),
+    "acento": ("Acento", "Números de los pasos de los formularios y punto de color de los indicadores."),
+    "fondo": ("Fondo de marca", "Fondo de la pantalla de ingreso y de los portales del cliente y del proveedor."),
+}
+_COLOR_RRGGBB = re.compile(r"#[0-9a-fA-F]{6}")
+
+
 class FormularioPerfil(forms.Form):
     """Pestaña «Organización» (ADM-MOD-ORG): los datos, hasta cuatro colores y el logo (D-106 puntos 10 a 12). Las reglas son del
     servicio (``maestros/servicios/perfil.py``): acá el archivo solo se recibe, no se valida."""
@@ -396,10 +412,10 @@ class FormularioPerfil(forms.Form):
     telefono_organizacion = _texto("Teléfono", 25)
     email_organizacion = _texto("Email", 254)
     direccion_organizacion = _texto("Dirección", 200)
-    color_primario = _texto("Color 1 (principal)", 7, placeholder="Sin color · Ej. #1A6B3C")
-    color_secundario = _texto("Color 2", 7, placeholder="Sin color · Ej. #1A6B3C")
-    color_terciario = _texto("Color 3", 7, placeholder="Sin color · Ej. #1A6B3C")
-    color_cuaternario = _texto("Color 4", 7, placeholder="Sin color · Ej. #1A6B3C")
+    color_primario = _texto("Color 1 (principal)", 7, placeholder="Sin color · Ej. #1A6B3C", **{"data-color-codigo": ""})
+    color_secundario = _texto("Color 2", 7, placeholder="Sin color · Ej. #1A6B3C", **{"data-color-codigo": ""})
+    color_terciario = _texto("Color 3", 7, placeholder="Sin color · Ej. #1A6B3C", **{"data-color-codigo": ""})
+    color_cuaternario = _texto("Color 4", 7, placeholder="Sin color · Ej. #1A6B3C", **{"data-color-codigo": ""})
     logo = forms.FileField(
         label="Logo (opcional)",
         required=False,
@@ -414,14 +430,32 @@ class FormularioPerfil(forms.Form):
 
     @property
     def colores(self):
-        """Los cuatro colores como ``(campo, muestra)``: ``muestra`` es el color escrito si es ``#RRGGBB`` válido (el único
-        valor que va a un ``style``) y vacío si no."""
+        """Los cuatro colores como ``ColorDelFormulario`` (UI-09, D-110 punto 8). ``muestra`` es el color escrito si es ``#RRGGBB``
+        válido (el único valor que va a un ``style``) y vacío si no; las muestras de ``core/colores.py`` marcan la que coincide con
+        lo escrito; la propuesta sale del ``params`` del error ``color_sin_contraste`` (con el «#», lista para copiar)."""
         resultado = []
-        for nombre in perfil_servicio.CAMPOS_DE_COLOR:
+        errores = self.errors.as_data() if self.is_bound else {}
+        for posicion, nombre in enumerate(perfil_servicio.CAMPOS_DE_COLOR):
             campo = self[nombre]
             valor = str(campo.value() or "").strip()
-            resultado.append((campo, valor if re.fullmatch(r"#[0-9a-fA-F]{6}", valor) else ""))
+            muestra = valor.upper() if _COLOR_RRGGBB.fullmatch(valor) else ""
+            papel = perfil_servicio.PAPELES_DE_COLOR[posicion]
+            propuesta = next(
+                (e.params["propuesta"] for e in errores.get(nombre, []) if e.code == "color_sin_contraste" and e.params), ""
+            )
+            titulo, uso = TEXTOS_DE_LOS_PAPELES[papel]
+            muestras = tuple((n, c, c == muestra) for n, c in paleta.MUESTRAS[papel])
+            resultado.append(
+                ColorDelFormulario(posicion + 1, papel, titulo, uso, campo, muestra, muestras, posicion > 0, propuesta)
+            )
         return resultado
+
+    @property
+    def estilo_de_la_vista_previa(self):
+        """Las variables de la vista previa (``--pv-*``) con los colores escritos que son ``#RRGGBB`` válidos; lo demás no se escribe
+        (nunca llega a un ``style`` algo que no sea un color), y la vista previa usa entonces los valores por defecto del sistema."""
+        nombres = ("principal", "marca", "acento", "fondo")
+        return ";".join(f"--pv-{n}:{c.muestra}" for n, c in zip(nombres, self.colores) if c.muestra)
 
     def datos_del_servicio(self):
         """Los argumentos de ``modificar_perfil`` (sin el actor): todos los datos, tal como se escribieron, el archivo del logo
