@@ -43,7 +43,7 @@ class ComandoCargarDemoTests(PlanDeCuentasMixin, ConDatosDeInventario, TestCase)
     def test_dat_01_la_salida_tiene_una_linea_por_seccion_y_las_cuentas_sin_la_contrasena(self):
         """Paso 3: «Cargado: …» por sección, la lista de cuentas con rol y correo, y el aviso final; nunca la contraseña."""
         salida = self._correr()
-        self.assertEqual(salida.count("Cargado: "), 14)
+        self.assertEqual(salida.count("Cargado: "), 16)
         self.assertNotIn("Salteado", salida)
         self.assertIn("Gerente: ejemplo+gerente1@gmail.com", salida)
         self.assertIn("Contador: ejemplo+contador1@gmail.com", salida)

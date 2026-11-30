@@ -58,7 +58,7 @@ class CargaBaseTests(PlanDeCuentasMixin, ConDatosDeInventario, TestCase):
     def test_dat_01_una_linea_por_seccion_en_el_orden_del_archivo(self):
         """DAT-01 paso 3: una línea por sección (1 a 11), en el orden del archivo de datos aunque se ejecuten en otro."""
         numeros = [int(linea.split(". ")[0].split(": ")[1]) for linea in self.lineas]
-        self.assertEqual(numeros, list(range(1, 15)))
+        self.assertEqual(numeros, list(range(1, 17)))  # DAT-03 suma las secciones 15 y 16
 
     def test_dat_01_ninguna_seccion_se_saltea_porque_todo_existe_en_el_repo(self):
         """DAT-01 paso 0: todas las secciones tienen su servicio; nada se saltea."""

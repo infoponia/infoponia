@@ -6,7 +6,7 @@
 # excepciones por ORM (punto 3 de la decisión): el Gerente (no hay un actor que lo dé de alta en una base recién migrada) y la
 # contraseña fija de las 10 cuentas (``alta_usuario`` no recibe contraseña: regla 4 de USR-ALT-USR, SEG-04).
 #
-# Orden de EJECUCIÓN distinto del orden del archivo (decisión del estudiante, 25/11/2026): 4, 1, 2, 3, 11, 5 a 10, 12, 14 y 13 (los suministros,
+# Orden de EJECUCIÓN distinto del orden del archivo (decisión del estudiante, 25/11/2026; DAT-03 suma la 15): 4, 1, 2, 3, 11, 5 a 10, 12, 15, 14, 16 y 13 (los suministros,
 # al final: reservan el stock de los lotes y su comprobante sale por correo solo si todo lo anterior anduvo). Las secciones 1 y 2
 # exigen un Gerente activo (que nace en la 4) y la carga inicial de stock (7) genera asientos: desde CON-05 (regla 9 de CON-INI-EJE) sin ejercicio
 # ninguna operación con asiento se registra, así que la sección 11 inicia la contabilidad (el ejercicio y el asiento de apertura N.º 1) antes de todo lo que asienta.
@@ -18,12 +18,17 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
 from comercial.servicios import clientes as servicios_clientes
+from comercial.servicios import cosechas as servicios_cosechas
 from comercial.servicios import suministros as servicios_suministros
 from comercial.servicios import vehiculos as servicios_vehiculos
+from compras.models import EnlaceProveedor, Proveedor
+from compras.servicios import cotizaciones as servicios_cotizaciones
+from compras.servicios import pedidos as servicios_pedidos
 from compras.servicios import proveedores as servicios_proveedores
 from contabilidad import cuentas as plan_de_cuentas
 from contabilidad.servicios import ejercicios
@@ -214,6 +219,15 @@ LOTES_EXISTENTES = (
     ("LN-2", "Norte", "Morada", "crecimiento", 29, 19, 200, "Crecimiento N1", "24000.00"),
     ("LS-1", "Sur", "Genovesa", "maduracion", 39, 4, 150, "Maduración S1", "18000.00"),
 )
+
+# Sección 15 (DAT-03): LS-2, un lote existente de Sur que se cosecha entero sin contrato y deja una partida en cámara (pasos 20 y 25 del proceso
+# diario). (clave, invernadero, variedad, código de la etapa actual, días desde la siembra, días desde el ingreso a la etapa, plantas, sector,
+# costo estimado). Mismo formato que ``LOTES_EXISTENTES``.
+LOTE_EN_CAMARA = ("LS-2", "Sur", "Genovesa", "maduracion", 38, 3, 40, "Maduración S1", "4800.00")
+
+# Sección 16 (DAT-03): el pedido de bandejas de Sur con una cotización. (invernadero, insumo, cantidad, CUIT del proveedor invitado, días hasta la fecha
+# límite, cantidad cotizada, total de la línea, plazo de entrega en días, días hasta el fin de la validez). Actor del pedido: el Agrónomo de Sur.
+PEDIDO_DE_SUR = ("Sur", "Bandeja de cartón x 12", "50", "20334445551", 1, "50", "16500.00", 3, 3)
 
 # Sección 14: sistema IoT de Norte (actor: agronomo1). El ``modelo`` es obligatorio en el servicio y el archivo de datos no lo traía: se
 # tomó del insumo (decisión del estudiante, 25/11/2026).
@@ -534,6 +548,68 @@ def cargar_lotes_existentes(ctx):
     return f"{len(LOTES_EXISTENTES)} lotes existentes (LN-1, LN-2 y LS-1)"
 
 
+def cargar_partida_en_camara(ctx):
+    """Sección 15 (DAT-03): LS-2 con PRD-05 (actor: agronomo2), su cosecha sin contrato (PROD-PNF-CSC, extensión 4a, ``planificar_cosecha``, actor: agronomo2,
+    programada para hoy) y su concreción (PROD-CNC-CSC, ``concretar_cosecha``, actor: capataz2, con lo propuesto: 40 cosechadas y 0 pérdidas). Queda una partida en
+    cámara de 40 plantas con fecha límite hoy + la postcosecha de la variedad (5 días). Va después de la sección 12 (PRD-05 solo vale sin siembras normales) y antes de
+    la 13: ningún suministro pide Albahaca, así que no cambia ninguna reserva de S-1 ni de S-2."""
+    clave, nombre_invernadero, nombre_variedad, codigo_etapa, dias_siembra, dias_ingreso, plantas, sector, costo = LOTE_EN_CAMARA
+    if len(ctx.lotes) < len(LOTES_EXISTENTES):
+        raise Salteada("los lotes existentes (sección 12)")
+    invernadero = ctx.invernadero(nombre_invernadero)
+    variedad = ctx.variedades[nombre_variedad]
+    etapa = next(e for e in ciclos.etapas_de([variedad.pk])[variedad.pk] if e.codigo == codigo_etapa)
+    sector_elegido = SectorProduccion.objects.get(invernadero=invernadero, nombre_sector=sector)
+    lote = lotes_existentes.registrar_lote_existente(
+        invernadero.agronomo,
+        lotes_existentes.DatosDeLoteExistente(
+            invernadero_id=invernadero.pk,
+            variedad_id=variedad.pk,
+            etapa_id=etapa.etapa_id,
+            fecha_siembra=ctx.hoy - timedelta(days=dias_siembra),
+            fecha_ingreso_etapa=ctx.hoy - timedelta(days=dias_ingreso),
+            cantidad=plantas,
+            costo_estimado=Decimal(costo),
+            distribucion=((sector_elegido.pk, plantas),),
+        ),
+        hoy=ctx.hoy,
+    )
+    ctx.lotes[clave] = lote
+    cosecha = servicios_cosechas.planificar_cosecha(
+        invernadero.agronomo,
+        servicios_cosechas.DatosDeCosecha(
+            invernadero_id=invernadero.pk, variedad_id=variedad.pk, fecha_programada=ctx.hoy, lotes=((lote.pk, plantas),)
+        ),
+    )
+    servicios_cosechas.concretar_cosecha(invernadero.capataz, cosecha.pk, servicios_cosechas.DatosDeConcrecion(fecha_efectiva=ctx.hoy))
+    return f"lote existente {clave} cosechado sin contrato: una partida de {plantas} plantas en cámara"
+
+
+def cargar_pedido_de_sur(ctx):
+    """Sección 16 (DAT-03): el pedido de 50 bandejas de Sur (CMP-RLZ-PED, ``registrar_pedido``, actor: el Agrónomo de Sur) invitado a proveedor3, y su cotización
+    (CMP-ENV-COT, ``registrar_cotizacion``, por el enlace de la invitación, que es como cotiza un proveedor sin cuenta). Muestra los pasos 60 a 62. No toca stock
+    ni contratos. Envía correos (invitación y acuse al proveedor), fuera de la transacción: salen cuando la carga termina."""
+    nombre_invernadero, nombre_insumo, cantidad, cuit, dias_limite, cantidad_cotizada, total, plazo, dias_validez = PEDIDO_DE_SUR
+    invernadero = ctx.invernadero(nombre_invernadero)
+    if nombre_insumo not in ctx.insumos:
+        raise Salteada(f"el insumo «{nombre_insumo}» (sección 7)")
+    proveedor = Proveedor.objects.filter(cuit_proveedor=cuit).first()
+    if proveedor is None:
+        raise Salteada(f"el proveedor con CUIT {cuit} (sección 8)")
+    existencia = invernadero.insumos_habilitados.get(insumo=ctx.insumos[nombre_insumo])
+    pedido = servicios_pedidos.registrar_pedido(
+        invernadero.agronomo,
+        {"detalles": [(existencia.pk, cantidad)], "proveedores": [proveedor.pk], "fecha_limite": ctx.hoy + timedelta(days=dias_limite)},
+        lambda ruta: settings.URL_DEL_SITIO + ruta,  # igual que el pedido automático (paso 63)
+    )
+    enlace = EnlaceProveedor.objects.get(invitacion__pedido=pedido, invitacion__proveedor=proveedor)
+    detalle = pedido.detalles.get()
+    servicios_cotizaciones.registrar_cotizacion(
+        enlace.pk, [(detalle.pk, cantidad_cotizada, total, None, plazo)], ctx.hoy + timedelta(days=dias_validez)
+    )
+    return f"pedido de {cantidad} bandejas de Sur con una cotización de proveedor3"
+
+
 def cargar_iot(ctx):
     """Sección 14 (DAT-02): el sistema IoT de Norte con su nodo, 5 sensores, 2 actuadores y 2 reglas. Actor: agronomo1.
 
@@ -670,13 +746,15 @@ SECCIONES = {
     10: ("Vehículos", cargar_vehiculos),
     # DAT-02: los lotes antes que los suministros (que reservan su stock) y los suministros al final (envían correo).
     12: ("Lotes existentes", cargar_lotes_existentes),
+    15: ("Partida en cámara", cargar_partida_en_camara),  # DAT-03: después de los lotes y antes de los suministros
     14: ("Sistema IoT de Norte", cargar_iot),
+    16: ("Pedido de bandejas de Sur", cargar_pedido_de_sur),  # DAT-03: antes de los suministros (que van últimos por el correo)
     13: ("Suministros", cargar_suministros),
 }
 
 
 def cargar(ctx):
-    """Corre las secciones 1 a 11 en una sola transacción y devuelve una línea por sección, en el orden del archivo de datos:
+    """Corre todas las secciones de ``SECCIONES`` (las del archivo de datos, 1 a 14 hoy) en una sola transacción y devuelve una línea por sección, en el orden del archivo de datos:
     «Cargado: …» o «Salteado: <sección> (falta <qué>)». Si una sección falla con un error de un servicio, no queda nada."""
     lineas = {}
     with transaction.atomic():

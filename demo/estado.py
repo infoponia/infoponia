@@ -1,4 +1,4 @@
-# Informe de ``estado_demo`` (DAT-02, paso 4): SOLO LECTURA. Dice, en castellano, qué fechas usa el guion de la defensa, qué escenas están
+# Informe de ``estado_demo`` (DAT-02, paso 4; DAT-03 suma las escenas de la cámara y del pedido de Sur y corrige la pieza CON-04d): SOLO LECTURA. Dice, en castellano, qué fechas usa el guion de la defensa, qué escenas están
 # listas, qué piezas del repo están y qué cuentas hay. No escribe nada, no imprime la contraseña ni el token del sistema IoT (solo si fue
 # generado y cuándo) y no falla por lo que falte: cada cosa que no encuentra se informa como «no está lista».
 
@@ -9,12 +9,13 @@ from datetime import timedelta
 from django.utils import timezone
 
 from comercial.models import ReservaStock, Suministro
+from compras.models import Pedido
 from core.models import Usuario
 from core.procesos import pasos_diarios
 from inventario.models import InsumoInvernadero, LoteInsumo
 from iot.models import SistemaIoT
 from produccion import extensiones as extensiones_produccion
-from produccion.models import Lote
+from produccion.models import Lote, StockCosechado
 
 
 def _linea(lista, nombre, detalle):
@@ -108,14 +109,46 @@ def _cantidad(valor):
     return format(valor.normalize(), "f")
 
 
+def _escena_camara():
+    """DAT-03, sección 15: la partida en cámara de LS-2 (Albahaca, Sur), lista para los pasos 20 y 25 mientras esté «disponible»."""
+    partida = (
+        StockCosechado.objects.filter(lote__invernadero__nombre_invernadero="Sur", lote__siembra__variedad__nombre_variedad="Genovesa")
+        .order_by("pk")
+        .first()
+    )
+    if partida is None:
+        return _linea(False, "Partida en cámara (LS-2, Sur)", "no está cargada (sección 15)")
+    if partida.estado_stock_cosechado != StockCosechado.Estado.DISPONIBLE:
+        return _linea(False, "Partida en cámara (LS-2, Sur)", f"ya está {partida.get_estado_stock_cosechado_display().lower()}: la escena del paso 20 ya se hizo")
+    return _linea(True, "Partida en cámara (LS-2, Sur)", f"{partida.cantidad_disponible_cosechado} plantas, vence el {partida.fecha_limite:%d/%m/%Y}")
+
+
+def _escena_pedido_de_sur():
+    """DAT-03, sección 16: el pedido de bandejas de Sur con su cotización, lista para los pasos 60 a 62 mientras siga «en cotización»."""
+    pedido = (
+        Pedido.objects.filter(
+            detalles__insumo_invernadero__invernadero__nombre_invernadero="Sur", detalles__insumo_invernadero__insumo__nombre_insumo="Bandeja de cartón x 12"
+        )
+        .order_by("pk")
+        .first()
+    )
+    if pedido is None:
+        return _linea(False, "Pedido de bandejas de Sur", "no está cargado (sección 16)")
+    if pedido.estado_pedido != Pedido.Estado.EN_COTIZACION:
+        return _linea(False, "Pedido de bandejas de Sur", f"ya está {pedido.get_estado_pedido_display().lower()}: la escena de los pasos 60 a 62 ya se hizo")
+    cotizaciones = pedido.cotizaciones.count()
+    return _linea(cotizaciones > 0, "Pedido de bandejas de Sur", f"en cotización hasta el {pedido.fecha_limite_cotizaciones:%d/%m/%Y}, con {cotizaciones} cotización(es)")
+
+
 def _paso_registrado(codigo):
     return any(paso.codigo == codigo for paso in pasos_diarios())
 
 
 def _asiento_de_la_multa():
-    """CON-04d: el asiento de la multa está si ``comercial.servicios.resoluciones`` llama al servicio de asientos."""
+    """CON-04d: el asiento de la multa está si ``comercial.servicios.resoluciones`` llama a ``asientos_comerciales.asentar_multa_de_resolucion`` (el servicio
+    que asienta la multa; DAT-03 corrigió el nombre: antes buscaba ``registrar_asiento_automatico``, que ``resoluciones`` no llama de forma directa)."""
     modulo = importlib.import_module("comercial.servicios.resoluciones")
-    return "registrar_asiento_automatico" in inspect.getsource(modulo)
+    return "asentar_multa_de_resolucion" in inspect.getsource(modulo)
 
 
 def _lote_existente():
@@ -132,8 +165,12 @@ def armar_informe(hoy):
     lineas += [
         f"  HOY: {hoy:%d/%m/%Y}",
         f"  HOY+1: {hoy + timedelta(days=1):%d/%m/%Y} (proceso diario con --fecha, paso 40: pre-reserva de S-2)",
+        f"  HOY+2: {hoy + timedelta(days=2):%d/%m/%Y} (aviso de la partida en cámara, paso 20; vence el pedido de Sur y recordatorio de validez, pasos 60 y 61)",
         f"  HOY+3: {hoy + timedelta(days=3):%d/%m/%Y} (vence el lote de 3 l del fungicida)",
+        f"  HOY+4: {hoy + timedelta(days=4):%d/%m/%Y} (el fungicida ya venció, paso 10; se cancela el pedido de Sur, paso 62)",
+        f"  HOY+6: {hoy + timedelta(days=6):%d/%m/%Y} (vence la partida en cámara, paso 20)",
         f"  HOY+8: {hoy + timedelta(days=8):%d/%m/%Y} (primera entrega de S-2)",
+        "  (HOY es el día de la carga; los HOY+N se cuentan desde ese día)",
         "Escenas:",
         _escena_ln1(),
         _escena_ln2(),
@@ -141,6 +178,8 @@ def armar_informe(hoy):
         _escena_s2(),
         _escena_iot(),
         _escena_solucion(),
+        _escena_camara(),
+        _escena_pedido_de_sur(),
         "Piezas del repo:",
         f"  Lote existente (PRD-05): {'está' if _lote_existente() else 'no está'}",
         f"  Pedido automático (CMP-07): {'está' if _paso_registrado('generar_pedidos_automaticos') else 'no está'}",

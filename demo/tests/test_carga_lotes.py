@@ -41,7 +41,9 @@ class CargaDeLotesExistentesTests(PlanDeCuentasMixin, ConDatosDeInventario, Test
             "LN-2": ("Norte", "Morada", "crecimiento", 200),
             "LS-1": ("Sur", "Genovesa", "maduracion", 150),
         }
-        self.assertEqual(Lote.objects.count(), 3)
+        # DAT-03 suma LS-2 (sección 15): los de la sección 12 siguen siendo exactamente tres.
+        self.assertEqual(Lote.objects.exclude(pk=self.contexto.lotes["LS-2"].pk).count(), 3)
+        self.assertEqual(Lote.objects.count(), 4)
         for clave, (invernadero, variedad, etapa, plantas) in esperado.items():
             lote = self._lote(clave)
             self.assertEqual(

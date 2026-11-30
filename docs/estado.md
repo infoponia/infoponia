@@ -1,9 +1,10 @@
 # Estado — InfoPonia
 
-Actualizado: 30/11/2026 (QA-04 en rama; QA-06 en rama; QA-02 en rama; QA-05 en rama; QA-02b en rama; QA-03 en rama; QA-01 mergeada, #117; IOT-08b en rama; UI-07 mergeada, #114; IOT-08a mergeada, #113; UI-10 mergeada, #112; UI-06 mergeada, #110; UI-05 mergeada, #109; UI-03 mergeada, #108; UI-02 mergeada, #107). Máx. 2 KB; detalle en `docs/historial.md`.
+Actualizado: 30/11/2026 (DAT-03 en rama; QA-04 en rama; QA-06 en rama; QA-02 en rama; QA-05 en rama; QA-02b en rama; QA-03 en rama; QA-01 mergeada, #117; IOT-08b en rama; UI-07 mergeada, #114; IOT-08a mergeada, #113; UI-10 mergeada, #112; UI-06 mergeada, #110; UI-05 mergeada, #109; UI-03 mergeada, #108; UI-02 mergeada, #107). Máx. 2 KB; detalle en `docs/historial.md`.
 
 ## En curso
 
+- **DAT-03** (demo de la defensa: partida en cámara LS-2 y pedido de bandejas de Sur precargados, pasos 10, 20, 60 a 63 con prueba, `estado_demo` al día y guía `docs/demo/procesos_automaticos_de_la_demo.md`; sin modelos ni migraciones): hecha en rama `feature/dat-03-procesos-automaticos`. Falta PR y revisión a mano (15 pasos, con navegador real, en una rama de Neon de ensayo). La red de pantallas suma 4 filas (el pedido de Sur).
 - **QA-04** (ronda «QA 1», D-NN-qa; ruta de salud para Render, H-04: `/salud/` sin tocar la base y `/salud/base/` con `SELECT 1`, más `SECURE_REDIRECT_EXEMPT`; sin migración): hecha en rama `feature/qa-04-ruta-de-salud`. Falta PR y revisión a mano (7 pasos, después del despliegue en Render; sin navegador real aparte). **Neon:** `/salud/base/` no se carga en Render ni en un monitor cada 5 minutos o menos. Sigue QA-07 (QA-08, bloqueada).
 - **QA-06** (ronda «QA 1», D-NN-qa; matriz de trazabilidad entre casos de uso y pruebas, H-09: comando `matriz_trazabilidad` y `docs/qa/matriz_trazabilidad.md`; solo lectura, sin migración): hecha en rama `feature/qa-06-matriz-de-trazabilidad`. Falta PR y revisión a mano (8 pasos, sin navegador real). Sigue QA-07 (QA-08, bloqueada).
 - **QA-02** (ronda «QA 1», D-NN-qa; el CI crea la base con el orden de Neon, `C.UTF-8`, y corre `collectstatic`, `check --deploy` y el arranque con la configuración de producción, H-01 y H-03; solo CI y `SILENCED_SYSTEM_CHECKS`, sin migración): hecha en rama `feature/qa-02-ci-parecido-a-produccion`. Falta PR, la corrida del CI y revisión a mano (7 pasos, sin navegador real). Sigue QA-04.
@@ -34,7 +35,7 @@ Actualizado: 30/11/2026 (QA-04 en rama; QA-06 en rama; QA-02 en rama; QA-05 en r
 
 ## Revisiones a mano pendientes (`docs/revisiones_pendientes.md`; D-96)
 
-- QA-04: 7 · QA-06: 8 · QA-02: 7 · QA-05: 6 · QA-02b: 4 · QA-03: 6 · QA-01: 5 · UX: 8 · USR-09a: 15 (en Render, tras despliegue) · USR-08: 5 · USR-08b: 6 · AUD-01: 6 · CFG: 1 · MAE-02b: 14 · UI-01: 6 · NOT-01: 7 · UI-02: 16 · UI-03: 13 · UI-05: 17 · UI-06: 16 · UI-10: 18 · UI-07: 21
+- DAT-03: 15 · QA-04: 7 · QA-06: 8 · QA-02: 7 · QA-05: 6 · QA-02b: 4 · QA-03: 6 · QA-01: 5 · UX: 8 · USR-09a: 15 (en Render, tras despliegue) · USR-08: 5 · USR-08b: 6 · AUD-01: 6 · CFG: 1 · MAE-02b: 14 · UI-01: 6 · NOT-01: 7 · UI-02: 16 · UI-03: 13 · UI-05: 17 · UI-06: 16 · UI-10: 18 · UI-07: 21
 - MAE-03: 12 · MAE-04: 10 · CON-01: 6 · DIA-01: 3 · MAE-02c: 12 · MAE-02d: 7 · CON-03a: 28 · CON-04b: 17 · CON-03b: 41 · CON-04a: 17 · EST-01: 22 · CON-04c: 16 · EST-02: 21 · COM-08c: 15 · CON-04d: 16 · EST-03: 16
 - Con migración (tras despliegue): INV-01: 14 · INV-02: 16 · MAE-05: 10 · INV-03: 14 · IOT-01: 11 · PRD-01: 15 · PRD-02: 10 · IOT-02: 15 · PRD-03: 12 · PRD-04: 11 · IOT-04: 13 · COM-01: 11 · CMP-01: 17 · CMP-02a: 19 · IOT-05: 17 · COM-03a: 13 · IOT-06: 37 · CMP-02b: 21 · COM-03b: 14 · IOT-07: 11 · COM-04a: 18 · USR-11: 15 · CMP-03: 31 · COM-04b: 16 · CON-02: 16 · COM-04c: 14 · COM-05a1: 10 · CMP-04: 44 · COM-05a2: 14 · COM-05b: 22 · COM-06a: 15 · CMP-05: 24 · PRD-05: 28 · CMP-06: 27 · COM-06b: 14 · COM-07a: 19 · COM-07b: 17 · COM-08a: 18 · CMP-07: 15 · COM-08b: 16 · USR-07: 41 · CON-05: 28 · IOT-08a: 20 · IOT-08b: 26
 

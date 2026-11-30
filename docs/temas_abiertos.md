@@ -1218,3 +1218,14 @@ Ya corregido en `docs/casos_de_uso/iot/mantenimiento_manual.md` («Correcciones 
 6. **El archivo de la decisión se llama `docs/decisiones/D-01-qa.md`**, no `docs/decisiones/D-NN-qa.md` como dicen la cabecera del informe y las tareas QA. Decidir si se corrige el nombre citado o el del archivo.
 7. **Pruebas nombradas `test_qa04_…`** mientras D-NN-qa no tenga número en `main`; al asignarse, decidir si se renombran (regla «Nombres» de `pruebas.md`).
 8. **El `--parallel` local se cae al mostrar un fallo** si falta `tblib` en el entorno de quien corre (está en `requirements.txt`, `tblib==3.2.2`): el corredor no puede serializar el traceback. No es un cambio del repositorio; se arregla con `pip install -r requirements.txt`.
+
+## DAT-03 (procesos automáticos en la demo; 30/11/2026): lo que se implementó distinto de lo escrito
+
+1. **CON-04d en `estado_demo`.** La pieza buscaba `registrar_asiento_automatico` en `comercial/servicios/resoluciones.py` y siempre decía «no está (la resolución sí)», aunque CON-04d ya está en `main` (la multa asienta con `asientos_comerciales.asentar_multa_de_resolucion`). Se corrigió, con las pruebas, por decisión del estudiante; sigue siendo una heurística de texto: si cambia el nombre del servicio hay que actualizarla.
+2. **Correo a agronomo2.** El pedido de la sección 16 manda correo a proveedor3 (invitación y acuse), pero a agronomo2 le llega una notificación dentro del sistema («Pedido … cubierto»), no un correo. La guía lo dice así.
+3. **Costo de LS-2: 4800,00** (120 por planta, igual que LS-1 y LN-2). Al cosechar, el costo pasa a la partida y `costo_acumulado` del lote queda en 0,00.
+4. **Pruebas existentes que cambiaron** (ninguna se debilitó): `test_carga_lotes` (los tres lotes de la sección 12 y LS-2 aparte), `test_comando` y `test_carga_base` (de 14 a 16 secciones) y `test_estado_demo` (de 6 a 8 escenas y CON-04d «está»).
+5. **La carga de la sección 16 usa `settings.URL_DEL_SITIO`** (como el paso 63): sin ella el enlace queda relativo y la invitación al proveedor no sale.
+6. **Sin verificar:** la fecha exacta del vencimiento del pago (paso 30), el texto y la fecha del aviso de entrega atrasada (paso 50) y la revisión IoT con Node-RED; la guía los marca «a verificar en vivo».
+7. **Pasos sin escena precargada:** 5, 27, 30, 33, 35 y 50 (el 35 por decisión del estudiante: reservaría stock de LS-1 y dejaría una cosecha pendiente en Sur). El motivo de cada uno está en el «Cierre» de DAT-03.
+8. **Heredados de DAT-02, vigentes:** `pactar_suministro` no recibe `hoy` (la carga tiene que correr el mismo día que se calcula HOY) y la decisión de la demo sigue en `D-01-demo.md` (la asignación del número real es del cierre de DAT-01).
