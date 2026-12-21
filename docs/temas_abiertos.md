@@ -1254,3 +1254,9 @@ Copiado el 21/12/2026 del «Cierre» de la tarea, que no se había volcado al me
 6. **Avatar:** las cuentas vinculadas (menú de cuenta, Mi perfil y ficha de usuario) siguen con la sigla del rol; la tarea no las nombraba.
 7. «Ingresá una cantidad válida.» de `inventario/unidades.py` se reemplaza solo en `cotizaciones.py`; `inventario` no se tocó.
 8. **Pendientes que no entraban:** Concretar transición sigue con el planificado en `placeholder` (UX-33 nombra solo la siembra); en Monitoreo, dos sensores del mismo tipo y sector se ven iguales (el identificador está en el `title`).
+
+## UI-11 (ventanas fuera de `<main>`; 21/12/2026): lo que se implementó distinto de lo escrito
+
+1. **Eran tres plantillas, no dos.** El control de las fuentes encontró también `core/mi_perfil.html`: el `<template data-encuadre>` del editor de foto estaba en `contenido`. Se movió al bloque `ventanas` (paso 4 de la tarea); `encuadre_foto.js` lo busca en todo el documento y no se tocó.
+2. **El control de la red es el sexto**, no el quinto: UI-05 ya había sumado el de `data-rotulo` a `CONTROLES_DE_ACCESIBILIDAD`.
+3. **El control de las fuentes no lee un `{% include %}` con nombre variable** (la ventana del Monitoreo de IoT, `plantilla_de_ventana`): esa la cubre la red de pantallas.

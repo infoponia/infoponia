@@ -14,6 +14,15 @@
 # UI-03 (D-109 punto 8) suma cuatro controles de accesibilidad que leen el HTML de cada pantalla: toda `<th>` con texto, ningún `<a>`
 # con `aria-pressed`, todo campo con etiqueta y títulos sin saltos de nivel después del `h1` (`_LectorDeAccesibilidad`).
 #
+# UI-11 (D-01-ui; `.claude/rules/interfaz.md`, «Ventanas») suma el quinto control de la red y uno de fuentes: una ventana no puede estar
+# dentro de `<main>`, porque `abrirVentana` vuelve inertes `header`, `aside`, `main` y `footer` y una ventana adentro no se puede tocar.
+# - En la red: ningún elemento con `data-ventana`, ni con `id` que empiece con `ventana-`, dentro de `<main>` (`VENTANA_EN_MAIN`); el
+#   mensaje nombra la pantalla y el elemento. Lee el HTML tal como llega, así que ve también lo que va dentro de un `<template>`.
+# - En las fuentes (`ventanas_en_el_bloque_contenido`): ninguna plantilla de pantalla (con `{% block contenido %}`) tiene `data-ventana`,
+#   `id="ventana-…"` ni un `{% include %}` de una plantilla `_ventana…` dentro de ese bloque. Cubre lo que la red no ve con GET (la ventana
+#   de variedades aparece después de un POST). Lee el bloque con el analizador de plantillas de Django, no con expresiones regulares.
+#   No mira las parciales que devuelve HTMX (no tienen bloque `contenido`) ni un `include` con nombre variable: esas las cubre la red.
+#
 # Variables de entorno para revisar la red (no cambian lo que la prueba exige):
 # - `RED_PANTALLAS_ESCRIBIR=1`: escribe la línea de base con lo que ve.
 # - `RED_PANTALLAS_DIAS=N`: corre la carga y el recorrido con «hoy» corrido N días (todo el sistema toma la fecha de
@@ -41,6 +50,9 @@ from django.conf import settings
 from django.contrib.messages.storage.cookie import CookieStorage
 from django.core.signals import got_request_exception
 from django.db import transaction
+from django.template import engines
+from django.template.base import TextNode
+from django.template.loader_tags import BlockNode, IncludeNode
 from django.test import Client, SimpleTestCase, TestCase
 from django.urls import Resolver404, URLResolver, get_resolver, resolve, reverse
 from django.utils import timezone
@@ -133,7 +145,11 @@ CAMPO_SIN_ETIQUETA = "campo sin etiqueta"
 SALTO_DE_TITULO = "salto de título"
 # UI-05 (UX-02; D-109): las tablas de lista que se apilan como tarjetas en el celular (`.tabla-apilable`) llevan `data-rotulo` en cada celda.
 CELDA_SIN_ROTULO = "celda sin rótulo"
-CONTROLES_DE_ACCESIBILIDAD = (TH_SIN_TEXTO, ENLACE_CON_ARIA_PRESSED, CAMPO_SIN_ETIQUETA, SALTO_DE_TITULO, CELDA_SIN_ROTULO)
+# UI-11 (D-01-ui): una ventana (`data-ventana` o `id="ventana-…"`) dentro de `<main>` queda inerte con el fondo y no se puede tocar.
+VENTANA_EN_MAIN = "ventana dentro de main"
+CONTROLES_DE_ACCESIBILIDAD = (
+    TH_SIN_TEXTO, ENLACE_CON_ARIA_PRESSED, CAMPO_SIN_ETIQUETA, SALTO_DE_TITULO, CELDA_SIN_ROTULO, VENTANA_EN_MAIN,
+)
 # No es un control: marca las páginas que tienen una `.tabla-apilable`, para que la prueba de UI-05 no pase sin revisar ninguna.
 TABLAS_APILABLES = "tablas apilables"
 # El encabezado de la columna de acciones: su celda no lleva rótulo (la tarjeta la pone al final, sin «rótulo:»).
@@ -175,6 +191,20 @@ class _LectorDeAccesibilidad(HTMLParser):
         # Tablas (UI-05): una por cada `<table>` abierta; cada una lleva si es apilable, el texto de sus `<th>`, en qué parte va
         # (`thead` o `tbody`) y en qué columna está la fila actual.
         self._tablas = []
+        # UI-11: cuántos `<main>` hay abiertos; una ventana adentro de uno es un problema.
+        self._main = 0
+
+    def _ventana_en_main(self, etiqueta, atributos):
+        """UI-11: dentro de `<main>`, anota el elemento con `data-ventana` o con un `id` que empieza con «ventana-»."""
+        if etiqueta == "main":
+            self._main += 1
+            return
+        if not self._main:
+            return
+        if "data-ventana" in atributos:
+            self.problemas[VENTANA_EN_MAIN].append(f"<{etiqueta}> con data-ventana")
+        elif (atributos.get("id") or "").startswith("ventana-"):
+            self.problemas[VENTANA_EN_MAIN].append(f"<{etiqueta}> con id=\"{atributos['id']}\"")
 
     def _tabla_abre(self, etiqueta, atributos):
         """UI-05: sigue las tablas para comprobar el `data-rotulo` de cada `<td>` de una `.tabla-apilable`."""
@@ -213,6 +243,7 @@ class _LectorDeAccesibilidad(HTMLParser):
     def handle_starttag(self, etiqueta, atributos):
         atributos = dict(atributos)
         self._tabla_abre(etiqueta, atributos)
+        self._ventana_en_main(etiqueta, atributos)
         if etiqueta in ("script", "style"):
             self._oculto += 1
         elif etiqueta == "tr":
@@ -246,6 +277,8 @@ class _LectorDeAccesibilidad(HTMLParser):
             self._en_titulo = True
 
     def handle_endtag(self, etiqueta):
+        if etiqueta == "main" and self._main:
+            self._main -= 1
         if etiqueta == "table" and self._tablas:
             self._tablas.pop()
         elif etiqueta in ("thead", "tbody", "tfoot") and self._tablas:
@@ -308,6 +341,39 @@ def problemas_de_accesibilidad(html):
     lector.feed(html)
     lector.close()
     return {control: sorted({_sin_digitos(p) for p in problemas}) for control, problemas in lector.problemas.items()}
+
+
+def ventanas_en_el_bloque_contenido(texto):
+    """UI-11: lo que una plantilla de pantalla tiene de ventana dentro de su `{% block contenido %}`, leído con el analizador de plantillas de
+    Django (los `BlockNode` y sus nodos, también dentro de `{% if %}`, `{% for %}` y bloques anidados).
+
+    Devuelve ``None`` si la plantilla no tiene bloque `contenido` (una parcial de HTMX, que no se mira) o la lista de hallazgos, vacía si está bien:
+    un `data-ventana`, un `id="ventana-…"` o un `{% include %}` con nombre literal que empieza con `_ventana`."""
+
+    def nodos(lista):
+        for nodo in lista:
+            yield nodo
+            for atributo in getattr(nodo, "child_nodelists", ()):
+                yield from nodos(getattr(nodo, atributo, None) or [])
+
+    plantilla = engines["django"].engine.from_string(texto)
+    bloques = [n for n in nodos(plantilla.nodelist) if isinstance(n, BlockNode) and n.name == "contenido"]
+    if not bloques:
+        return None
+    hallazgos = []
+    for bloque in bloques:
+        for nodo in nodos(bloque.nodelist):
+            if isinstance(nodo, TextNode):
+                encontrado = re.search(r'data-ventana\b|\bid="ventana-', nodo.s)
+                if encontrado:
+                    linea = nodo.token.lineno + nodo.s.count("\n", 0, encontrado.start())
+                    hallazgos.append(f"línea {linea}: {encontrado.group(0)}")
+            elif isinstance(nodo, IncludeNode):
+                # Un nombre literal queda como `str` en `FilterExpression.var`; uno variable, como `Variable` (no se puede leer).
+                nombre = getattr(nodo.template, "var", None)
+                if isinstance(nombre, str) and nombre.rsplit("/", 1)[-1].startswith("_ventana"):
+                    hallazgos.append(f"línea {nodo.token.lineno}: include de {nombre}")
+    return hallazgos
 
 
 def ruta_interna(href):
@@ -576,6 +642,14 @@ class RedDePantallasTests(PlanDeCuentasMixin, ConDatosDeInventario, TestCase):
         lineas = self._inventario_de(CELDA_SIN_ROTULO)
         self.assertEqual(lineas, [], "Celdas de una `.tabla-apilable` sin su `data-rotulo`:\n" + "\n".join(lineas))
 
+    # ---- ventanas fuera de <main> (UI-11; D-01-ui) ----
+
+    def test_ui11_ninguna_ventana_esta_dentro_de_main(self):
+        """UI-11 (interfaz.md, «Ventanas»): ningún elemento con `data-ventana`, ni con `id` que empiece con «ventana-», está dentro de
+        `<main>`: `abrirVentana` lo volvería inerte junto con el fondo y no se podría tocar."""
+        lineas = self._inventario_de(VENTANA_EN_MAIN)
+        self.assertEqual(lineas, [], "Ventanas dentro de <main> (cuentas · ruta · elemento):\n" + "\n".join(lineas))
+
 
 class ControlesDeAccesibilidadTests(SimpleTestCase):
     """UI-03 paso 1: cada control de accesibilidad de la red detecta su caso y deja pasar el correcto (con HTML de ejemplo)."""
@@ -652,6 +726,55 @@ class ControlDeRotulosTests(SimpleTestCase):
         libro = self.tabla("<tr><td>Ana</td><td>2</td><td></td></tr>", clase="data-table libro")
         self.assertEqual(problemas_de_accesibilidad(libro)[CELDA_SIN_ROTULO], [])
         self.assertEqual(problemas_de_accesibilidad(libro)[TABLAS_APILABLES], [])
+
+
+class ControlDeVentanasTests(SimpleTestCase):
+    """UI-11 pasos 3 y 4: cada control de ventanas detecta su caso con una plantilla o un HTML de ejemplo mal armado y deja pasar el correcto."""
+
+    def test_ui11_la_red_detecta_una_ventana_dentro_de_main(self):
+        """Paso 3: `data-ventana` o `id="ventana-…"` dentro de `<main>` es un problema; los mismos elementos después de `</main>` no."""
+        self.assertEqual(
+            problemas_de_accesibilidad('<main><div id="ventana-confirmar"></div></main>')[VENTANA_EN_MAIN],
+            ['<div> con id="ventana-confirmar"'],
+        )
+        self.assertEqual(
+            problemas_de_accesibilidad('<main><form><div class="ov" data-ventana></div></form></main>')[VENTANA_EN_MAIN],
+            ["<div> con data-ventana"],
+        )
+        self.assertEqual(
+            problemas_de_accesibilidad('<main><template data-encuadre><div data-ventana></div></template></main>')[VENTANA_EN_MAIN],
+            ["<div> con data-ventana"],
+        )
+        bien = '<header></header><main><p>Hola</p></main><div id="ventana-confirmar"></div><div class="ov" data-ventana></div>'
+        self.assertEqual(problemas_de_accesibilidad(bien)[VENTANA_EN_MAIN], [])
+
+    def test_ui11_las_fuentes_detectan_una_ventana_en_el_bloque_contenido(self):
+        """Paso 4: `data-ventana`, `id="ventana-…"` y un `include` de `_ventana…` dentro de `contenido` son hallazgos, también dentro de un
+        `{% if %}`, de un `{% for %}` y de un bloque anidado."""
+        marco = '{% extends "core/base_con_sesion.html" %}{% block contenido %}<p>x</p>\n@@{% endblock %}'
+        malas = {
+            "data-ventana": '<div class="ov" data-ventana></div>',
+            "id ventana-": '<div id="ventana-confirmar"></div>',
+            "include _ventana": '{% include "core/_ventana_vincular.html" %}',
+            "dentro de un if": '{% if x %}<div data-ventana></div>{% endif %}',
+            "dentro de un for": '{% for a in b %}<div id="ventana-{{ a }}"></div>{% endfor %}',
+            "bloque anidado": '{% block interno %}<div data-ventana></div>{% endblock %}',
+        }
+        for nombre, fragmento in malas.items():
+            with self.subTest(nombre):
+                hallazgos = ventanas_en_el_bloque_contenido(marco.replace("@@", fragmento))
+                self.assertEqual(len(hallazgos), 1, hallazgos)
+
+    def test_ui11_las_fuentes_dejan_pasar_lo_correcto(self):
+        """Paso 4: una ventana en `{% block ventanas %}`, una parcial sin bloque `contenido` y un `include` con otro nombre no son hallazgos."""
+        bien = (
+            '{% extends "core/base_con_sesion.html" %}{% block contenido %}<p>x</p><div id="ventanas-no">'
+            '{% include "core/_menu_entradas.html" %}{% endblock %}'
+            '{% block ventanas %}<div id="ventana-confirmar"></div><div class="ov" data-ventana></div>'
+            '{% include "core/_ventana_vincular.html" %}{% endblock %}'
+        )
+        self.assertEqual(ventanas_en_el_bloque_contenido(bien), [])
+        self.assertIsNone(ventanas_en_el_bloque_contenido('<div class="ov" data-ventana></div>'))  # parcial de HTMX: no se mira
 
 
 def _apps_propias():
@@ -762,6 +885,23 @@ class EscaneoDeFuentesTests(SimpleTestCase):
                     linea = texto.count("\n", 0, etiqueta.start()) + 1
                     hallazgos.append(f"{plantilla.resolve().relative_to(base).as_posix()}:{linea} · {etiqueta.group(0)[:120]}")
         self.assertEqual(hallazgos, [], "Enlaces con aria-pressed en plantillas:\n" + "\n".join(hallazgos))
+
+    def test_ui11_ninguna_plantilla_tiene_una_ventana_en_el_bloque_contenido(self):
+        """UI-11 (interfaz.md, «Ventanas»): ninguna plantilla de pantalla (con `{% block contenido %}`) tiene una ventana dentro de ese
+        bloque. Cubre lo que la red no ve con GET, como la ventana de variedades, que aparece después de un POST. Las parciales de HTMX
+        (sin `contenido`) no se miran: se insertan en un contenedor que este mismo control obliga a estar fuera de `<main>`."""
+        plantillas = [p for app in _apps_propias() for p in app.glob("templates/**/*.html")]
+        self.assertGreater(len(plantillas), 100)  # que la prueba no pase sin revisar nada
+        base = Path(settings.BASE_DIR).resolve()
+        hallazgos, revisadas = [], 0
+        for plantilla in plantillas:
+            encontrados = ventanas_en_el_bloque_contenido(plantilla.read_text(encoding="utf-8"))
+            if encontrados is None:
+                continue
+            revisadas += 1
+            hallazgos += [f"{plantilla.resolve().relative_to(base).as_posix()} · {h}" for h in encontrados]
+        self.assertGreater(revisadas, 100)  # que el control no pase sin revisar pantallas
+        self.assertEqual(hallazgos, [], "Ventanas dentro del bloque contenido (pasalas a {% block ventanas %}):\n" + "\n".join(hallazgos))
 
     def test_ui02_los_mensajes_de_las_vistas_no_tienen_codigos_internos(self):
         """Los avisos `messages.success/info/warning/error(…)` de los archivos de Python de las apps (sin pruebas ni migraciones)."""

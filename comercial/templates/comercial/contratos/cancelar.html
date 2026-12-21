@@ -15,7 +15,6 @@ entrega en curso (4a) o una venta que ya no se puede cancelar, avisa y no deja s
   <div class="acts-fila" style="margin-top:12px"><a class="btn btn-ghost" href="{% url 'comercial:compra_venta' datos.venta.pk %}">Volver a la compra-venta</a></div>
   {% else %}
   <p class="muted" style="margin:0 0 12px">Cancelar libera todo lo reservado para esta venta: lo ya cosechado entra a la cámara y queda disponible para otros contratos. Las cosechas y las entregas pendientes se cancelan y se avisa a quienes las tenían.</p>
-  <div id="ventana-confirmar"></div>
   <form method="post" action="{% url 'comercial:compra_venta_cancelar_revisar' datos.venta.pk %}" novalidate>
     {% csrf_token %}
     <input type="hidden" name="huella" value="{{ datos.huella }}">
@@ -90,4 +89,9 @@ entrega en curso (4a) o una venta que ya no se puede cancelar, avisa y no deja s
   </form>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block ventanas %}
+{# UI-11 (interfaz.md, «Ventanas»): el contenedor de la ventana del resumen va fuera de <main>, que abrirVentana vuelve inerte. #}
+{% if not datos.bloqueo %}<div id="ventana-confirmar"></div>{% endif %}
 {% endblock %}

@@ -661,6 +661,17 @@ class EnviosEnCursoTests(TestCase):
         self.assertIn('elemento.addEventListener("htmx:afterRequest"', codigo)
         self.assertIn("data-sin-envio-en-curso", codigo)
 
+    def test_ui11_infoponia_js_deshabilita_tambien_los_botones_que_apuntan_al_formulario_con_form(self):
+        """UI-11 (D-29, «Envíos en curso»): las ventanas van fuera del ``<form>`` y sus botones lo envían con ``form=``. ``form.querySelectorAll``
+        solo ve los de adentro, así que el otro botón de la ventana (por ejemplo «Volver a revisar» mientras se guarda con «Guardar igual»)
+        quedaba habilitado. Los botones de envío se buscan con ``form.elements``, que trae también a los asociados con el atributo ``form``.
+        El comportamiento es JavaScript y se verifica a mano; acá, que el código esté y que no quede la búsqueda vieja."""
+        with open("core/static/core/js/infoponia.js", encoding="utf-8") as archivo:
+            codigo = archivo.read()
+        self.assertIn("form.elements", codigo)
+        self.assertNotIn("form.querySelectorAll(BOTONES_DE_ENVIO)", codigo)
+        self.assertNotIn("form.querySelector(BOTONES_DE_ENVIO)", codigo)
+
     def test_d29_el_indicador_gira_y_con_reducir_movimiento_queda_quieto(self):
         """D-29: el indicador de envío en curso es un anillo con un tramo de color que gira; con
         prefers-reduced-motion no se anima. El bloque de «reducir movimiento» va después de la regla base: con la
