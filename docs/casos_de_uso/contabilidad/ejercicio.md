@@ -6,6 +6,8 @@ Copia para el repo de CON-INI-EJE (nuevo, 26/11/2026, tarea CON-05), CON-ABR-EJE
 **El código va en la app `contabilidad`** (D-37, nivel 2); archivos de pruebas bajo `contabilidad/tests/`. Si este archivo y el
 documento de Drive no coinciden, avisá: no elijas en silencio. Pruebas: `test_regla_<n>_<que_espera>` y `test_post_<letra>_<que_espera>`.
 
+**Actualización del 17/12/2026 (D-01-ui, ronda «Rediseño 1»):** la regla 4 de CON-CRR-EJE suma, en el resumen, la fecha en que el ejercicio se cerraría solo (`pendientes_CU`, «CON-CRR-EJE · Cerrar Ejercicio Contable: el resumen dice cuándo se cierra solo»). Así el Contador sabe que puede seguir registrando asientos atrasados hasta esa fecha. En pantalla, el cierre pasa a una ventana.
+
 ---
 
 ## **Caso de uso CON-INI-EJE: Iniciar Ejercicio Contable**
@@ -246,7 +248,7 @@ c. Se creó un log de auditoría con usuario, rol, fecha, hora, identificador de
 1.  Solo se cierra un ejercicio «en cierre». El ejercicio «abierto» no se cierra a mano: pasa a «en cierre» solo, con CON-ABR-EJE. (H1/H2)
 2.  El cierre es definitivo: no hay reapertura. Un ejercicio cerrado no recibe asientos: los que caerían en su rango van al ejercicio abierto (H10).
 3.  No hay asientos de cierre ni refundición de resultados. El libro de gestión calcula los saldos: las cuentas de resultado solo del ejercicio elegido y las patrimoniales acumuladas. La refundición es mejora futura. (H2.3)
-4.  El cierre no tiene verificaciones que lo bloqueen. Antes de confirmar, el Sistema muestra un resumen del ejercicio (rango, cantidad de asientos, total del Debe y del Haber), avisa que el cierre no se puede deshacer y pide confirmación (C9).
+4.  El cierre no tiene verificaciones que lo bloqueen. Antes de confirmar, el Sistema muestra un resumen del ejercicio (rango, cantidad de asientos, total del Debe y del Haber) y la fecha en que el ejercicio se cerraría solo si nadie lo cierra: la fecha de fin del ejercicio abierto, cuando CON-ABR-EJE cierra solo el que sigue «en cierre» (postcondición d de CON-ABR-EJE). Texto: «Si no lo cerrás, se cierra solo el {fecha}.», por ejemplo «… el 30/11/2028.». Después avisa que el cierre no se puede deshacer y pide confirmación (C9). (Fecha agregada por D-01-ui.)
 5.  Lo ejecuta el Contador; el Gerente solo si no hay un Contador activo. (X3, H2.1)
 
 ---

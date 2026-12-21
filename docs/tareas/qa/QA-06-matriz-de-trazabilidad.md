@@ -1,12 +1,12 @@
 # QA-06 · Matriz de trazabilidad: casos de uso, reglas y extensiones contra pruebas
 
-Estado: hecha, falta PR y revisión a mano | App: core (un comando de gestión) y docs | Rama: feature/qa-06-matriz-de-trazabilidad | Ronda: «QA 1» (D-NN-qa)
+Estado: hecha, falta PR y revisión a mano | App: core (un comando de gestión) y docs | Rama: feature/qa-06-matriz-de-trazabilidad | Ronda: «QA 1» (D-01-qa)
 
 Depende de: — (ninguna). Conviene después de QA-05.
 
 Una tarea es un bloque funcional (D-44): se hace de corrido en una sesión y un PR. Aprobado el plan, no pidas permiso paso por paso. Si algo que necesitás no está en «Leer», frená (L9).
 
-**Aclaración de numeración.** El informe llama «QA-06» a dos cosas. Acá es **la matriz de trazabilidad (H-09)**; la prueba de carrera por servicio (H-12) es **QA-08** (D-NN-qa, punto 1).
+**Aclaración de numeración.** El informe llama «QA-06» a dos cosas. Acá es **la matriz de trazabilidad (H-09)**; la prueba de carrera por servicio (H-12) es **QA-08** (D-01-qa, punto 1).
 
 **Qué resuelve.** Hallazgo H-09. Hoy se sabe por el nombre de las pruebas (`test_ext_<n><letra>`) que 365 de 432 extensiones (84 %) tienen prueba; 33 de las 67 restantes no aparecen en ningún lado, pero de 10 revisadas a mano, 3 estaban cubiertas con otro nombre. No se sabe cuántas faltan de verdad. Esta tarea arma una matriz que lo muestre y deja la lista corta para revisar a mano.
 
@@ -16,7 +16,7 @@ Ninguno: herramienta de calidad.
 
 ## Leer
 
-- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (H-09 y criterio C1) y D-NN-qa (punto 1).
+- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (H-09 y criterio C1) y D-01-qa (punto 1).
 - Reglas: .claude/rules/pruebas.md («Nombres»: las pruebas llevan un docstring con la fuente exacta, caso de uso y regla o extensión).
 - Código a leer: un caso de uso extendido de cada app en `docs/casos_de_uso/<app>/` para ver cómo se escriben las reglas y las extensiones; unos diez archivos de pruebas de distintas apps para ver cómo citan la fuente en el docstring; `core/management/commands/` para el estilo de los comandos.
 

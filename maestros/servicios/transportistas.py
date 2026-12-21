@@ -108,7 +108,7 @@ def candidatos(actor, invernadero_id):
     """
     _exigir_gerente(actor, "modificar")
     invernadero = _invernadero_para_consultar(invernadero_id)
-    # El orden lo hace la base, con la colación ICU ``es-x-icu`` (``core.orden.por_texto``; QA-02b, D-NN-qa punto 4): ordenar
+    # El orden lo hace la base, con la colación ICU ``es-x-icu`` (``core.orden.por_texto``; QA-02b, D-01-qa punto 4): ordenar
     # en Python mandaría «Álvarez» después de «Sosa» y el orden ``C.UTF-8`` de Neon, también. Sin invernadero primero (nulos
     # primero), después por invernadero y por apellido y nombre.
     cuentas = (

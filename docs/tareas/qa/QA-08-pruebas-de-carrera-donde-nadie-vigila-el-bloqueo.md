@@ -1,12 +1,12 @@
 # QA-08 · Pruebas de carrera donde ninguna prueba nota que falte un bloqueo de fila
 
-Estado: **bloqueada** (falta la lista por archivo; ver «Paso 0») | App: produccion, iot, comercial, compras, inventario (solo pruebas) | Rama: feature/qa-08-<app>-pruebas-de-carrera | Ronda: «QA 1» (D-NN-qa)
+Estado: **bloqueada** (falta la lista por archivo; ver «Paso 0») | App: produccion, iot, comercial, compras, inventario (solo pruebas) | Rama: feature/qa-08-<app>-pruebas-de-carrera | Ronda: «QA 1» (D-01-qa)
 
 Depende de: — (conviene tras QA-05). **Se hace una app por PR** (QA-08a produccion, QA-08b iot, QA-08c comercial, QA-08d el resto): 347 llamadas a `select_for_update` en 73 archivos no entran en una sesión.
 
 Una tarea es un bloque funcional (D-44): se hace de corrido en una sesión y un PR. Aprobado el plan, no pidas permiso paso por paso. Si algo que necesitás no está en «Leer», frená (L9).
 
-**Aclaración de numeración.** El informe la llama «QA-06» y «H-12» (que no figura en su tabla de hallazgos). Acá es **QA-08** (D-NN-qa, punto 1).
+**Aclaración de numeración.** El informe la llama «QA-06» y «H-12» (que no figura en su tabla de hallazgos). Acá es **QA-08** (D-01-qa, punto 1).
 
 **Qué resuelve.** Hallazgo H-12. El informe quitó, archivo por archivo, el `select_for_update` de los 73 archivos que lo usan y corrió las pruebas de concurrencia de cada app:
 
@@ -30,10 +30,10 @@ Los de los servicios que mueven stock o saldos (se fija en el Paso 0).
 
 ## Leer
 
-- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` («Bloqueos de fila») y D-NN-qa (puntos 1 y 9).
+- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` («Bloqueos de fila») y D-01-qa (puntos 1 y 9).
 - Patrones: `docs/patrones/bloqueos.md` y `docs/patrones/stock.md`.
 - Pruebas a imitar: una de concurrencia de cada app (por ejemplo `iot/tests/test_mantenimiento_manual_concurrencia.py` y las de `inventario` y `compras`): dos hilos, `TransactionTestCase`, `@tag("concurrencia")`.
-- Reglas: .claude/rules/pruebas.md (etiquetas; **excepción para esta tarea:** podés quitar `select_for_update` en el árbol de trabajo para demostrar que la prueba falla, con el permiso expreso del estudiante en D-NN-qa punto 9).
+- Reglas: .claude/rules/pruebas.md (etiquetas; **excepción para esta tarea:** podés quitar `select_for_update` en el árbol de trabajo para demostrar que la prueba falla, con el permiso expreso del estudiante en D-01-qa punto 9).
 
 ## Límites
 

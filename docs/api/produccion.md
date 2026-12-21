@@ -25,7 +25,7 @@ Códigos propios: `orden_no_pendiente`, `sin_capataz_activo`, `variedad_incompat
 
 ### `cancelar_orden_incluida`
 
-Para un CU de otra tarea que **incluye** la cancelación de una orden (PROD-PNF-FDS de PRD-04 y, desde la ronda «IoT 1», la cancelación del mantenimiento automático y la regla 8 de IOT-MOD-HDW, en IOT-07; D-73). Corre en la transacción del llamador y **no audita ni notifica por su cuenta**:
+Para un CU de otra tarea que **incluye** la cancelación de una orden (PROD-PNR-FDS de PRD-04 y, desde la ronda «IoT 1», la cancelación del mantenimiento automático y la regla 8 de IOT-MOD-HDW, en IOT-07; D-73). Corre en la transacción del llamador y **no audita ni notifica por su cuenta**:
 
 - `actor`: quien actúa en el CU que incluye, o `None` si actúa InfoPonia.
 - Cancela solo órdenes «a realizar»; si la orden ya no lo está, lanza `orden_no_pendiente` (el llamador decide).

@@ -735,3 +735,12 @@ Los mismos de `siembra.md`; PRD-02 solo agrega el tipo de alerta `produccion_mer
 
 `produccion/tests/test_prod_pnf_trn.py`, `test_prod_cnc_trn.py`, `test_mermas_nucleo.py`, `test_transiciones_concurrencia.py` (`@tag("concurrencia")`: dos planificaciones sobre el mismo lote; concretar contra cancelar; concretar contra una merma que cambia la cantidad, 13c; concretar dos veces). Una por regla y por postcondición, `test_regla_<n>…` / `test_post_<letra>…`.
 La condición 2 de plantas comprometidas se prueba **llamando a la función directamente** (con una orden ajena «a realizar»), porque desde CNC-TRN no se dispara.
+
+## Actualización del 17/12/2026: la alerta de plantas comprometidas se reevalúa (MD-114, D-01-ui, PRD-06)
+
+Postcondición nueva de PROD-CNC-TRN (Concretar Transición), sin cambiar las demás: después de concretar la transición (cambian las plantas del lote y deja de estar «a realizar»), el Sistema reevaluó la alerta de plantas comprometidas de cada lote
+afectado. Si ya no se cumple ninguna de las dos condiciones de la regla 15 de 8.8, la alerta quedó resuelta; si se sigue cumpliendo alguna,
+la alerta (a lo sumo una activa por lote) quedó activa con su descripción al día. Ningún usuario la resuelve. Fuente: `pendientes_CU`,
+«PROD-REG-MRM · Registrar Merma: alertas de plantas comprometidas y de umbral que se resuelven solas», punto 3; `docs/modelo/maestros.md`,
+«Alertas de la merma (MD-114)». Esta sección **todavía no está en «CU extendidos»** de Drive: hay que pasarla.
+

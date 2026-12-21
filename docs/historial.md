@@ -10,6 +10,7 @@ Hasta el 17/11/2026 (tarea AUD-CNS-REG) este contenido estaba en `docs/estado.md
 
 ## Hecho
 
+- 30/11/2026 · UI-04 (D-109, tanda 2b; UX-06, UX-14, UX-16 a UX-20, UX-22, UX-25, UX-29, UX-31 a UX-34 y UX-36; sin modelos, migraciones ni dependencias; PR #124): «Perfil familiar: Hoja verde» (filtro `perfil_legible` en `maestros/templatetags/formato_maestros.py`) y equipos de IoT por tipo y sector; un solo ancho en el Panel de control y «Operás como **Rol**.» sin «con la cuenta …»; «Quitar» como `btn btn-danger btn-sm`, placeholders cortos con el `aria-label` completo, ícono `card` para Pagos, códigos sin cortar y menú «Más» en Órdenes, «Ver resumen» primario hasta que hay resumen (12 formularios) y ayuda «Vacío: N (lo planificado)» en Concretar siembra; filtro `iniciales` y `_avatar.html`; «usted» en los 18 correos de `comercial`, en asuntos de siete servicios y en los portales; `|pesos` en los comprobantes y en el pago; `core/_paginacion.html` en las 13 paginaciones. Pruebas: 11.935 OK (con la red de pantallas, sin cambiar su línea de base); nuevas `test_ui04_avatar`, `test_formato_maestros`, `test_trato_usted`, `test_paginacion_comun` y `test_recorrido_textos_y_detalles`. Revisión a mano pendiente (19 pasos). Entrada agregada el 21/12/2026 desde el «Cierre» de la tarea, que no se había volcado al mergear.
 - Hito 0: proyecto Django mínimo corriendo en local; repositorio `infoponia/infoponia` con main
   protegida (PR obligatoria con una aprobación); despliegue automático en Render desde main;
   base de producción en Neon.

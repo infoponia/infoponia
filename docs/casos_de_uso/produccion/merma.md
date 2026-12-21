@@ -5,6 +5,8 @@ Cotejado con pendientes_CU y con pendientes_MD hasta MD-96 y con el glosario del
 
 Si este archivo y el documento de Drive no coinciden, avisá: no elijas en silencio.
 
+**Actualización del 17/12/2026 (D-01-ui, ronda «Rediseño 1»):** las dos alertas de la merma se resuelven solas (hallazgo 17 del rediseño; `pendientes_CU`, «PROD-REG-MRM · Registrar Merma: alertas de plantas comprometidas y de umbral que se resuelven solas»; MD-114). Cambian las postcondiciones k y l y las extensiones 10a y 10b. Las demás operaciones que reevalúan la alerta de plantas comprometidas (Concretar, Cancelar y Modificar Cosecha, Decidir Faltante, Concretar Transición y Cancelar Orden) se agregan a sus casos de uso con el lote de documentación de PRD-06.
+
 Para nombrar las pruebas: las reglas de cada caso de uso están numeradas, así que se usa `test_regla_<numero>_<que_espera>`, y para las postcondiciones, `test_post_<letra>_<que_espera>`.
 
 ## Índice
@@ -99,9 +101,13 @@ j. Si la cantidad perdida superó el stock libre de la partida:
 - se notificó al Agrónomo y al Vendedor de cada contrato afectado.
 En ambos casos:
 k. Si la merma acumulada del lote superó por primera vez el porcentaje máximo de merma configurado, se generó una
-   alerta para el Agrónomo responsable del invernadero y para el Gerente, asociada a la merma.
+   alerta para el Agrónomo responsable del invernadero y para el Gerente, asociada a la merma. La alerta se resuelve sola
+   cuando el lote pasa a «finalizado» al quedar sin plantas; mientras el lote siga activo, sigue vigente (MD-114).
 l. Si después de la merma se cumple alguna de las condiciones de plantas comprometidas del lote, se generó una alerta
-   para el Agrónomo responsable del invernadero, asociada a la merma.
+   para el Agrónomo responsable del invernadero, asociada a la merma. Hay a lo sumo una activa por lote (alerta de estado,
+   con el lote como clave): si ya existía, no se crea otra. Se resuelve sola cuando lo reservado para cosechas ya no supera
+   la cantidad actual del lote (condición 1) o, en la condición 2, cuando la transición afectada deja de estar «a realizar»
+   o ya no planifica más plantas que las del lote. Ningún usuario la resuelve (MD-114).
 m. Se creó un log de auditoría con usuario, rol, fecha, hora e identificador de la merma, del movimiento de stock y
    del asiento contable creados.
 n. Se creó un log de auditoría con usuario, rol, fecha, hora, identificador y cambios de valor de cada lote, partida,
@@ -167,10 +173,12 @@ Extensiones (o Flujos Alternativos)
    merma en cámara).
 10a. Después de la merma, se cumple alguna de las condiciones de plantas comprometidas del lote:
 1.  El Sistema genera una alerta para el Agrónomo responsable del invernadero, indicando el lote, qué condición se
-   cumple y qué órdenes de cosecha o qué orden de transición quedaron sin cobertura.
+   cumple y qué órdenes de cosecha o qué orden de transición quedaron sin cobertura. Si el lote ya tenía esa alerta
+   activa, no crea otra (postcondición l).
 10b. La merma hace que la merma acumulada del lote supere por primera vez el porcentaje máximo de merma configurado:
 1.  El Sistema genera una alerta para el Agrónomo responsable del invernadero y para el Gerente, indicando el lote, la
-   merma acumulada y el porcentaje que representa sobre su cantidad inicial.
+   merma acumulada y el porcentaje que representa sobre su cantidad inicial. Se resuelve sola cuando el lote pasa a
+   «finalizado» (postcondición k).
 10c. En una merma en cámara, la cantidad perdida supera el stock libre de la partida:
 1.  El Sistema reduce la cantidad reservada de las líneas de cámara de la partida, en el orden de la regla “Recorte de
    reservas de cámara”, hasta que la suma reservada iguale la cantidad disponible que queda.

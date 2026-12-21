@@ -108,11 +108,15 @@ Tarea: **MAE-04**. Todo lo de este archivo se implementa, con estas decisiones d
   «logo nuevo»; se ve en el encabezado y en las pantallas sin sesión, no en los correos.
 - **Colores.** Hasta cuatro, formato `#RRGGBB`, opcionales; en orden: no se puede cargar el 2.º sin el 1.º ni el 3.º sin el 2.º
   (regla 5). El primero tiñe el sistema (D-48). **Regla 5 bis (D-110, UI-09):** cada color cumple el papel que le toca y se mide contra los
-  fondos donde aparece: 1 principal (acción y navegación: 4,5:1 contra blanco, `--background`, `--subtle` y su versión suave, y con
-  texto blanco encima), 2 marca (cuadro del encabezado, avatar sin foto y franja de los comprobantes: 4,5:1 con texto blanco), 3 acento
-  (números de paso y punto de los indicadores: 4,5:1 contra blanco y su versión suave) y 4 fondo de marca (ingreso y portales: el texto se
-  lee encima con 4,5:1). Si un color no cumple, el perfil no se guarda (regla 7) y el campo muestra `color_sin_contraste` con una
-  propuesta del mismo tono. Avisos que no impiden guardar: el color 1 parecido al rojo de error y los colores 1 y 3 casi iguales. Un
+  fondos donde aparece. **Desde D-01-ui** (17/12/2026; UI-13): 1 principal (acción: botones, enlaces, foco, pestaña activa y números de
+  paso: 4,5:1 contra `#FFFFFF`, `#FFFDF8`, `#F4F2EA` y su versión suave al 12 %, y con texto blanco encima), 2 marca (menú lateral, avatar
+  sin foto, cabecera del celular de campo y línea del membrete de los comprobantes: 4,5:1 con texto blanco encima), 3 acento (bloque del
+  título de cada pantalla: 4,5:1 con texto blanco encima) y 4 fondo de marca (ingreso y portales: `#1E2620` y `#55604F` se leen encima con
+  4,5:1). Antes (D-110): 2 era el cuadro del encabezado y la franja de los comprobantes, y 3 los números de paso y el punto de los
+  indicadores, medidos contra `--background` y `--subtle`. Si un color no cumple, el perfil no se guarda (regla 7) y el campo muestra
+  `color_sin_contraste` con una propuesta del mismo tono. Avisos que no impiden guardar: el color 1 parecido al rojo de error, los colores 1
+  y 3 casi iguales y, desde D-01-ui, los colores 2 y 3 casi iguales («Los colores 2 y 3 casi no se distinguen: el menú y el bloque del
+  título se van a ver iguales.»). Un
   color guardado antes que no cumple se muestra ajustado y se pide corregirlo al guardar. Los colores de estado, de etapa y del
   texto nunca toman un color de la organización.
 - **Nombre de la organización.** Sale del perfil (D-48); sin perfil, de `NOMBRE_ORGANIZACION`. Cambia en el encabezado, los

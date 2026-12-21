@@ -1,4 +1,4 @@
-# Pruebas generales de autorización por ruta (QA-03; hallazgo H-05 del informe QA del 27/11/2026; D-NN-qa, punto 6; SEG-13). Recorren
+# Pruebas generales de autorización por ruta (QA-03; hallazgo H-05 del informe QA del 27/11/2026; D-01-qa, punto 6; SEG-13). Recorren
 # TODAS las rutas del proyecto (menos /admin/, /static/ y /media/) sin escribir nada por vista, así que cubren también las pantallas nuevas:
 # (a) cada ruta declara sus roles con `rol_requerido`, o es pública (`login_not_required`) y figura en RUTAS_PUBLICAS, o figura en
 #     RUTAS_SIN_ROLES con su motivo (`core/tests/datos/rutas_sin_roles.py`); las listas no tienen sobrantes;
@@ -88,7 +88,7 @@ class AutorizacionDeCadaRutaTests(SimpleTestCase):
         self.assertEqual([r.patron for r in self.rutas if r.nombre is None], [])
 
     def test_qa03_cada_ruta_declara_sus_roles_o_figura_en_una_lista(self):
-        """QA-03, paso 2 (D-NN-qa, punto 6): una ruta nueva sin `@rol_requerido`, sin `login_not_required` registrada y sin motivo hace fallar."""
+        """QA-03, paso 2 (D-01-qa, punto 6): una ruta nueva sin `@rol_requerido`, sin `login_not_required` registrada y sin motivo hace fallar."""
         sin_grupo = [
             f"{r.clave} ({r.patron})"
             for r in self.rutas

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Campos" height=193 width=880 subtitle="Texto, fecha y número, con ayuda y con error" -->
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css"></head>
+<body style="margin: 0">
+<div class="ip" style="padding: 20px; background: var(--fondo-pagina)">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 760px">
+  <div class="campo"><label for="c1">Fecha pactada</label><span class="field-input" style="display: flex; align-items: center; justify-content: space-between" id="c1">lunes 14/12/2026 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg></span></div>
+  <div class="campo"><label for="c2">Descripción <span class="opc">(opcional)</span></label><input class="field-input" id="c2" value="Manchas foliares en la línea 4"></div>
+  <div class="campo"><label for="c3">Plantas perdidas</label><input class="field-input num" id="c3" value="8" aria-describedby="c3a"><span class="hint" id="c3a">Sector 1 · 68 plantas</span></div>
+  <div class="campo"><label for="c4">Cantidad</label><input class="field-input num bad" id="c4" value="240" aria-invalid="true" aria-describedby="c4e"><span class="err" id="c4e"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>La cantidad supera las plantas del lote (211). Corregí la cantidad o elegí otro lote.</span></div>
+</div>
+</div>
+</body>
+</html>

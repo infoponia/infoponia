@@ -49,7 +49,7 @@ urlpatterns = [
     # Campana de alertas y notificaciones (NOT-01, D-42): el panel (GET) y marcar como leídas las mostradas (POST).
     path("campana/", views.campana, name="campana"),
     path("campana/vista/", views.campana_vista, name="campana_vista"),
-    # Salud del servicio para Render (QA-04, D-NN-qa punto 5): la primera no toca la base; la segunda hace SELECT 1 y no se carga en Render.
+    # Salud del servicio para Render (QA-04, D-01-qa punto 5): la primera no toca la base; la segunda hace SELECT 1 y no se carga en Render.
     path("salud/", views_salud.salud, name="salud"),
     path("salud/base/", views_salud.salud_base, name="salud_base"),
 ]

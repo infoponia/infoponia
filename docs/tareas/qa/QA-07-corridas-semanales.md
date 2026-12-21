@@ -1,6 +1,6 @@
 # QA-07 · Corridas semanales en orden aleatorio y con cobertura (informativas)
 
-Estado: pendiente | App: CI | Rama: feature/qa-07-corridas-semanales | Ronda: «QA 1» (D-NN-qa)
+Estado: pendiente | App: CI | Rama: feature/qa-07-corridas-semanales | Ronda: «QA 1» (D-01-qa)
 
 Depende de: QA-02 (el workflow nuevo copia la base con el orden de Neon). Si no está en `main`, frená.
 
@@ -14,7 +14,7 @@ Ninguno: infraestructura.
 
 ## Leer
 
-- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (plan de tareas, punto 8) y D-NN-qa (punto 7).
+- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (plan de tareas, punto 8) y D-01-qa (punto 7).
 - Código a leer: `.github/workflows/pruebas.yml` completo (tal como quedó después de QA-02) y `.claude/rules/pruebas.md`.
 - Documentación a confirmar antes de escribir (no de memoria): la opción `--shuffle` de `manage.py test` de Django 5.2 (imprime la semilla y se puede repetir con `--shuffle <semilla>`) y su comportamiento con `--parallel`; la sintaxis `on.schedule.cron` y `workflow_dispatch` de GitHub Actions; `$GITHUB_STEP_SUMMARY`.
 
@@ -22,7 +22,7 @@ Ninguno: infraestructura.
 
 - Crea modelos: ninguno. Migraciones: ninguna.
 - Archivo nuevo: `.github/workflows/semanal.yml`. **No se toca `pruebas.yml`.**
-- Dependencias: **`coverage` solo dentro de este workflow** (`pip install coverage` en un paso, con la versión fijada y verificada que exista), **no** en `requirements.txt` (permiso expreso del estudiante al aprobar D-NN-qa, punto 7).
+- Dependencias: **`coverage` solo dentro de este workflow** (`pip install coverage` en un paso, con la versión fijada y verificada que exista), **no** en `requirements.txt` (permiso expreso del estudiante al aprobar D-01-qa, punto 7).
 - Fuera de alcance: umbrales de cobertura que hagan fallar; subir resultados a servicios externos; mutación.
 
 ## Pasos (en este orden; corré las pruebas del paso antes de seguir)

@@ -531,7 +531,7 @@ Aviso con el motivo: en la ronda solo al Capataz (postcondición k). El aviso al
 | Cancelar | `produccion/servicios/ordenes.py`: `cancelar_orden(actor, orden_id, motivo)` |
 | Cancelar desde otro caso de uso | `produccion/servicios/ordenes.py`: `cancelar_orden_incluida(actor, orden, motivo, *, avisar=False)` |
 
-`cancelar_orden_incluida` existe **para PRD-04** (PROD-PNF-FDS, sector fuera de servicio, cancela las órdenes que usaban el sector). Se escribe en PRD-01 y se prueba con un llamador falso. Reglas:
+`cancelar_orden_incluida` existe **para PRD-04** (PROD-PNR-FDS, sector fuera de servicio, cancela las órdenes que usaban el sector). Se escribe en PRD-01 y se prueba con un llamador falso. Reglas:
 `actor` puede ser `None` (cancela InfoPonia); no abre transacción propia (usa la del llamador); no notifica al Agrónomo (lo hace quien lo incluye), y notifica al Capataz solo si `avisar=True`; el audit lo escribe el llamador **dentro de su único registro**
 (devuelve los afectados y los cambios en vez de auditar).
 
@@ -717,3 +717,12 @@ orden, y para los dos usa las funciones que ya existen; no hay código nuevo de 
 
 Pruebas: en `comercial/tests/test_com_cnl_cvt.py` (postcondición d) y métodos nuevos en `test_prod_cnl_ord_entregas.py` y
 `test_cancelar_cosecha_incluida.py` (desde COM-CNL-CVT).
+
+## Actualización del 17/12/2026: la alerta de plantas comprometidas se reevalúa (MD-114, D-01-ui, PRD-06)
+
+Postcondición nueva de PROD-CNL-ORD (Cancelar Orden), cuando la orden es una transición o una cosecha (también cuando la cancela otro caso de uso que la incluye), sin cambiar las demás: después de cancelar la orden (se liberan las reservas de la cosecha o las plantas planificadas de la transición), el Sistema reevaluó la alerta de plantas comprometidas de cada lote
+afectado. Si ya no se cumple ninguna de las dos condiciones de la regla 15 de 8.8, la alerta quedó resuelta; si se sigue cumpliendo alguna,
+la alerta (a lo sumo una activa por lote) quedó activa con su descripción al día. Ningún usuario la resuelve. Fuente: `pendientes_CU`,
+«PROD-REG-MRM · Registrar Merma: alertas de plantas comprometidas y de umbral que se resuelven solas», punto 3; `docs/modelo/maestros.md`,
+«Alertas de la merma (MD-114)». Esta sección **todavía no está en «CU extendidos»** de Drive: hay que pasarla.
+

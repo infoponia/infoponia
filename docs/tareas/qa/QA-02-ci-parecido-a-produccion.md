@@ -1,6 +1,6 @@
 # QA-02 · El CI se parece a producción (orden de la base, `collectstatic` y `check --deploy`)
 
-Estado: hecha, falta PR y la corrida del CI | App: CI (`.github/workflows/pruebas.yml`) y `config/settings.py` | Rama: feature/qa-02-ci-parecido-a-produccion | Ronda: «QA 1» (D-NN-qa)
+Estado: hecha, falta PR y la corrida del CI | App: CI (`.github/workflows/pruebas.yml`) y `config/settings.py` | Rama: feature/qa-02-ci-parecido-a-produccion | Ronda: «QA 1» (D-01-qa)
 
 Depende de: **QA-02b** (si no está en `main`, frená: sin ella, cambiar el orden de la base del CI deja en rojo dos pruebas de transportistas).
 
@@ -17,7 +17,7 @@ Ninguno: es infraestructura de pruebas.
 
 ## Leer
 
-- Hallazgos: `docs/informes/informe_qa_2026-11-27.md` (H-01, H-03) y D-NN-qa (puntos 3 y 8).
+- Hallazgos: `docs/informes/informe_qa_2026-11-27.md` (H-01, H-03) y D-01-qa (puntos 3 y 8).
 - Código a leer: `.github/workflows/pruebas.yml` completo (comentarios incluidos), `config/settings.py` (`SECURE_*`, `ALLOWED_HOSTS`, `STORAGES`/estáticos, `SILENCED_SYSTEM_CHECKS` si existe) y `core/tests/test_seguridad_despliegue.py`.
 - `docs/tareas/usuarios/USR-09a-endurecimiento-del-despliegue.md` y D-99 (HTTPS y HSTS; dejan a propósito los avisos W005 y W021).
 
@@ -94,4 +94,4 @@ Después de mergear: queda el paso pendiente de QA-02b, repetir en la demo de Re
 - **La suite completa bajo `C.UTF-8`.** QA-02b dejó anotado que unas pruebas con nombres con tilde (`inventario`, `core`, `maestros`) podrían comparar un orden que cambia; no las revisé. Si alguna falla en el PR, no se arregla acá (paso 7 de la tarea).
 - **Un efecto de `collectstatic` antes de la suite:** con `staticfiles/` presente, WhiteNoise sirve los estáticos durante las pruebas. No esperaría un cambio, pero solo lo ve el CI.
 - Que Render y Neon sigan como se anotó: no trabajo contra ellos.
-- **Decisiones:** ninguna nueva; rige D-NN-qa (puntos 3 y 8).
+- **Decisiones:** ninguna nueva; rige D-01-qa (puntos 3 y 8).

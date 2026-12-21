@@ -33,6 +33,7 @@ docs/
 │   ├── ronda_contabilidad_2.md     «Compras 1» (D-87 a D-91) y «Estadísticas 1» (D-93)
 │   ├── ronda_compras_1.md
 │   ├── ronda_estadisticas_1.md
+│   ├── ronda_redisenio_1.md      ídem, ronda «Rediseño 1» (D-01-ui): el rediseño UX/UI, versión 0.5.0
 │   ├── orden_de_implementacion.md  qué tarea sigue, de las tres rondas nuevas
 │   ├── _plantilla.md             plantilla de una tarea (un bloque funcional, con pasos)
 │   └── <app>/<ID>-<nombre>.md    la orden de trabajo. Primero, al empezar
@@ -55,6 +56,7 @@ docs/
 │   ├── _plantilla.md             encabezado y secciones de un extracto
 │   ├── usuarios.md, auditoria.md (quedan donde están)
 │   └── <app>/<tema>.md           extractos de «CU extendidos». Los que cite la tarea
+├── diseno/                       el sistema de diseño «InfoPonia» (D-01-ui): tokens, estilos, una ficha por componente, el logo y las fuentes. Cuando la tarea lo nombra
 ├── modelo/
 │   ├── README.md                 encabezado de un extracto del modelo
 │   └── <app>.md                  extracto del modelo y del glosario. Los que cite la tarea

@@ -1,6 +1,9 @@
 # UI-08 · Sistema de diseño: escala tipográfica, colores de `:root` y menos estilos sueltos, app por app (D-109, tanda 4)
 
-Estado: pendiente | App: core y, en cada subtarea, una sola app | Rama: feature/ui-08<letra>-<app> (una por subtarea) | Ronda: —
+Estado: **reemplazada** por la ronda «Rediseño 1» (D-01-ui, 17/12/2026): sus objetivos se cumplen en UI-12 y en UI-17a a UI-17h
+(`docs/tareas/ronda_redisenio_1.md`). Este archivo queda como registro; no se programa.
+
+Estado original: pendiente | App: core y, en cada subtarea, una sola app | Rama: feature/ui-08<letra>-<app> (una por subtarea) | Ronda: —
 
 Depende de: UI-02 a UI-07 y UI-09 mergeadas (esta tarea reordena estilos que aquellas tocan). Si alguna no está, frená. **UI-08h** espera
 además a IOT-08a e IOT-08b (D-111, punto 19), y **UI-08d** a UI-10 (D-112, punto 8), para ordenar también sus pantallas nuevas.

@@ -1,6 +1,6 @@
 # QA-05 · Bordes sin prueba, un segundo caso en dinero y stock, y aserciones que faltan
 
-Estado: pendiente | App: contabilidad, produccion, inventario, compras, comercial, maestros (solo pruebas) | Rama: feature/qa-05-bordes-y-aserciones | Ronda: «QA 1» (D-NN-qa)
+Estado: pendiente | App: contabilidad, produccion, inventario, compras, comercial, maestros (solo pruebas) | Rama: feature/qa-05-bordes-y-aserciones | Ronda: «QA 1» (D-01-qa)
 
 Depende de: QA-01 (para no mezclar con la etiqueta de migración). Si no está en `main`, frená.
 
@@ -98,7 +98,7 @@ python manage.py test contabilidad.tests.test_qa_bordes_contabilidad produccion.
 Ran 254 tests in 12.154s — OK
 ```
 
-**Decisiones.** Ninguna nueva: rige D-NN-qa (puntos 8 y 1). **Pantallas: lo que se corrigió del prototipo:** no hay pantallas. **Base local de desarrollo:** no se borró ni se tocó nada; solo se usó `test_infoponia` con `--keepdb`.
+**Decisiones.** Ninguna nueva: rige D-01-qa (puntos 8 y 1). **Pantallas: lo que se corrigió del prototipo:** no hay pantallas. **Base local de desarrollo:** no se borró ni se tocó nada; solo se usó `test_infoponia` con `--keepdb`.
 
 **Verifiqué:**
 - Las 10 demostraciones de mutación, de a una, con su diff vacío al revertir (las 2 de H-08 y las 8 de H-11). Con el error puesto: `ejercicios.py:167` (`>` por `>=`) falla 2 pruebas; `siembras.py:917` (`>=` por `>`) falla 2; `asientos.py:40` (`< 0` por `< -1`) falla 1; `stock.py:413` (`+ 1`) 1; `stock.py:411` (`< 0`) 1; `cobranza.py:550` (`< 0`) 1; `mermas.py:78` (`+ 1`) 1 y (`0 <=`) 1; `camara.py:101` (`+ 1`) 1 y `:181` (`+ 1`) 1. Un `git diff` de cada archivo de producción quedó vacío después de cada una; el `git diff --stat` final solo muestra archivos de `*/tests/`.

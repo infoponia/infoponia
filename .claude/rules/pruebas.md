@@ -90,7 +90,7 @@ que crear.
     Ejemplo: `test_d09_un_solo_gerente_activo`
 - Cada prueba tiene un docstring con la fuente exacta (caso de uso y regla, o decisión).
 
-## Calidad de la suite (ronda «QA 1», D-NN-qa)
+## Calidad de la suite (ronda «QA 1», D-01-qa)
 
 Reglas que salen del informe del 27/11/2026 (`docs/informes/informe_qa_2026-11-27.md`). Ninguna reemplaza a las anteriores.
 
