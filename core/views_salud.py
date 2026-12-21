@@ -1,6 +1,6 @@
-# Rutas de salud para Render (QA-04; hallazgo H-04 del informe QA; D-NN-qa punto 5). ``/salud/`` dice «ok» si el proceso arrancó y
+# Rutas de salud para Render (QA-04; hallazgo H-04 del informe QA; D-01-qa punto 5). ``/salud/`` dice «ok» si el proceso arrancó y
 # no toca la base: es la que se carga en Render como «Health Check Path». ``/salud/base/`` hace ``SELECT 1`` y se usa a mano: no se
-# carga en Render, porque una consulta cada pocos segundos tendría despierto a Neon todo el mes (D-NN-qa punto 5).
+# carga en Render, porque una consulta cada pocos segundos tendría despierto a Neon todo el mes (D-01-qa punto 5).
 # Ninguna respuesta lleva datos de la organización, de versión ni de configuración.
 
 from django.contrib.auth.decorators import login_not_required
@@ -17,7 +17,7 @@ TEXTO_PLANO = "text/plain; charset=utf-8"
 @never_cache
 @require_safe
 def salud(request):
-    """``/salud/``: responde 200 «ok» sin sesión y sin consultar la base (QA-04, D-NN-qa punto 5)."""
+    """``/salud/``: responde 200 «ok» sin sesión y sin consultar la base (QA-04, D-01-qa punto 5)."""
     return HttpResponse("ok", content_type=TEXTO_PLANO)
 
 
@@ -25,7 +25,7 @@ def salud(request):
 @never_cache
 @require_safe
 def salud_base(request):
-    """``/salud/base/``: hace ``SELECT 1``; 200 «ok» si responde y 503 «base no disponible» si falla (QA-04, D-NN-qa punto 5).
+    """``/salud/base/``: hace ``SELECT 1``; 200 «ok» si responde y 503 «base no disponible» si falla (QA-04, D-01-qa punto 5).
 
     El texto del 503 es fijo: el error de la base puede nombrar el servidor o el usuario, y no se muestra ni se devuelve.
     """

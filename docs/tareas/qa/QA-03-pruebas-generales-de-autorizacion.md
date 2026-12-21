@@ -1,6 +1,6 @@
 # QA-03 · Pruebas generales de autorización por ruta
 
-Estado: pendiente | App: core (pruebas) | Rama: feature/qa-03-autorizacion-general | Ronda: «QA 1» (D-NN-qa)
+Estado: pendiente | App: core (pruebas) | Rama: feature/qa-03-autorizacion-general | Ronda: «QA 1» (D-01-qa)
 
 Depende de: — (ninguna). Es la de mayor valor por el riesgo que cubre.
 
@@ -14,7 +14,7 @@ Ninguno: pruebas transversales de SEG-13 (acceso según el rol).
 
 ## Leer
 
-- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (H-05) y D-NN-qa (punto 6).
+- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (H-05) y D-01-qa (punto 6).
 - Código a leer: `core/acceso.py` (`rol_requerido`, que deja `envoltura.roles_permitidos`, y `pantalla_accesible_para`, que ya recorre rutas), `config/urls.py`, `compras/views_proveedor.py` y `comercial/urls_cliente.py` (rutas públicas), `iot/api/urls.py` (API con token), `produccion/views.py` (`sectores/fuera-de-servicio/`, que verifica el rol a mano).
 - Pruebas a imitar: `core/tests/test_usr_ini_ses.py` (cómo se entra con un rol), `core/tests/fabricas.py`, y `demo/tests/test_red_de_pantallas.py` (recorre rutas con las cuentas de la demo y comprueba el código esperado de cada pantalla GET; **no** comprueba el 403 de cada rol ni exige que cada ruta declare roles: por eso esta tarea no lo duplica).
 - Reglas: .claude/rules/pruebas.md.

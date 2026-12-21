@@ -4,6 +4,8 @@ Copia para el repo de EST-CNS-PRD y EST-CNS-CNS (alto nivel, v0.1, 23/11/2026), 
 `decisiones_A0.md` (P3, H25 a H28, pasada general 7): **esas decisiones ganan**. Las fórmulas que el caso de uso deja «[pendiente]» (regla 6 de
 cada uno) las fija **D-93**; la «Cómo se aplica (código)», al final. Tareas: EST-01, EST-02 y EST-03.
 
+**Actualización del 17/12/2026 (D-01-ui, ronda «Rediseño 1»):** la regla 1 de EST-CNS-CNS dice que el Vendedor llega a sus estadísticas comerciales por su entrada «Estadísticas» del menú (`pendientes_CU`, «Menú y navegación del rediseño UX»).
+
 -----
 
 ## # Estadísticas · Casos de uso de alto nivel
@@ -74,7 +76,7 @@ a. Ninguna: es una consulta.
 
 **Reglas:**
 
-1.  Alcance: solo el Gerente. El Contador no la ve (tiene el libro de gestión). El Vendedor ve sus estadísticas comerciales en la pestaña de Comercial (COM-CNS-EST), no acá. (H28)
+1.  Alcance: solo el Gerente. El Contador no la ve (tiene el libro de gestión). El Vendedor ve sus estadísticas comerciales en su entrada «Estadísticas» del menú (COM-CNS-EST), no acá. (H28)
 2.  Filtros y comparación: como en EST-CNS-PRD (período y comparación con el período anterior). (H27)
 3.  Indicadores (provisorios, H26):
     1.  **Producción de toda la organización,** comparando invernaderos: los indicadores 1 a 6 de EST-CNS-PRD.

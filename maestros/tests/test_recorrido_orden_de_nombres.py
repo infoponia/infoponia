@@ -1,7 +1,7 @@
 # Recorrido de QA-02b · El orden alfabético de los nombres no depende de la base (docs/patrones/verificacion_a_mano.md, D-96).
 # El Gerente mira, con el cliente de Django, las dos pantallas que usan las listas de transportistas: el Inicio («Personal por
 # asignar», regla 5 de PROD-CNS-INV) y la ventana «Agregar transportista» (regla 8 de PROD-MOD-INV), con apellidos con tilde, con
-# ñ y con mayúsculas mezcladas. Por rol: un Agrónomo no entra a la ventana (403). Fuente del orden: D-NN-qa, punto 4.
+# ñ y con mayúsculas mezcladas. Por rol: un Agrónomo no entra a la ventana (403). Fuente del orden: D-01-qa, punto 4.
 
 from django.test import TestCase
 from django.urls import reverse
@@ -30,7 +30,7 @@ class RecorridoDeOrdenDeNombresTests(ConGeoref, TestCase):
     """Recorrido de punta a punta del orden de los transportistas en el Inicio y en la ventana de agregar."""
 
     def test_recorrido_el_gerente_ve_los_transportistas_ordenados_con_acentos(self):
-        """QA-02b, D-NN-qa punto 4: Inicio y ventana «Agregar transportista» del Gerente, por apellido con tilde y ñ."""
+        """QA-02b, D-01-qa punto 4: Inicio y ventana «Agregar transportista» del Gerente, por apellido con tilde y ñ."""
         gerente = crear_gerente()
         destino = crear_invernadero("Destino")
         apice = crear_invernadero("Ápice")

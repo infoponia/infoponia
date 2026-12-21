@@ -1,6 +1,6 @@
 # QA-01 · Higiene de pruebas (etiqueta de migración y contadores de cinco dígitos)
 
-Estado: pendiente | App: core, comercial (solo pruebas) | Rama: feature/qa-01-higiene-de-pruebas | Ronda: «QA 1» (D-NN-qa)
+Estado: pendiente | App: core, comercial (solo pruebas) | Rama: feature/qa-01-higiene-de-pruebas | Ronda: «QA 1» (D-01-qa)
 
 Depende de: — (ninguna).
 
@@ -17,7 +17,7 @@ Ninguno: es mantenimiento de pruebas.
 
 ## Leer
 
-- Hallazgos: `docs/informes/informe_qa_2026-11-27.md` (H-02 y H-07) y D-NN-qa (punto 1).
+- Hallazgos: `docs/informes/informe_qa_2026-11-27.md` (H-02 y H-07) y D-01-qa (punto 1).
 - Reglas: .claude/rules/pruebas.md (en particular las etiquetas `migracion` y `concurrencia`).
 - Código a leer: la clase `MigracionEmailTests` y sus importaciones; las tres líneas con `assertRegex(... \d{4,5} ...)`.
 
@@ -105,4 +105,4 @@ La tarea solo toca pruebas: no hay pantallas, roles ni estados, así que **no ti
 
 **No pude verificar:** (1) el paso `--tag migracion` y la tanda paralela **en el CI de GitHub** (se ve al abrir la PR; paso 5 de la verificación a mano); (2) que las tres pruebas **pasen con un contador real de cinco dígitos**: en mi base de pruebas la numeración no pasó de 9999, así que probé que la expresión acepta `\d{4,}` y que sigue aceptando 4 dígitos, no un código como `OT-100000`; (3) la ejecución con `--shuffle` (todavía no existe: es QA-07).
 
-**Decisión.** No hay decisión nueva: aplica D-NN-qa, punto 1 (`docs/decisiones/D-01-qa.md`, a validar). El número se asigna al final (CLAUDE.md, «Números de decisión»).
+**Decisión.** No hay decisión nueva: aplica D-01-qa, punto 1 (`docs/decisiones/D-01-qa.md`, a validar). El número se asigna al final (CLAUDE.md, «Números de decisión»).

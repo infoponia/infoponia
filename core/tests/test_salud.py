@@ -1,4 +1,4 @@
-# Pruebas de la ruta de salud para Render (QA-04; hallazgo H-04 del informe QA del 27/11/2026; D-NN-qa punto 5). Son dos rutas:
+# Pruebas de la ruta de salud para Render (QA-04; hallazgo H-04 del informe QA del 27/11/2026; D-01-qa punto 5). Son dos rutas:
 # ``/salud/`` responde «ok» sin sesión, sin redirección a https y sin tocar la base (es la que se carga en Render), y ``/salud/base/``
 # hace ``SELECT 1`` y responde 200 o 503 con un texto fijo (se usa a mano; no se carga en Render para no tener a Neon despierto).
 # Las rutas se piden escritas, no con ``reverse``: la dirección es lo que se carga en Render. Cada prueba arma sus propios datos.
@@ -14,10 +14,10 @@ TEXTO_PLANO = "text/plain; charset=utf-8"
 
 
 class Qa04SaludTests(TestCase):
-    """QA-04, D-NN-qa punto 5: ``/salud/`` responde «ok» sin sesión y sin consultar la base."""
+    """QA-04, D-01-qa punto 5: ``/salud/`` responde «ok» sin sesión y sin consultar la base."""
 
     def test_qa04_salud_responde_ok_sin_sesion(self):
-        """QA-04, D-NN-qa punto 5: sin sesión, GET a ``/salud/`` da 200 con el texto plano «ok» (no redirige al inicio de sesión)."""
+        """QA-04, D-01-qa punto 5: sin sesión, GET a ``/salud/`` da 200 con el texto plano «ok» (no redirige al inicio de sesión)."""
         respuesta = self.client.get(SALUD)
 
         self.assertEqual(respuesta.status_code, 200)
@@ -31,7 +31,7 @@ class Qa04SaludTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
 
     def test_qa04_salud_no_hace_ninguna_consulta(self):
-        """QA-04, D-NN-qa punto 5: ``/salud/`` no toca la base. Render la pide cada pocos segundos y una consulta tendría a Neon
+        """QA-04, D-01-qa punto 5: ``/salud/`` no toca la base. Render la pide cada pocos segundos y una consulta tendría a Neon
         despierto todo el mes."""
         with self.assertNumQueries(0):
             respuesta = self.client.get(SALUD)
@@ -48,10 +48,10 @@ class Qa04SaludTests(TestCase):
 
 
 class Qa04SaludBaseTests(TestCase):
-    """QA-04, D-NN-qa punto 5: ``/salud/base/`` hace ``SELECT 1`` y responde 200 o 503, con un texto fijo."""
+    """QA-04, D-01-qa punto 5: ``/salud/base/`` hace ``SELECT 1`` y responde 200 o 503, con un texto fijo."""
 
     def test_qa04_salud_base_responde_ok_con_la_base_sana(self):
-        """QA-04, D-NN-qa punto 5: con la base sana, ``/salud/base/`` da 200 con el texto plano «ok»."""
+        """QA-04, D-01-qa punto 5: con la base sana, ``/salud/base/`` da 200 con el texto plano «ok»."""
         respuesta = self.client.get(SALUD_BASE)
 
         self.assertEqual(respuesta.status_code, 200)
@@ -63,7 +63,7 @@ class Qa04SaludBaseTests(TestCase):
         self.assertEqual(self.client.head(SALUD_BASE).status_code, 200)
 
     def test_qa04_salud_base_da_503_sin_el_detalle_del_error(self):
-        """QA-04, D-NN-qa punto 5: si la consulta falla, ``/salud/base/`` da 503 con el texto fijo «base no disponible», sin el
+        """QA-04, D-01-qa punto 5: si la consulta falla, ``/salud/base/`` da 503 con el texto fijo «base no disponible», sin el
         texto del error (podría nombrar el servidor o el usuario de la base)."""
         error = OperationalError("detalle-secreto del servidor de la base")
         with mock.patch.object(connection, "cursor", side_effect=error):
@@ -88,7 +88,7 @@ class Qa04SaludBaseTests(TestCase):
 # ``SECURE_REDIRECT_EXEMPT`` no se pisa: se prueba el de ``config/settings.py``.
 @override_settings(DEBUG=False, SECURE_SSL_REDIRECT=True)
 class Qa04SaludSinRedireccionTests(TestCase):
-    """QA-04, D-NN-qa punto 5: las dos rutas de salud están exentas de la redirección a https; el resto del sitio, no."""
+    """QA-04, D-01-qa punto 5: las dos rutas de salud están exentas de la redirección a https; el resto del sitio, no."""
 
     def test_qa04_salud_no_redirige_a_https(self):
         """QA-04, H-04: con la redirección encendida y sin ``X-Forwarded-Proto``, ``/salud/`` da 200 «ok» y no 301."""
@@ -98,7 +98,7 @@ class Qa04SaludSinRedireccionTests(TestCase):
         self.assertEqual(respuesta.content, b"ok")
 
     def test_qa04_salud_base_no_redirige_a_https(self):
-        """QA-04, D-NN-qa punto 5: con la redirección encendida y sin ``X-Forwarded-Proto``, ``/salud/base/`` da 200 y no 301."""
+        """QA-04, D-01-qa punto 5: con la redirección encendida y sin ``X-Forwarded-Proto``, ``/salud/base/`` da 200 y no 301."""
         self.assertEqual(self.client.get(SALUD_BASE).status_code, 200)
 
     def test_qa04_las_demas_rutas_siguen_redirigiendo(self):

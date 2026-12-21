@@ -1,4 +1,4 @@
-## D-NN — Calidad de las pruebas: ronda «QA 1» (tareas QA-01 a QA-08) a partir del informe del 27/11/2026
+## D-01-qa — Calidad de las pruebas: ronda «QA 1» (tareas QA-01 a QA-08) a partir del informe del 27/11/2026
 
 - Fecha: 29/11/2026
 - Estado: **a validar** (M6). Los puntos 4 y 5 dependen de dos comprobaciones en Neon (`NO_VA_EN_EL_REPO/PASOS_manuales.md`, A y B).

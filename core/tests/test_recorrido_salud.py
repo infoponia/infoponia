@@ -1,4 +1,4 @@
-# Recorrido de punta a punta de la ruta de salud (QA-04, H-04, D-NN-qa punto 5) con el cliente de Django (D-96,
+# Recorrido de punta a punta de la ruta de salud (QA-04, H-04, D-01-qa punto 5) con el cliente de Django (D-96,
 # docs/patrones/verificacion_a_mano.md): como lo haría Render (sin sesión, por http, con los ajustes de producción), con una
 # cuenta con sesión, con la base sana y con la base caída. Usa los valores que calcula ``ajustes_https`` para dar lo mismo en el CI
 # y con el .env de cada máquina. No ve lo que solo Render ve (su encabezado ``Host``, el balanceador): eso va en la «Verificación a mano».

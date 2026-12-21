@@ -6,6 +6,8 @@ ampliadas, flujo, extensiones ni reglas). Este archivo la completa con lo ya dec
 8.18, D-41, D-42 y D-43) y deja marcado lo que es **propuesta a aprobar** (M6). Si este archivo y el documento de Drive no
 coinciden, avisá: no elijas en silencio.
 
+**Actualización del 17/12/2026 (D-01-ui, ronda «Rediseño 1»):** se descarta la propuesta de una entrada «Alertas» en el menú. La pantalla y sus permisos no cambian; se llega desde la campana, con un enlace nuevo «Ver todas las alertas», y desde «Pendientes» del Inicio (`pendientes_CU`, «Menú y navegación del rediseño UX»).
+
 Ubicación: `docs/casos_de_uso/maestros/alertas.md`. Tareas que lo implementan: `docs/tareas/maestros/MAE-02c-alerta-consulta.md` (hecha,
 PR #47: R1 a R8 sin el enlace) y `docs/tareas/maestros/MAE-02d-enlace-de-alertas.md` (el enlace de R6, R9 y R10; D-62, tercera enmienda).
 
@@ -75,7 +77,7 @@ modelo de dominio y que las decisiones del repo).
 ### Quién puede consultar
 
 El caso de uso dice «Agrónomo o superior». En el repo, `Alerta.objects.para(usuario)` solo entrega alertas al Gerente y al Agrónomo
-(R1 y R2). **Propuesta (a aprobar):** la entrada «Alertas» del menú y las rutas son del Gerente y del Agrónomo; un Administrador, un
+(R1 y R2). **Decidido (D-01-ui):** no hay entrada «Alertas» en el menú (se descartó la propuesta). La pantalla y sus rutas son del Gerente y del Agrónomo, que llegan desde «Pendientes» del Inicio y desde el enlace «Ver todas las alertas» de la pestaña de alertas de la campana; un Administrador, un
 Capataz, un Vendedor o un Técnico no la ven y reciben 403 si entran por la URL. Un Administrador no tiene alertas propias que
 consultar, y darle una pantalla vacía no aporta. Si el equipo quiere que el Administrador la vea, hay que decidir **qué** vería
 (ninguna, o todas) y cambiar el alcance (no es un cambio de esta tarea).

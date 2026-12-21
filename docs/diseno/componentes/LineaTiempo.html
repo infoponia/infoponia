@@ -1,0 +1,19 @@
+<!-- @dsCard group="Monitoreo" height=207 width=1000 subtitle="Ciclo de los lotes por etapa, con sus órdenes" -->
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css"></head>
+<body style="margin: 0">
+<div class="ip" style="padding: 20px; background: var(--fondo-pagina)">
+<div style="max-width: 960px; display: flex; flex-direction: column; gap: 10px">
+<div class="linea">
+<div class="fila" style="min-height: 32px"><span class="lote hint">Lote</span><div class="fechas"><span style="left: 6%">23/11</span><span style="left: 23%">30/11</span><span style="left: 40%">7/12</span><span style="left: 53%; font-weight: 700; color: var(--texto)">Hoy</span><span style="left: 74%">21/12</span><span style="left: 91%">28/12</span></div></div>
+<div class="grupo"><b>Invernadero Norte</b> · 3 lotes activos · 148 de 240 agujeros</div>
+<div class="fila"><span class="lote"><b>L-1</b> · Lechuga Morada<br><span class="det">180 plantas · sectores 1 y 2</span></span><div class="pista"><span class="tramo etapa-germinacion" style="left: 0; width: 18%">Germinación</span><span class="tramo etapa-crecimiento" style="left: 18.5%; width: 50%">Crecimiento</span><span class="tramo etapa-maduracion" style="left: 69%; width: 30%">Maduración</span><span class="orden" style="left: 69%" title="Transición a maduración · 23/12"></span><span class="hoy" style="left: 53%"></span></div></div>
+<div class="fila"><span class="lote"><b>L-2</b> · Lechuga Criolla<br><span class="det">50 plantas · sector 3</span></span><div class="pista"><span class="tramo etapa-crecimiento" style="left: 0; width: 25%">Crecimiento</span><span class="tramo etapa-maduracion" style="left: 25.5%; width: 34%">Maduración</span><span class="orden vencida" style="left: 49%" title="Cosecha vencida · 11/12"></span><span class="hoy" style="left: 53%"></span></div></div>
+<div class="fila"><span class="lote"><b>L-3</b> · Albahaca Genovesa<br><span class="det">98 plantas · sector 5</span></span><div class="pista"><span class="tramo etapa-germinacion" style="left: 20%; width: 33%">Germinación</span><span class="tramo etapa-crecimiento" style="left: 53.5%; width: 46%">Crecimiento</span><span class="orden" style="left: 53%" title="Transición a crecimiento · hoy"></span><span class="hoy" style="left: 53%"></span></div></div>
+</div>
+<div class="leyenda"><span><i style="background: var(--etapa-germinacion)"></i>Germinación</span><span><i style="background: var(--etapa-crecimiento)"></i>Crecimiento</span><span><i style="background: var(--etapa-floracion)"></i>Floración</span><span><i style="background: var(--etapa-fructificacion)"></i>Fructificación</span><span><i style="background: var(--etapa-maduracion)"></i>Maduración</span><span><i style="background: var(--texto); border-radius: 50%"></i>Orden a realizar</span><span><i style="background: var(--estado-critico); border-radius: 50%"></i>Orden vencida</span></div>
+</div>
+</div>
+</body>
+</html>

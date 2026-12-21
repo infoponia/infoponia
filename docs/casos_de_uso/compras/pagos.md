@@ -4,6 +4,8 @@ Copia para el repo de CMP-REG-PAG (A0, extendido v0.1). Fuentes: `CMP-REG-PAG.md
 difiere (regla del estudiante del 23/11/2026); lo que cambian está en «Actualizaciones de A0 que mandan», al final de cada caso de uso o del
 archivo.
 
+**Actualización del 17/12/2026 (D-01-ui, ronda «Rediseño 1»):** la entrada del menú «Pagos a proveedores» pasa a ser la pestaña «Pagos» de Compras. Cambian el paso 1 (que decía «desde el menú «Contabilidad»», algo que ya no coincidía con el repo), «Bandeja y panel» y la nota del prototipo (`pendientes_CU`, «Menú y navegación del rediseño UX»). La bandeja del Inicio no cambia.
+
 **El código va en la app `compras`** (D-37, nivel 6; D-87). Archivos de pruebas bajo `compras/tests/`. Si este archivo y el documento de
 Drive no coinciden, avisá: no elijas en silencio. Pruebas: `test_regla_<n>_<que_espera>`, `test_post_<letra>_<que_espera>` y
 `test_ext_<codigo>_<que_espera>`.
@@ -69,7 +71,7 @@ e. Se creó un log de auditoría por el pago y el asiento, con usuario, rol, fec
 **Escenario principal de éxito (Flujo Básico)**
 (El Contador paga a un proveedor, en efectivo o por otro medio, por lo recibido.)
 
-1. **El Contador inicia el registro de un pago a proveedor, desde la bandeja «Pagos a proveedores pendientes» de su panel o desde el menú «Contabilidad».**
+1. **El Contador inicia el registro de un pago a proveedor, desde la bandeja «Pagos a proveedores pendientes» de su Inicio o desde la pestaña «Pagos» de Compras.**
 2. **El Sistema presenta los pagos pendientes, ordenados del más antiguo al más reciente (por la fecha en que quedó todo completo o cerrado). Para cada uno indica: el proveedor, la orden, la fecha de la última recepción o cierre, la cantidad de líneas y el monto a pagar.**
 3. **El Contador selecciona el proveedor y la orden.**
 4. **El Sistema presenta el detalle del pago: por cada línea, el insumo, la cantidad pedida, la recibida, el total de la línea, el precio unitario calculado y el subtotal a pagar; las líneas cerradas con faltante y lo no aceptado por daño (que no se pagan); el monto total.**
@@ -175,7 +177,7 @@ Decisiones: **D-91**, **D-89** (monto), **D-85** (quién paga), **D-86** (asient
   (CAJA si efectivo / BANCO, HABER, monto)])`; auditar `registro_pago_proveedor` (con el asiento en `datos`). `on_commit`: correo al proveedor (d).
 - **La baja del proveedor** (`proveedores.impedimentos_de_baja`) suma `pago_pendiente` con `pagos_pendientes(proveedor=...)`.
 - **Bandeja y panel:** sección «Pagos a proveedores pendientes» del panel del Contador y, sin Contador activo, del Gerente
-  (`core.registrar_seccion_de_inicio`, con `puede_registrar_asientos`); la entrada del menú «Pagos a proveedores» (D-87 punto 6); el atajo «con
+  (`core.registrar_seccion_de_inicio`, con `puede_registrar_asientos`); la pestaña «Pagos» de Compras, primera para el Contador (que ve Pagos y Órdenes de compra) y también visible para el Gerente (D-01-ui; antes, la entrada del menú «Pagos a proveedores», D-87 punto 6); el atajo «con
   pago pendiente» y la sección «Pagos» de la ficha de la orden (CMP-CNS-ODC regla 7).
 - `contabilidad.registrar_enlace_de_origen("pago", ...)` → la ficha de la orden.
 
@@ -190,5 +192,5 @@ Decisiones: **D-91**, **D-89** (monto), **D-85** (quién paga), **D-86** (asient
 
 ### Pantallas (prototipo: `tabPag` línea 2620, `VIEWS.c_pag` 2625, `panelCon` 2917)
 
-En el prototipo los pagos están en «Compras › Pagos a proveedores»; por la pasada general (punto 1) el Contador entra desde «Contabilidad» y su
+**Desde D-01-ui,** los pagos son la pestaña «Pagos» de Compras (vuelve a ser como en el prototipo) y la entrada «Pagos a proveedores» sale del menú. Antes: en el prototipo los pagos están en «Compras › Pagos a proveedores»; por la pasada general (punto 1) el Contador entra desde «Contabilidad» y su
 panel: la pantalla es la misma, cambia solo dónde está la entrada del menú (D-87 punto 6).

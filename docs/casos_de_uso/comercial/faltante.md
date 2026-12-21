@@ -402,3 +402,12 @@ asientos («Sin contabilidad»), así que no hay nada fuera de la ronda por D-57
 
 - COM-05: COM-PNF-ENT después de decidir (paso 7, postcondición m); COM-CNL-CVT anula el enlace de la venta que se cancela.
 - Mejoras futuras del caso de uso: esperar otra fecha para recibir la cantidad completa; reenviar el enlace (D-57, sección 6 del plan).
+
+## Actualización del 17/12/2026: la alerta de plantas comprometidas se reevalúa (MD-114, D-01-ui, PRD-06)
+
+Postcondición nueva de COM-DCD-FLT (Decidir Faltante), sin cambiar las demás: después de decidir el faltante (cambian las reservas de los lotes), el Sistema reevaluó la alerta de plantas comprometidas de cada lote
+afectado. Si ya no se cumple ninguna de las dos condiciones de la regla 15 de 8.8, la alerta quedó resuelta; si se sigue cumpliendo alguna,
+la alerta (a lo sumo una activa por lote) quedó activa con su descripción al día. Ningún usuario la resuelve. Fuente: `pendientes_CU`,
+«PROD-REG-MRM · Registrar Merma: alertas de plantas comprometidas y de umbral que se resuelven solas», punto 3; `docs/modelo/maestros.md`,
+«Alertas de la merma (MD-114)». Esta sección **todavía no está en «CU extendidos»** de Drive: hay que pasarla.
+

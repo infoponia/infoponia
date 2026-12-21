@@ -967,3 +967,12 @@ Prototipo: `docs/prototipos/comercial/comercial_y_cosecha.html` (leé su `README
 - COM-05: planificar la entrega cuando la cosecha deja lista la venta o el período (postcondición n de PROD-CNC-CSC); el envasado.
 - Contabilidad (D-57): los asientos de la cosecha, originados en cada movimiento «salida por cosecha» (regla 1 de «Contabilidad» de 8.9).
 - Aviso de cosechas vencidas sin concretar (tema abierto de los dos casos de uso).
+
+## Actualización del 17/12/2026: la alerta de plantas comprometidas se reevalúa (MD-114, D-01-ui, PRD-06)
+
+Postcondición nueva de PROD-MOD-CSC (Modificar Cosecha) y PROD-CNC-CSC (Concretar Cosecha), sin cambiar las demás: después de modificar la cosecha (cambian las reservas de sus lotes) y concretarla (cambian las plantas y las reservas). Si al concretarla un lote queda sin plantas y pasa a «finalizado», además se resuelve sola su alerta de umbral de merma, el Sistema reevaluó la alerta de plantas comprometidas de cada lote
+afectado. Si ya no se cumple ninguna de las dos condiciones de la regla 15 de 8.8, la alerta quedó resuelta; si se sigue cumpliendo alguna,
+la alerta (a lo sumo una activa por lote) quedó activa con su descripción al día. Ningún usuario la resuelve. Fuente: `pendientes_CU`,
+«PROD-REG-MRM · Registrar Merma: alertas de plantas comprometidas y de umbral que se resuelven solas», punto 3; `docs/modelo/maestros.md`,
+«Alertas de la merma (MD-114)». Esta sección **todavía no está en «CU extendidos»** de Drive: hay que pasarla.
+

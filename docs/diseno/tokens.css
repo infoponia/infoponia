@@ -1,0 +1,72 @@
+/* InfoPonia — generated from tokens.json */
+:root, [data-theme="claro"] {
+  --fondo-pagina: #f4f2ea;
+  --superficie: #fffdf8;
+  --superficie-interna: #ffffff;
+  --borde: #e3dfd2;
+  --borde-control: #8c8778;
+  --texto: #1e2620;
+  --texto-secundario: #55604f;
+  --pie: #ece9df;
+  --texto-pie: #3f4a42;
+  --org-principal: #3b5b7a;
+  --org-principal-suave: #e7ebef;
+  --org-marca: #1e2f3d;
+  --org-acento: #2f6f86;
+  --estado-critico: #b42318;
+  --estado-critico-fondo: #fde7e4;
+  --estado-critico-borde: #e8a59b;
+  --estado-atencion: #8a4b08;
+  --estado-atencion-fondo: #fbefd9;
+  --estado-atencion-borde: #e9c98f;
+  --estado-neutro: #2c3a30;
+  --estado-neutro-fondo: #ece9df;
+  --estado-correcto: #0b6e5e;
+  --estado-correcto-fondo: #e3f1ec;
+  --marca-infoponia: #0d753d;
+  --etapa-germinacion: #a6e1f2;
+  --etapa-crecimiento: #bfe3b0;
+  --etapa-floracion: #c2b3ee;
+  --etapa-fructificacion: #e4a88c;
+  --etapa-maduracion: #e8d47e;
+  --velo: rgba(30, 38, 32, 0.45);
+  --sombra-ventana: 0 24px 60px rgba(16, 24, 40, 0.28);
+  --sombra-desplegable: 0 12px 32px rgba(16, 24, 40, 0.16);
+}
+:root {
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 20px;
+  --espacio-6: 24px;
+  --espacio-8: 32px;
+  --radio-hoja: 16px;
+  --radio-hoja-punta: 4px;
+  --radio-hoja-grande: 22px;
+  --radio-hoja-grande-punta: 6px;
+  --radio-control: 12px;
+  --radio-menu: 56px;
+  --radio-pildora: 999px;
+  --alto-toque-minimo: 44px;
+  --alto-control: 48px;
+  --alto-accion-campo: 56px;
+  --alto-etiqueta: 28px;
+  --ancho-menu: 252px;
+  --ancho-resumen: 300px;
+  --ancho-ventana: 640px;
+  --ancho-celular: 360px;
+  --font-texto: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-cifras: "IBM Plex Mono", ui-monospace, monospace;
+}
+.titulo-pantalla { font-family: var(--font-texto); font-size: 32px; line-height: 1.15; font-weight: 800; }
+.titulo-bloque { font-family: var(--font-texto); font-size: 24px; line-height: 1.2; font-weight: 800; }
+.titulo-zona { font-family: var(--font-texto); font-size: 20px; line-height: 1.3; font-weight: 700; }
+.texto { font-family: var(--font-texto); font-size: 16px; line-height: 1.45; font-weight: 400; }
+.texto-fuerte { font-family: var(--font-texto); font-size: 16px; line-height: 1.45; font-weight: 700; }
+.dato-ficha { font-family: var(--font-texto); font-size: 20px; line-height: 1.35; font-weight: 700; }
+.secundario { font-family: var(--font-texto); font-size: 14px; line-height: 1.45; font-weight: 400; }
+.etiqueta-estado { font-family: var(--font-texto); font-size: 14px; line-height: 1.2; font-weight: 700; }
+.nota { font-family: var(--font-texto); font-size: 12px; line-height: 1.4; font-weight: 400; }
+.cifra-grande { font-family: var(--font-cifras); font-size: 24px; line-height: 1.2; font-weight: 500; }
+.cifra { font-family: var(--font-cifras); font-size: 16px; line-height: 1.45; font-weight: 500; }

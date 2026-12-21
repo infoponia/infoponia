@@ -1,0 +1,16 @@
+<!-- @dsCard group="Monitoreo" height=200 width=800 subtitle="Grupo de una variable y sus sensores" -->
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css"></head>
+<body style="margin: 0">
+<div class="ip" style="padding: 20px; background: var(--fondo-pagina)">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+<div class="grupo-sensores-h"><span class="burbuja critico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0z"></path></svg></span><b>Temperatura</b><span class="n">3 sensores</span><span class="status-badge status-danger chico">1 fuera de rango</span><span class="esp"></span><button class="btn btn-ghost btn-sm" aria-expanded="true">Ocultar</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div class="sensor"><span class="l1"><b>Sector 1</b><span class="status-badge status-neutral chico">En rango</span></span><span class="valor">22,0 °C</span><svg class="serie" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="8" width="120" height="12" fill="var(--estado-correcto-fondo)"></rect><polyline points="0,14 20,13 40,15 60,14 80,12 100,13 120,14" fill="none" stroke="var(--texto)" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline></svg><span class="rango">Rango 15–24 °C</span></div>
+<div class="sensor fuera"><span class="l1"><b>Sector 3</b><span class="status-badge status-danger chico">Fuera de rango</span></span><span class="valor">24,6 °C ▲</span><svg class="serie" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="8" width="120" height="12" fill="var(--estado-correcto-fondo)"></rect><polyline points="0,14 20,13 40,11 60,9 80,7 100,5 120,3" fill="none" stroke="var(--estado-critico)" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline></svg><span class="rango">Rango 15–24 °C</span></div>
+<div class="sensor"><span class="l1"><b>General</b><span class="status-badge status-neutral chico">En rango</span></span><span class="valor">21,4 °C</span><svg class="serie" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="8" width="120" height="12" fill="var(--estado-correcto-fondo)"></rect><polyline points="0,15 20,15 40,14 60,13 80,14 100,15 120,14" fill="none" stroke="var(--texto)" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline></svg><span class="rango">Rango 15–24 °C</span></div>
+</div></div>
+</div>
+</body>
+</html>

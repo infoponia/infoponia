@@ -1,4 +1,4 @@
-<!-- Copia sin cambios del informe de Agustín (27/11/2026, commit ef9216d). Es una fuente: no se edita. El estado de cada hallazgo hoy está en docs/decisiones/D-NN-qa.md y en las tareas docs/tareas/qa/. -->
+<!-- Copia sin cambios del informe de Agustín (27/11/2026, commit ef9216d). Es una fuente: no se edita. El estado de cada hallazgo hoy está en docs/decisiones/D-01-qa.md y en las tareas docs/tareas/qa/. -->
 
 # Informe QA de pruebas de InfoPonia
 

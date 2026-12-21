@@ -5,6 +5,8 @@ Estadísticas Comerciales (v0.1)» de la carpeta de Drive «InfoPonia · Comerci
 «PCU · Cambios para pendientes_CU (comercial)» (secciones 4 y 15) y con «MD · Cambios para el modelo de dominio (comercial)» (MD-115, MD-130,
 MD-136 y MD-139).
 
+**Actualización del 17/12/2026 (D-01-ui, ronda «Rediseño 1»):** Estadísticas deja de ser una pestaña de Comercial y pasa a ser la entrada «Estadísticas» del menú del Vendedor (`pendientes_CU`, «Menú y navegación del rediseño UX»). Cambian la fila de la tabla de fuentes, la de pantallas y «Menú».
+
 **El código va en la app `comercial`** (`comercial/servicios/estadisticas.py`, solo lectura; las vistas en `comercial/views_estadisticas.py`).
 No crea modelos ni migraciones. Cómo se calcula cada indicador: **D-94, punto 15**. Tarea: **COM-08c**. Archivos de pruebas:
 `comercial/tests/test_com_cns_est.py` y `test_estadisticas_vistas.py`.
@@ -60,7 +62,7 @@ cuentan por concreción de la entrega y sin descontar indemnizaciones; sin expor
 | MD-139 | «Vencidas» → «en mora» (la antigüedad se cuenta desde el vencimiento del pago) | Regla 6 |
 | PCU, sección 15 | El Gerente es actor, ocho indicadores (PCU sección 4 decía seis), sin exportación | Todo el caso de uso (ya en la v0.1) |
 | **D-94, punto 15** | Las fechas que usa cada indicador cuando el modelo no guarda la de la decisión (regla 7), el invernadero de cada dato, el rango máximo | Reglas 2, 4 y 7 |
-| Plan de la ronda (sección 4) | Estadísticas es una **pestaña** de Comercial, no una entrada del menú; el Vendedor ve «Resultados del mes en curso» en su panel | Pantallas |
+| Plan de la ronda (sección 4), reemplazado por D-01-ui | ~~Estadísticas es una **pestaña** de Comercial, no una entrada del menú~~. Desde D-01-ui: entrada «Estadísticas» del menú del Vendedor. El Vendedor sigue viendo «Resultados del mes en curso» en su Inicio | Pantallas |
 
 ## Cómo se aplica en la ronda «Comercial 1» (COM-08c; D-44, D-94)
 
@@ -128,13 +130,13 @@ Referencia visual (D-61): `docs/prototipos/comercial/` (`README.md`).
 
 | Pantalla | Funciones del prototipo | Qué tiene |
 |---|---|---|
-| Comercial · pestaña «Estadísticas» (`/comercial/estadisticas/`) | `VIEWS.est` (línea 1214), `kpi` (línea 1411) y la versión de `VIEWS.com` de la línea 1485 (la agrega como pestaña) | Los filtros, las cuatro tarjetas y las seis tarjetas de los indicadores (ventas por variedad con barras horizontales, entregas, incumplimientos, cobranza, faltantes y rechazos, clientes), cada una con su enlace |
+| Entrada «Estadísticas» del Vendedor (`/comercial/estadisticas/`; hasta D-01-ui, pestaña de Comercial) | `VIEWS.est` (línea 1214), `kpi` (línea 1411) y la versión de `VIEWS.com` de la línea 1485 (la agrega como pestaña) | Los filtros, las cuatro tarjetas y las seis tarjetas de los indicadores (ventas por variedad con barras horizontales, entregas, incumplimientos, cobranza, faltantes y rechazos, clientes), cada una con su enlace |
 | Panel de control del Vendedor · «Resultados del mes en curso» | `secMes` (línea 1725) | Tres indicadores: «Ventas» (y las entregas concretadas en el mes), «Entregas a tiempo» (y cuántas con retraso) e «Indemnizado»; debajo, «Para otros meses, vea Comercial › Estadísticas.» con el enlace |
 
 - **Panel de control (comparado con lo que va a estar implementado, plan de la ronda, sección 5):** «Resultados del mes en curso» va dentro
   de la sección «Comercial» que registró COM-05a2, **solo para el Vendedor**, entre el grupo «Entregas» y el grupo «Cobranza» (COM-08a). No
   registra otra sección.
-- **Menú:** sin cambios (Estadísticas es una pestaña de Comercial, plan de la ronda, sección 4).
+- **Menú:** entrada «Estadísticas» del Vendedor, que abre esta consulta; Estadísticas deja de ser una pestaña de Comercial (D-01-ui). El Gerente no suma entrada: ya tiene «Estadísticas» (EST-CNS-CNS, regla 7). La URL no cambia.
 - **Gráficos:** las barras de «Ventas por variedad» son HTML y CSS (un `div` con ancho proporcional, como el prototipo), sin bibliotecas
   nuevas; cada barra lleva su monto en texto (no solo el color).
 - **Textos explicativos** (criterio «textos explicativos siempre»):

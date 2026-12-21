@@ -21,7 +21,7 @@ def por_texto(campo: str) -> Expression:
     Va envuelto en ``Lower`` para no cambiar el desempate de antes: «vera» y «Vera» empatan y decide el criterio siguiente
     del ``order_by`` (nombre y ``pk``). Sin ``Lower``, ICU pondría siempre la minúscula primero.
 
-    Fuente: D-NN-qa, punto 4 (docs/decisiones/D-01-qa.md), con la colación corregida de ``und-x-icu`` a ``es-x-icu`` (por
+    Fuente: D-01-qa, punto 4 (docs/decisiones/D-01-qa.md), con la colación corregida de ``und-x-icu`` a ``es-x-icu`` (por
     la ñ; queda anotado para docs/temas_abiertos.md).
     """
     return Lower(Collate(campo, COLACION))

@@ -1,4 +1,4 @@
-# Listas explícitas de `core/tests/test_autorizacion_general.py` (QA-03; D-NN-qa, punto 6). Cada ruta del proyecto declara sus roles con
+# Listas explícitas de `core/tests/test_autorizacion_general.py` (QA-03; D-01-qa, punto 6). Cada ruta del proyecto declara sus roles con
 # `@rol_requerido` o figura acá con su motivo; una ruta nueva sin ninguna de las dos hace fallar la prueba y obliga a decidir. Las claves son los
 # nombres de ruta con su espacio de nombres (`core:inicio`). La prueba falla si una lista nombra una ruta que ya no existe o que sí declara roles.
 
@@ -13,7 +13,7 @@ RUTAS_PUBLICAS = {
     "core:recuperacion_enlace": "valida el enlace de recuperación (uidb64 y token) y redirige",
     "core:invitacion_elegir": "elige la contraseña de una cuenta invitada; la protege el token del enlace validado antes",
     "core:invitacion_enlace": "valida el enlace de invitación (uidb64 y token) y redirige",
-    # Salud del servicio (QA-04; D-NN-qa punto 5): sin sesión, para que Render y quien la abra a mano no necesiten cuenta.
+    # Salud del servicio (QA-04; D-01-qa punto 5): sin sesión, para que Render y quien la abra a mano no necesiten cuenta.
     "core:salud": "comprobación de salud de Render; sin sesión y sin tocar la base",
     "core:salud_base": "comprobación manual de la base (SELECT 1); sin sesión, no se carga en Render",
     # Portal del cliente (COM-DCD-FLT; D-65): decide un faltante sin cuenta, por el enlace que recibió por correo.

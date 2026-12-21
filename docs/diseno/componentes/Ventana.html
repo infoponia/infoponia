@@ -1,0 +1,17 @@
+<!-- @dsCard group="Confirmación" height=623 width=760 subtitle="Confirmación de una acción con consecuencias" -->
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css"></head>
+<body style="margin: 0">
+<div class="ip" style="padding: 20px; background: var(--fondo-pagina)">
+<div class="ov" style="padding: 24px"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="vt"><h2 id="vt">Anular el cobro COB-0001</h2>
+<div class="cuerpo"><span>Súper Del Parque S.A. · 12/12/2026 · Transferencia · <b class="mono">$ 54.000,00</b></span>
+<div class="que-pasa"><b>Qué va a pasar</b><ul><li>El cobro queda anulado, con su historia.</li><li>La entrega OT-0010 vuelve a estar sin pagar.</li><li>Se avisa a la Vendedora del contrato.</li></ul></div>
+<details><summary>Contraasiento que se registra</summary><table class="data-table" style="margin-top: 8px"><thead><tr><th>Cuenta</th><th class="right">Debe</th><th class="right">Haber</th></tr></thead><tbody><tr><td>Deudores por Ventas</td><td class="mono right">$ 54.000,00</td><td></td></tr><tr><td>Banco c/c</td><td></td><td class="mono right">$ 54.000,00</td></tr></tbody></table></details>
+<div class="campo"><label for="mo">Motivo</label><input class="field-input" id="mo" value="Se cargó como transferencia y fue en efectivo."><span class="hint">Queda en el registro de la anulación.</span></div>
+<div class="alert alert-warn" role="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span><b>No se puede deshacer.</b> Si el cobro era correcto, habrá que registrarlo de nuevo.</span></div>
+<label class="chk"><input type="checkbox" checked><span><b>El cliente pagó en esa fecha</b><br><span class="hint">Al registrar el cobro correcto se propone el 12/12/2026.</span></span></label></div>
+<div class="acts"><button class="btn btn-ghost">Volver</button><button class="btn btn-danger">Anular cobro</button></div></div></div>
+</div>
+</body>
+</html>

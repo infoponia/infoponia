@@ -4,6 +4,8 @@ Copia para el repo de CMP-REG-RCP (v0.3), de «CU extendidos» (Drive), y CMP-CR
 difiere (regla del estudiante del 23/11/2026); lo que cambian está en «Actualizaciones de A0 que mandan», al final de cada caso de uso o del
 archivo.
 
+**Actualización del 17/12/2026 (D-01-ui, ronda «Rediseño 1»):** en el paso 5 de CMP-REG-RCP el Sistema propone lo que falta recibir y el Agrónomo lo confirma o lo corrige (hallazgo 9 del rediseño; `pendientes_CU`, «CMP-REG-RCP · Registrar Recepción: el Sistema propone lo que falta recibir»). La extensión 7a no cambia. Riesgo aceptado: confirmar sin contar; se mitiga mostrando lo pedido y lo ya recibido junto a cada campo, y con «Qué va a pasar» antes del botón.
+
 **El código va en la app `compras`** (D-37, nivel 6; D-87). Archivos de pruebas bajo `compras/tests/`. Si este archivo y el documento de
 Drive no coinciden, avisá: no elijas en silencio. Pruebas: `test_regla_<n>_<que_espera>`, `test_post_<letra>_<que_espera>` y
 `test_ext_<codigo>_<que_espera>`.
@@ -121,7 +123,7 @@ f. Si algún detalle de recepción tiene cantidad recibida mayor que cero, se re
       - el insumo y su unidad de medida;
       - la cantidad pedida, la ya recibida y la que falta recibir;
       - la fecha de entrega esperada y, si la fecha actual la superó, los días de atraso.
-5.  **El Agrónomo indica, para cada línea que llegó, la cantidad recibida en buen estado y, si el insumo controla vencimiento, la fecha de vencimiento de lo recibido (una cantidad por cada fecha distinta) y, si quiere, las observaciones de la recepción.**
+5.  **El Sistema propone, para cada línea, la cantidad que falta recibir. El Agrónomo la confirma o la corrige con la cantidad recibida en buen estado y, si el insumo controla vencimiento, indica la fecha de vencimiento de lo recibido (una cantidad por cada fecha distinta) y, si quiere, las observaciones de la recepción.** (D-01-ui: con varias fechas de vencimiento en una línea, la propuesta va en la primera fecha y las demás quedan vacías. Junto a cada campo se muestran lo pedido y lo ya recibido.)
 6.  **El Agrónomo indica que terminó de cargar la recepción.**
 7.  **El Sistema verifica los datos y presenta el resumen de la recepción:**
       

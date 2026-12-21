@@ -240,6 +240,20 @@ la abre. Los dos estados son independientes: una alerta puede estar leída y seg
 cuando la cantidad disponible del lote llega a cero, con a lo sumo una activa por lote y por tipo (MD-96);
 «invernadero sin {rol} activo» al asignar a alguien (regla 3 de 8.22).
 
+**Alertas de la merma (MD-114, decidido sin aplicar en el modelo de Drive; adoptado por D-01-ui para PRD-06).** Completa la regla 15
+de 8.8 y la regla 9 de 8.9, que dicen cuándo se crean estas alertas pero no cuándo dejan de estar vigentes:
+
+- **Reservas sin cobertura o transición planificada** (regla 15 de 8.8): hay una sola por lote. Se resuelve sola cuando lo reservado para
+  cosechas ya no supera la `cantidadActual` del lote o, en la segunda condición, cuando la transición afectada deja de estar «a realizar» o
+  ya no planifica más plantas que las del lote. Se reevalúa después de cada operación que cambia lo reservado o las plantas del lote:
+  Registrar Merma, Concretar, Cancelar y Modificar Cosecha, Decidir Faltante, Concretar Transición y Cancelar Orden. Ningún usuario la
+  resuelve.
+- **Umbral de merma** (regla 9 de 8.9): se resuelve sola cuando el lote pasa a «finalizado» al quedar sin plantas. Mientras el lote siga
+  activo, sigue vigente, porque la merma acumulada no baja.
+- **A revisar al aplicarlo en el modelo:** si hace falta un atributo en `Alerta` que distinga las que se resuelven solas, o si alcanzan las
+  reglas. En el repo ya existe el mecanismo de las alertas de estado (`asegurar_alerta_de_estado` y `resolver_alerta_de_estado`, en
+  `maestros/servicios/alertas.py`).
+
 ---
 
 ## Tipo de etapa

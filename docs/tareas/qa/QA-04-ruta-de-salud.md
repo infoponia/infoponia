@@ -1,6 +1,6 @@
 # QA-04 · Ruta de salud para Render (`/salud/`)
 
-Estado: pendiente | App: core | Rama: feature/qa-04-ruta-de-salud | Ronda: «QA 1» (D-NN-qa)
+Estado: pendiente | App: core | Rama: feature/qa-04-ruta-de-salud | Ronda: «QA 1» (D-01-qa)
 
 Depende de: QA-02 (para que `check --deploy` y el arranque ya estén en el CI). Si no está en `main`, frená.
 
@@ -8,7 +8,7 @@ Una tarea es un bloque funcional (D-44): se hace de corrido en una sesión y un 
 
 **Qué resuelve.** Hallazgo H-04. Hoy Render hace `HEAD /` y recibe un 301: la redirección a https que responde `SecurityMiddleware` antes de llegar a ninguna vista. Funciona, pero no prueba que la aplicación responda. Se agrega una ruta propia.
 
-**Diseño (D-NN-qa, punto 5; se aparta del informe a propósito).** El informe pedía que la ruta consulte la base. Pero Render consulta «cada pocos segundos» y Neon gratuito suspende el cómputo a los 5 minutos de inactividad y da 100 horas de cómputo por mes: una consulta cada pocos segundos lo dejaría despierto todo el mes. Por eso son **dos rutas**:
+**Diseño (D-01-qa, punto 5; se aparta del informe a propósito).** El informe pedía que la ruta consulte la base. Pero Render consulta «cada pocos segundos» y Neon gratuito suspende el cómputo a los 5 minutos de inactividad y da 100 horas de cómputo por mes: una consulta cada pocos segundos lo dejaría despierto todo el mes. Por eso son **dos rutas**:
 
 - `/salud/`: responde `200` con el texto `ok`, **sin tocar la base**. Es la que se carga en Render.
 - `/salud/base/`: hace `SELECT 1` y responde `200` o `503` (texto fijo, sin detalles del error). **No se carga en Render**: se usa a mano o con un monitor de intervalo largo (el estudiante decide; recordale que uno cada 5 minutos o menos mantiene a Neon despierto).
@@ -19,7 +19,7 @@ Ninguno: infraestructura.
 
 ## Leer
 
-- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (H-04) y D-NN-qa (punto 5).
+- Hallazgo: `docs/informes/informe_qa_2026-11-27.md` (H-04) y D-01-qa (punto 5).
 - Código a leer: `config/settings.py` (`MIDDLEWARE`, `SECURE_SSL_REDIRECT`, `ALLOWED_HOSTS`, `_AJUSTES_HTTPS`), `core/urls.py`, un ejemplo de vista pública con `login_not_required` (`compras/views_proveedor.py`), `core/tests/test_seguridad_despliegue.py` y `docs/tareas/usuarios/USR-09a-endurecimiento-del-despliegue.md` (lo que se sabe de las comprobaciones de Render y de `ALLOWED_HOSTS`).
 - Reglas: .claude/rules/pruebas.md.
 
@@ -46,7 +46,7 @@ Ninguno: infraestructura.
 
 Pasos para el estudiante, **todos después del despliegue en Render** (no hay nada que mirar antes: no hay pantallas ni datos, y el cliente de Django ya recorrió las dos rutas). Sin migración, sin cuentas ni datos que crear.
 
-**Aviso sobre Neon:** `/salud/base/` consulta la base. No la cargues en Render ni en un monitor externo que la pida cada 5 minutos o menos: Neon gratuito se suspende a los 5 minutos sin uso, y un pedido más seguido lo deja despierto todo el mes (100 horas de cómputo por proyecto y mes, D-NN-qa punto 5). Abrirla a mano de vez en cuando no gasta nada que importe, pero **si Neon estaba dormido, el primer pedido tarda varios segundos** (lo despierta) y gasta unos minutos de cómputo.
+**Aviso sobre Neon:** `/salud/base/` consulta la base. No la cargues en Render ni en un monitor externo que la pida cada 5 minutos o menos: Neon gratuito se suspende a los 5 minutos sin uso, y un pedido más seguido lo deja despierto todo el mes (100 horas de cómputo por proyecto y mes, D-01-qa punto 5). Abrirla a mano de vez en cuando no gasta nada que importe, pero **si Neon estaba dormido, el primer pedido tarda varios segundos** (lo despierta) y gasta unos minutos de cómputo.
 
 Antes de empezar, en Render → tu servicio → Environment, comprobá que `DJANGO_ALLOWED_HOSTS` incluye el dominio que usa Render (`<servicio>.onrender.com` y el dominio propio, si lo hay). Si falta, Django contesta 400 y la comprobación falla (USR-09a, (d)).
 
@@ -77,13 +77,13 @@ Sin paso de «navegador real» aparte: no hay formularios, ni CSRF, ni JavaScrip
 2. **Textos de `/salud/base/`.** La tarea solo decía «texto fijo»: 200 → `ok`, 503 → `base no disponible`. Decidido por el estudiante.
 3. **El recorrido va en un archivo aparte** (`core/tests/test_recorrido_salud.py`, como pide `pruebas.md`), que «Permitido tocar» no nombraba. Decidido por el estudiante.
 4. **El archivo de la decisión se llama `docs/decisiones/D-01-qa.md`**, no `D-NN-qa.md` como dicen la cabecera del informe y la tarea.
-5. Las pruebas se nombran `test_qa04_…` porque D-NN-qa no tiene número en `main`.
+5. Las pruebas se nombran `test_qa04_…` porque D-01-qa no tiene número en `main`.
 
 **`assertNumQueries(0)` de `/salud/`:** pasa. Ningún middleware consulta la base en esa ruta (con una sesión abierta, `AuthenticationMiddleware` sí cargaría al usuario, pero Render no manda cookie).
 
 **Observaciones, sin cambio de código:**
 - Una cuenta **con sesión abierta y contraseña temporal** recibe 302 a «elegir contraseña» al pedir `/salud/` (`ContrasenaTemporalMiddleware`, SEG-04). A Render no le afecta (no tiene sesión). Se podría marcar la vista con `@permitido_con_contrasena_temporal` si importara; no se hizo para no ampliar la tarea.
-- `/salud/base/` es **pública y consulta la base**: cualquiera que conozca la URL puede despertar a Neon o gastar horas de cómputo. D-NN-qa punto 5 lo acepta; va a `docs/temas_abiertos.md` (propuesto, M3) por si algún día hace falta limitarla.
+- `/salud/base/` es **pública y consulta la base**: cualquiera que conozca la URL puede despertar a Neon o gastar horas de cómputo. D-01-qa punto 5 lo acepta; va a `docs/temas_abiertos.md` (propuesto, M3) por si algún día hace falta limitarla.
 
 **Pruebas (M1).**
 - Comando de «Hecho cuando»: `python manage.py test core.tests.test_salud core.tests.test_seguridad_despliegue --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion` → `Found 22 test(s)`, OK.

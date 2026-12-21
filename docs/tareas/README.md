@@ -31,7 +31,7 @@ de programar su primera tarea. Los planes de ronda (tareas, orden, casos de uso 
 | DOC | documentación |
 | DIA | proceso diario (en core; D-56) |
 | EST | estadisticas (app nueva, nivel 8; D-93) |
-| QA | calidad de las pruebas y del CI (ronda «QA 1», D-NN-qa) |
+| QA | calidad de las pruebas y del CI (ronda «QA 1», D-01-qa) |
 | DAT | demo de la defensa (app `demo`, nivel 9; decisión de la demo, `D-01-demo.md`) |
 
 ## Pendientes
@@ -41,9 +41,30 @@ de programar su primera tarea. Los planes de ronda (tareas, orden, casos de uso 
 | USR-09b | Topes de intentos de identificación y de pedidos de recuperación (USR-09a hizo el resto) | core | pendiente | — | `usuarios/USR-09-seguridad-produccion.md` |
 | AUD-02 | Exportar la auditoría a CSV | core | pendiente | Reglas del caso de uso, sin escribir | `auditoria/AUD-02-exportar-csv.md` |
 | MAE-05 | Transportista del invernadero: «Logística», agregar, trasladar y quitar (D-55) | maestros (y core) | hecha (PR #45, 21/11/2026; revisión a mano pendiente) | — (MAE-01b, MAE-02b y NOT-01, hechas). Va antes del módulo comercial | `maestros/MAE-05-transportista-del-invernadero.md` |
-| UI-04 | Textos y detalles: nombres legibles, «usted» para el cliente y el proveedor, dinero en correos, avatar, órdenes y paginación (D-109) | core (plantillas, correos y filtros de varias apps) | pendiente | UI-02, UI-03 | `core/UI-04-textos-y-detalles.md` |
-| UI-08 | Sistema de diseño, una subtarea y un PR por app (UI-08a a UI-08h; D-109) | core y una app por subtarea | pendiente | UI-02 a UI-07 y UI-09 | `core/UI-08-sistema-de-diseno.md` |
+| UI-08 | Sistema de diseño, una subtarea y un PR por app (UI-08a a UI-08h; D-109) | core y una app por subtarea | **reemplazada** por la ronda «Rediseño 1» (D-01-ui) | — | `core/UI-08-sistema-de-diseno.md` |
 
+
+### Ronda «Rediseño 1» (D-01-ui)
+
+Plan completo en `docs/tareas/ronda_redisenio_1.md`. Implementa el rediseño UX/UI (versión 0.5.0) y reemplaza a UI-08. «Por escribir»
+quiere decir que el archivo de la tarea todavía no está en el repo: no se puede programar hasta que llegue su lote de documentación.
+
+| ID | Título | App | Estado | Depende de / espera | Archivo |
+|---|---|---|---|---|---|
+| UI-11 | Ventanas que no se pueden tocar, y un control que las encuentre en todas las pantallas | core (y plantillas de comercial e inventario) | pendiente (lote 1) | lote 0 | `core/UI-11-ventanas-que-no-se-pueden-tocar.md` |
+| UI-12 | Valores base, letras, logo y hoja de estilos nueva | core | pendiente (lote 1) | UI-11 | `core/UI-12-valores-base-y-hoja-de-estilos.md` |
+| UI-13 | Marco de oficina: menú, barra superior, bloque del título, pie y colores de la organización | core (y maestros: colores) | pendiente (lote 1) | UI-12 | `core/UI-13-marco-de-oficina.md` |
+| UI-14 | Marco de campo, pantallas sin sesión y portales | core | pendiente (lote 1) | UI-13 | `core/UI-14-marco-de-campo-ingreso-y-portales.md` |
+| UI-15 | Componentes comunes | core | pendiente (lote 2) | UI-12 | `core/UI-15-componentes-comunes.md` |
+| UI-16 | Inicio de cada rol | core (y las secciones de cada app) | pendiente (lote 2) | UI-13 a UI-15 | `core/UI-16-inicio-de-cada-rol.md` |
+| UI-17a a UI-17h | Pantallas de cada app según los patrones (una subtarea y un PR por app) | una app por subtarea | pendiente (lote 2) | UI-15 | `core/UI-17-pantallas-de-cada-app.md` |
+| UI-18 | Monitoreo IoT | iot | pendiente (lote 3) | UI-17h | `iot/UI-18-monitoreo.md` |
+| UI-19 | Línea de tiempo de lotes | produccion | pendiente (lote 3) | UI-17d, UI-12 | `produccion/UI-19-linea-de-tiempo-de-lotes.md` |
+| CMP-08 | Cantidades legibles en correos, mensajes y auditoría | compras (e inventario) | pendiente (lote 3) | — | `compras/CMP-08-cantidades-legibles.md` |
+| UI-20 | Correos en HTML | core (y plantillas de correo de cada app) | pendiente (lote 3) | UI-12, CMP-08 | `core/UI-20-correos-en-html.md` |
+| UI-21 | Comprobantes en PDF | core y comercial | pendiente (lote 3) | UI-20 | `core/UI-21-comprobantes-en-pdf.md` |
+| PRD-06 | Alertas de merma que se resuelven solas | produccion (y comercial) | pendiente (lote 3) | lote 0 | `produccion/PRD-06-alertas-de-merma-que-se-resuelven-solas.md` |
+| UI-22 | Ayuda y Política de privacidad | core | bloqueada (lote 3): falta el contenido | UI-13 | `core/UI-22-ayuda-y-politica-de-privacidad.md` |
 
 ### Ronda «Producción 1» (D-44, D-45)
 
@@ -93,14 +114,12 @@ por el estudiante el 21/11/2026). Cada tarea espera a las de producción que nec
 ### Ronda «IoT 2 · Mantenimiento técnico» (D-111)
 
 La etapa 2 que D-73 dejó afuera: el Agrónomo (o el Gerente sin Agrónomo activo) planifica y el Técnico concreta (CU-05 y CU-06). Extracto:
-`docs/casos_de_uso/iot/mantenimiento_manual.md`. Van **antes de UI-08h** (D-111, punto 19). La orden de trabajo genérica (sin hija) queda
+`docs/casos_de_uso/iot/mantenimiento_manual.md`. Iban **antes de UI-08h** (D-111, punto 19), que hoy es UI-17h de la ronda «Rediseño 1». La orden de trabajo genérica (sin hija) queda
 como límite conocido (estudiante, 29/11/2026).
 
-| ID | Título | App | Estado | Depende de / espera | Archivo |
-|---|---|---|---|---|---|
-| IOT-08b | Concretar un mantenimiento técnico, con bitácora, consumo de repuestos y asiento (IOT-CNC-MNT) | iot (y migraciones en core, produccion y contabilidad) | pendiente | CON-04a, CON-05 (IOT-08a, hecha) | `iot/IOT-08b-concretar-mantenimiento.md` |
+Sin tareas pendientes: IOT-08a (PR #113) e IOT-08b (PR #115 y #116) cerraron la ronda.
 
-### Ronda «QA 1» (D-NN-qa; informe del 27/11/2026)
+### Ronda «QA 1» (D-01-qa; informe del 27/11/2026)
 
 Plan completo en `docs/informes/informe_qa_2026-11-27.md`. Orden recomendado: QA-01, QA-03, QA-05, QA-02b, QA-02, QA-04, QA-07, QA-06, QA-08. Ninguna cambia modelos ni migraciones.
 
@@ -171,4 +190,4 @@ Cargan y muestran la demo de la defensa (`docs/demo/datos_de_la_demo.md`). Sin m
 |---|---|---|---|---|---|
 | DAT-01 | Comando `cargar_demo`: candado y datos base | demo | hecha (PR #98, 25/11/2026; revisión a mano pendiente) | — | `demo/DAT-01-comando-cargar-demo-base.md` |
 | DAT-02 | `cargar_demo`: lotes, contratos e IoT, y el comando `estado_demo` | demo | hecha (PR #98, 25/11/2026; revisión a mano pendiente) | DAT-01 | `demo/DAT-02-lotes-contratos-iot-y-estado-demo.md` |
-| DAT-03 | Procesos automáticos en la demo: escenas precargadas, `estado_demo` y guía | demo | hecha (rama `feature/dat-03-procesos-automaticos`, 30/11/2026; PR sin abrir; revisión a mano pendiente) | DAT-02 | `demo/DAT-03-procesos-automaticos-en-la-demo.md` |
+| DAT-03 | Procesos automáticos en la demo: escenas precargadas, `estado_demo` y guía | demo | hecha (PR #125, 30/11/2026; revisión a mano pendiente) | DAT-02 | `demo/DAT-03-procesos-automaticos-en-la-demo.md` |
