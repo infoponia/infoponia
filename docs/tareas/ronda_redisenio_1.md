@@ -29,7 +29,7 @@ de cosecha, faltante, transición y cancelación de orden.
 
 | ID | Tarea | Semáforo | Depende de | Tamaño |
 |---|---|---|---|---|
-| UI-11 | Ventanas que no se pueden tocar, y un control que las encuentre en todas las pantallas | verde | — | chica |
+| UI-11 | Ventanas que no se pueden tocar, y un control que las encuentre en todas las pantallas — **hecha el 21/12/2026** (a la espera de la revisión a mano) | verde | — | chica |
 | UI-12 | Valores base, letras, logo y hoja de estilos nueva | verde | UI-11, lote 0 | mediana |
 | UI-13 | Marco de oficina: menú, barra superior, bloque del título, pie y colores de la organización | verde, amarillo y rojo (validación de colores) | UI-12 | grande |
 | UI-14 | Marco de campo, pantallas sin sesión y portales | verde | UI-13 | mediana |

@@ -277,6 +277,15 @@
   }
   var BOTONES_DE_ENVIO = 'button[type="submit"], button:not([type]), input[type="submit"]';
 
+  // Los botones de envío de un formulario: los que están adentro y los que lo apuntan con el atributo ``form`` desde afuera (por
+  // ejemplo, los de una ventana, que va fuera del <form> y de <main>: UI-11). ``form.elements`` trae a los dos; ``querySelectorAll``,
+  // solo a los de adentro.
+  function botonesDeEnvio(form) {
+    return Array.prototype.filter.call(form.elements, function (elemento) {
+      return elemento.matches(BOTONES_DE_ENVIO);
+    });
+  }
+
   // Formularios con un envío en curso: form -> lo necesario para devolver el botón a su estado normal.
   var enCurso = new Map();
 
@@ -284,7 +293,7 @@
   // estado, o null si ya había un envío en curso. ``botonClicado`` es el botón que disparó el envío.
   function empezar(form, botonClicado) {
     if (enCurso.has(form)) return null;
-    var boton = botonClicado && botonClicado.form === form ? botonClicado : form.querySelector(BOTONES_DE_ENVIO);
+    var boton = botonClicado && botonClicado.form === form ? botonClicado : botonesDeEnvio(form)[0] || null;
     var estado = { boton: boton, contenido: null, anchoMinimo: null, desactivados: [], temporizador: null };
     enCurso.set(form, estado);
     form.setAttribute("aria-busy", "true");
@@ -314,7 +323,7 @@
   // ``submit``: un botón deshabilitado antes de que el navegador arme los datos no manda su nombre ni su valor.
   function deshabilitar(form, estado) {
     if (enCurso.get(form) !== estado) return; // ya terminó
-    form.querySelectorAll(BOTONES_DE_ENVIO).forEach(function (b) {
+    botonesDeEnvio(form).forEach(function (b) {
       if (!b.disabled) {
         b.disabled = true;
         estado.desactivados.push(b);

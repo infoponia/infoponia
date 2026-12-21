@@ -48,28 +48,6 @@ pide la contraseña actual). Tarea 06a.
           <noscript><div class="hint">Sin JavaScript no se puede encuadrar: la foto se recorta en forma cuadrada, desde el centro.</div></noscript>
           <div class="hint" role="status" data-foto-estado></div>
         </form>
-        {# Editor de encuadre (USR-07): la ventana se abre con JavaScript al elegir un archivo. Guía circular = cómo se ve el avatar. #}
-        <template data-encuadre>
-          <div class="ov" data-ventana>
-            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="encuadre-titulo">
-              <h2 id="encuadre-titulo">Encuadrá tu foto</h2>
-              <p>Arrastrá la foto o usá las flechas; acercá o alejá con + y −.</p>
-              <div class="encuadre" data-encuadre-escenario tabindex="0" data-foco-inicial role="group"
-                   aria-label="Encuadre de la foto: flechas para mover, más y menos para acercar o alejar">
-                <img data-encuadre-imagen alt="" draggable="false">
-                <div class="encuadre-guia" aria-hidden="true"></div>
-              </div>
-              <div class="encuadre-zoom">
-                <button class="btn btn-ghost btn-sm" type="button" aria-label="Alejar" data-encuadre-menos>−</button>
-                <button class="btn btn-ghost btn-sm" type="button" aria-label="Acercar" data-encuadre-mas>+</button>
-              </div>
-              <div class="acts">
-                <button class="btn btn-ghost" type="button" data-cerrar-ventana>Cancelar</button>
-                <button class="btn btn-primary" type="button" data-encuadre-guardar>Guardar foto</button>
-              </div>
-            </div>
-          </div>
-        </template>
         {% if user.foto_perfil %}
         <form id="form-quitar-foto" method="post" action="{% url 'core:quitar_mi_foto' %}">{% csrf_token %}</form>
         {% endif %}
@@ -169,6 +147,29 @@ pide la contraseña actual). Tarea 06a.
 {% endblock %}
 
 {% block ventanas %}
+{# Editor de encuadre (USR-07): la ventana se abre con JavaScript al elegir un archivo. Guía circular = cómo se ve el avatar. #}
+{# UI-11: va en este bloque, fuera de <main>; encuadre_foto.js lo busca en todo el documento y lo clona en #ventana-perfil. #}
+<template data-encuadre>
+  <div class="ov" data-ventana>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="encuadre-titulo">
+      <h2 id="encuadre-titulo">Encuadrá tu foto</h2>
+      <p>Arrastrá la foto o usá las flechas; acercá o alejá con + y −.</p>
+      <div class="encuadre" data-encuadre-escenario tabindex="0" data-foco-inicial role="group"
+           aria-label="Encuadre de la foto: flechas para mover, más y menos para acercar o alejar">
+        <img data-encuadre-imagen alt="" draggable="false">
+        <div class="encuadre-guia" aria-hidden="true"></div>
+      </div>
+      <div class="encuadre-zoom">
+        <button class="btn btn-ghost btn-sm" type="button" aria-label="Alejar" data-encuadre-menos>−</button>
+        <button class="btn btn-ghost btn-sm" type="button" aria-label="Acercar" data-encuadre-mas>+</button>
+      </div>
+      <div class="acts">
+        <button class="btn btn-ghost" type="button" data-cerrar-ventana>Cancelar</button>
+        <button class="btn btn-primary" type="button" data-encuadre-guardar>Guardar foto</button>
+      </div>
+    </div>
+  </div>
+</template>
 {# Ventana de vincular o de desvincular: con HTMX la inserta en este contenedor; sin JavaScript, llega abierta. #}
 <div id="ventana-perfil">
   {% if ventana == "vincular" %}

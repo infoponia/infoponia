@@ -2,13 +2,13 @@
 {% comment %}Resumen antes de crear o guardar una variedad (regla 8 de PROD-ALT-VAR y de PROD-MOD-VAR; paso 2 de VIEWS['var-form'] del prototipo). Recibe «cultivo», «variedad» (None en el alta),
 «form», «resumen» (ResumenDeAlta o ResumenDeModificacion), «filas» ((rótulo, nuevo, anterior)), «ciclo» (las etapas enviadas), «nombre_semilla» y, si el servicio pidió confirmar la advertencia de
 rangos, «incompatibilidades» (invernadero, variable y con qué variedad). Todo lo escrito viaja en campos ocultos: nada se guarda hasta confirmar, y confirmar vuelve a validar todo en el servidor.
-La advertencia es una ventana dentro del mismo formulario: «Volver a revisar» o «Guardar igual» (regla 5 de PROD-MOD-VAR).{% endcomment %}
+La advertencia es una ventana en el bloque «ventanas» (fuera de <main> y del <form>, UI-11); sus botones envían este formulario con form="form-resumen-variedad": «Volver a revisar» o «Guardar igual» (regla 5 de PROD-MOD-VAR).{% endcomment %}
 {% block titulo %}Resumen · {% if variedad %}{{ variedad.nombre_variedad }}{% else %}Nueva variedad{% endif %} · InfoPonia{% endblock %}
 {% block contenido %}
 <link rel="stylesheet" href="{% static_v 'inventario/css/inventario.css' %}">
 <link rel="stylesheet" href="{% static_v 'inventario/css/variedades.css' %}">
 <div class="page narrow">
-  <form method="post" novalidate action="{% if variedad %}{% url 'variedades:variedad' variedad.pk %}{% else %}{% url 'variedades:variedad_nueva' cultivo.pk %}{% endif %}">
+  <form id="form-resumen-variedad" method="post" novalidate action="{% if variedad %}{% url 'variedades:variedad' variedad.pk %}{% else %}{% url 'variedades:variedad_nueva' cultivo.pk %}{% endif %}">
     {% csrf_token %}
     {% for nombre, valor in form.campos_ocultos %}<input type="hidden" name="{{ nombre }}" value="{{ valor }}">{% endfor %}
     <div class="page-h"><h1>{% if variedad %}Resumen de la modificación{% else %}Resumen de la nueva variedad{% endif %}</h1><div class="sub">Revisá los datos antes de {% if variedad %}guardar los cambios{% else %}crear la variedad{% endif %}.</div></div>
@@ -38,22 +38,24 @@ La advertencia es una ventana dentro del mismo formulario: «Volver a revisar» 
       <button class="btn btn-ghost" type="submit" name="accion" value="volver" formnovalidate>Volver a editar</button>
       <a class="btn btn-ghost" href="{% url 'maestros:cultivos' %}">Cancelar</a>
     </div>
-
-    {% if incompatibilidades %}
-    <div class="ov" data-ventana>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ventana-titulo">
-        <h2 id="ventana-titulo">Revise antes de guardar</h2>
-        <div class="alert alert-warn" role="alert" style="margin-bottom:6px">{% icono "warn" 16 %}<div>Con estos rangos, <b>{{ cultivo.nombre_cultivo }} {{ variedad.nombre_variedad }}</b> deja de ser compatible con otras variedades que conviven con ella:
-          <ul>{% for i in incompatibilidades %}<li><b>{{ i.invernadero }}</b>: {{ i.variable }}, con {{ i.con }}.</li>{% endfor %}</ul>
-          Las alertas de ese invernadero se calcularán con el rango nuevo.</div></div>
-        <p style="margin-top:12px">Los lotes que ya están en producción siguen donde están.</p>
-        <div class="acts">
-          <button class="btn btn-primary" type="submit" name="accion" value="volver" data-foco-inicial data-enviando="Volviendo…">Volver a revisar</button>
-          <button class="btn btn-ghost" type="submit" name="accion" value="guardar_igual" data-enviando="Guardando…">Guardar igual</button>
-        </div>
-      </div>
-    </div>
-    {% endif %}
   </form>
 </div>
+{% endblock %}
+
+{% block ventanas %}
+{% if incompatibilidades %}
+<div class="ov" data-ventana>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ventana-titulo">
+    <h2 id="ventana-titulo">Revise antes de guardar</h2>
+    <div class="alert alert-warn" role="alert" style="margin-bottom:6px">{% icono "warn" 16 %}<div>Con estos rangos, <b>{{ cultivo.nombre_cultivo }} {{ variedad.nombre_variedad }}</b> deja de ser compatible con otras variedades que conviven con ella:
+      <ul>{% for i in incompatibilidades %}<li><b>{{ i.invernadero }}</b>: {{ i.variable }}, con {{ i.con }}.</li>{% endfor %}</ul>
+      Las alertas de ese invernadero se calcularán con el rango nuevo.</div></div>
+    <p style="margin-top:12px">Los lotes que ya están en producción siguen donde están.</p>
+    <div class="acts">
+      <button class="btn btn-primary" type="submit" form="form-resumen-variedad" name="accion" value="volver" data-foco-inicial data-enviando="Volviendo…">Volver a revisar</button>
+      <button class="btn btn-ghost" type="submit" form="form-resumen-variedad" name="accion" value="guardar_igual" data-enviando="Guardando…">Guardar igual</button>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
