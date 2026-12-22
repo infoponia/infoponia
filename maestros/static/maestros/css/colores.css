@@ -17,7 +17,7 @@
 .color-codigo .field-input{max-width:180px}
 .color-propuesta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
 /* Vista previa: se dibuja con las variables --pv-* de su contenedor (los valores válidos escritos; los demás, los del sistema). Corre solo en el navegador. */
-.color-previa{--pv-principal:var(--primary);--pv-marca:var(--primary);--pv-acento:var(--primary);--pv-fondo:var(--background);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:14px;background:var(--pv-fondo);display:grid;gap:10px}
+.color-previa{--pv-principal:var(--primary);--pv-marca:var(--primary);--pv-acento:var(--primary);--pv-fondo:var(--background);border:1px solid var(--border);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);padding:14px 16px;margin-top:14px;background:var(--pv-fondo);display:grid;gap:10px}
 .color-previa-t{font-size:13px;font-weight:600;color:var(--foreground)}
 .color-previa-fila{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .pv-boton{background:var(--pv-principal);color:#fff;border-radius:var(--radius-sm);padding:8px 14px;font-size:13.5px;font-weight:550}

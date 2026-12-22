@@ -80,10 +80,10 @@ class RecorridoDeColoresTests(ConDatosDeMaestros, TestCase):
         # 2. Se ve en el inicio (con sesión) y en el ingreso (sin sesión), en sus cuatro papeles.
         html_inicio = self.client.get(reverse("core:inicio")).content.decode()
         for html in (estilo_de_la_organizacion(html_inicio), estilo_de_la_organizacion(self.ingreso()[0])):
-            self.assertIn(f"--primary:{elegidas['color_primario']}", html)
-            self.assertIn(f"--marca:{elegidas['color_secundario']}", html)
-            self.assertIn(f"--acento:{elegidas['color_terciario']}", html)
-            self.assertIn(f"--fondo-marca:{elegidas['color_cuaternario']}", html)
+            self.assertIn(f"--org-principal:{elegidas['color_primario']}", html)
+            self.assertIn(f"--org-marca:{elegidas['color_secundario']}", html)
+            self.assertIn(f"--org-acento:{elegidas['color_terciario']}", html)
+            self.assertIn(f"--org-fondo:{elegidas['color_cuaternario']}", html)
         self.entrar(self.gerente)
 
         # 3. Un amarillo como principal: no se guarda, el error sale en el campo del color 1 con la propuesta del mismo tono.
@@ -97,7 +97,7 @@ class RecorridoDeColoresTests(ConDatosDeMaestros, TestCase):
         # 4. Usa la propuesta («Usar este color» pone ese código en el campo): se guarda y se ve.
         self.client.post(GUARDAR_ORGANIZACION, enviado(color_primario=propuesta))
         self.assertEqual(PerfilOrganizacion.objects.get().color_primario, propuesta)
-        self.assertIn(f"--primary:{propuesta}", estilo_de_la_organizacion(self.client.get(reverse("core:inicio")).content.decode()))
+        self.assertIn(f"--org-principal:{propuesta}", estilo_de_la_organizacion(self.client.get(reverse("core:inicio")).content.decode()))
 
         # 5. Un rojo como principal: se guarda y la pestaña avisa.
         respuesta = self.client.post(GUARDAR_ORGANIZACION, enviado(color_primario="#C0392B"), follow=True)
@@ -109,7 +109,7 @@ class RecorridoDeColoresTests(ConDatosDeMaestros, TestCase):
         inicio = self.client.get(reverse("core:inicio"))
         self.assertEqual(inicio.status_code, 200)
         estilo = estilo_de_la_organizacion(inicio.content.decode())
-        self.assertIn(f"--primary:{propuesta}", estilo)
+        self.assertIn(f"--org-principal:{propuesta}", estilo)
         self.assertNotIn("#F1C40F", estilo)
         respuesta = self.client.post(GUARDAR_ORGANIZACION, enviado(nombre_organizacion="Vivero Nuevo"))
         self.assertEqual(set(respuesta.context["form"].errors), {"color_primario"})
@@ -130,7 +130,7 @@ class RecorridoDeColoresTests(ConDatosDeMaestros, TestCase):
             estilo = estilo_de_la_organizacion(self.client.get(reverse("core:inicio")).content.decode())
             with self.subTest(principal=papel_principal[0]):
                 self.assertIsNotNone(estilo)
-                self.assertEqual(set(re.findall(r"(--[\w-]+):", estilo)), {"--primary", "--primary-dark", "--primary-soft", "--marca", "--acento", "--acento-soft", "--acento-punto", "--fondo-marca"})
+                self.assertEqual(set(re.findall(r"(--[\w-]+):", estilo)), {"--org-principal", "--primary-dark", "--org-principal-suave", "--org-marca", "--org-acento", "--acento-soft", "--acento-punto", "--org-fondo"})
 
     def test_recorrido_otro_rol_no_ve_ni_guarda_los_colores(self):
         """Por rol: el Agrónomo recibe 403 en la pestaña y al guardar; sin sesión va al ingreso; y el Agrónomo igual ve el sistema teñido."""
@@ -140,7 +140,7 @@ class RecorridoDeColoresTests(ConDatosDeMaestros, TestCase):
         self.assertEqual(self.client.get(CONFIGURACION).status_code, 403)
         self.assertEqual(self.client.post(GUARDAR_ORGANIZACION, enviado(color_primario="#445566")).status_code, 403)
         self.assertEqual(PerfilOrganizacion.objects.get().color_primario, "#1A6B3C")
-        self.assertIn("--primary:#1A6B3C", estilo_de_la_organizacion(self.client.get(reverse("core:inicio")).content.decode()))
+        self.assertIn("--org-principal:#1A6B3C", estilo_de_la_organizacion(self.client.get(reverse("core:inicio")).content.decode()))
         self.client.logout()
         sin_sesion = self.client.post(GUARDAR_ORGANIZACION, enviado(color_primario="#445566"))
         self.assertEqual(sin_sesion.status_code, 302)

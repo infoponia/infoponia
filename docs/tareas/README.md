@@ -51,7 +51,6 @@ quiere decir que el archivo de la tarea todavía no está en el repo: no se pued
 
 | ID | Título | App | Estado | Depende de / espera | Archivo |
 |---|---|---|---|---|---|
-| UI-12 | Valores base, letras, logo y hoja de estilos nueva | core | pendiente (lote 1) | UI-11 | `core/UI-12-valores-base-y-hoja-de-estilos.md` |
 | UI-13 | Marco de oficina: menú, barra superior, bloque del título, pie y colores de la organización | core (y maestros: colores) | pendiente (lote 1) | UI-12 | `core/UI-13-marco-de-oficina.md` |
 | UI-14 | Marco de campo, pantallas sin sesión y portales | core | pendiente (lote 1) | UI-13 | `core/UI-14-marco-de-campo-ingreso-y-portales.md` |
 | UI-15 | Componentes comunes | core | pendiente (lote 2) | UI-12 | `core/UI-15-componentes-comunes.md` |

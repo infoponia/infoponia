@@ -12,7 +12,7 @@
 .tac-off{opacity:.7}
 .tac-acciones{white-space:nowrap}
 .tac-en-linea{display:inline}
-.tac-fila{border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.tac-fila{border:1px solid var(--border);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);padding:12px;margin-bottom:10px}
 .tac-l1{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 .tac-l2{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;margin-top:10px}
 .tac-error{margin-bottom:8px}
@@ -38,7 +38,7 @@
 /* UI-07 (UX-13): una tarjeta por variable, y las variables comparten la fila según cuántos sensores tengan (`--n` lo pone la plantilla). A 360 px, una por fila. */
 .sensores{display:flex;flex-wrap:wrap;gap:16px 12px;align-items:flex-start}
 .sensores-vacio{margin-bottom:14px}
-.sgrupo{flex:var(--n,1) 1 calc(var(--n,1)*280px + (var(--n,1) - 1)*12px + 30px);min-width:0;max-width:100%;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.sgrupo{flex:var(--n,1) 1 calc(var(--n,1)*280px + (var(--n,1) - 1)*12px + 30px);min-width:0;max-width:100%;border:1px solid var(--border);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);background:#fff}
 .sgrupo-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
 .sgrupo-h h3{margin:0;font-size:14px;font-weight:650}
 .sgrupo-h .umb{font-size:12.5px;color:var(--muted-foreground)}

@@ -73,19 +73,19 @@ class IdentidadEnElMarcoTests(TestCase):
         crear_gerente()
 
     def test_d48_color_valido_se_escribe_con_y_sin_sesion(self):
-        """D-48: con un color ``#RRGGBB`` el marco escribe ``--primary``, ``--primary-dark`` y ``--primary-soft``."""
+        """D-48 (UI-12: con los nombres nuevos): con un color ``#RRGGBB`` el marco escribe ``--org-principal``, ``--primary-dark`` y ``--org-principal-suave``."""
         with mock.patch.object(extensiones, "_IDENTIDAD", [_registrante()]):
             for html in self._paginas():
-                self.assertIn("--primary:#336699", html)
+                self.assertIn("--org-principal:#336699", html)
                 self.assertIn("--primary-dark:", html)
-                self.assertIn("--primary-soft:", html)
+                self.assertIn("--org-principal-suave:", html)
                 self.assertIn("Vivero Los Álamos", html)
 
     def test_d48_color_invalido_no_se_escribe(self):
         """D-48: un color que no cumple ``#RRGGBB`` no se escribe: la pantalla queda con la paleta del sistema."""
         with mock.patch.object(extensiones, "_IDENTIDAD", [_registrante(color="javascript:alert(1)")]):
             for html in self._paginas():
-                self.assertNotIn("--primary:", html.split("</head>")[0].split("infoponia.css")[1])
+                self.assertNotIn("--org-principal:", html.split("</head>")[0].split("infoponia.css")[1])
                 self.assertNotIn("javascript:alert", html)
 
     def test_d48_sin_registrante_no_escribe_estilo_de_color(self):
