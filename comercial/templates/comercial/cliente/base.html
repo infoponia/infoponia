@@ -5,8 +5,9 @@ celular. Muestra los mensajes de Django con las convenciones de D-29 (el portal 
 {% block cuerpo %}
 <link rel="stylesheet" href="{% static_v 'comercial/css/comercial.css' %}">
 <div class="portal fondo-marca">
-  <div class="auth-brand portal-marca">
-    <div class="logo">{% icono "leafmark" 16 %}</div>
+  {# UI-14 paso 5: el mismo marco que el ingreso (logo de la organización o sus iniciales, nombre y subtítulo, firma de InfoPonia al pie), sin la tarjeta angosta y sin nada de una sesión. #}
+  <div class="auth-brand">
+    <div class="logo-org">{% include "core/_logo.html" %}</div>
     <div><b>{{ nombre_organizacion }}</b><small>{% block subtitulo %}Su compra{% endblock %}</small></div>
   </div>
   {% if messages %}
@@ -17,6 +18,7 @@ celular. Muestra los mensajes de Django con las convenciones de D-29 (el portal 
   <main class="page narrow portal-p">
     {% block contenido %}{% endblock %}
   </main>
+  {% include "core/_firma_infoponia.html" %}
 </div>
 <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
 {% endblock %}

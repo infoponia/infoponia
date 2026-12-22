@@ -3,13 +3,17 @@
 menú de cuenta con «Cambiar de cuenta» (SEG-09, tarea 06b), «Mi perfil» (USR-GST-PRF, tarea 06a) y «Cerrar
 sesión» (SEG-08), y la campana de alertas y notificaciones (NOT-01, D-42) en la cabecera, salvo para el Administrador.
 UI-13 (D-01-ui, punto 6): en la oficina, menú lateral en el color 2 con grupos, barra superior fija con la fecha o el saludo y pie a todo el ancho con la versión.
+UI-14 (D-01-ui, punto 6): en el celular de campo (Capataz, Técnico y Transportista), la cabecera en el color 2 (ficha CabeceraCampo): el logo, la organización, la
+campana y el avatar, y debajo la fecha, el invernadero de la cuenta (``lugar_de_trabajo``) y el estado de la conexión, que infoponia.js cambia a «Sin conexión»
+(sin JavaScript queda «En línea»); el pie es el mismo de la oficina, y el menú de la cuenta trae «Inicio» y las secciones del rol.
 #campana-panel recibe el panel que trae HTMX (display: contents, así no ocupa una celda de la grilla del marco) y el
 formulario oculto es el que infoponia.js dispara al cerrar el panel para marcar como leídas las notificaciones
 mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecera muestra «Volver»
 (back-btn del prototipo; el CSS lo oculta en escritorio).{% endcomment %}
 {% block cuerpo %}
 <div class="shell{% if modo_campo %} field{% elif not mostrar_menu_lateral %} sin-lateral{% endif %}">
-  <header class="top">
+  <header class="top{% if modo_campo %} cabecera-campo{% endif %}">
+    {% if modo_campo %}<div class="l1">{% endif %}
     {% block boton_volver %}{% endblock %}
     {# Menú del celular (UI-05, UX-07; D-109 punto 4): un <details> que despliega las mismas entradas del menú lateral. Sin JavaScript abre #}
     {# y cierra solo; infoponia.js suma Esc y el clic afuera. El CSS lo muestra en menos de 760px. No existe en el modo campo. #}
@@ -20,10 +24,10 @@ mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecer
     </details>
     {% endif %}
     {% if modo_campo %}
-    {# El modo campo conserva su cabecera de hoy hasta UI-14. #}
+    {# Cabecera de campo (UI-14, ficha CabeceraCampo): el logo en un recuadro blanco y el nombre de la organización; el nombre pasa de renglón si es largo. #}
     <div class="brand">
       {% include "core/_logo.html" %}
-      <b>{{ nombre_organizacion }}</b>
+      <b class="org">{{ nombre_organizacion }}</b>
     </div>
     {% else %}
     {# Barra superior de oficina (UI-13 paso 4, ficha BarraSuperior): la fecha o, solo en el Inicio, el saludo en dos líneas con el rol visible. #}
@@ -47,6 +51,17 @@ mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecer
       <div class="who"><b>{{ user.get_full_name }}</b><span>{{ rol_visible }}</span></div>
       {% icono "chev" 12 %}
     </button>
+    {% if modo_campo %}</div>
+    {# Segunda línea (UI-14): la fecha, el invernadero de la cuenta (si trabaja en alguno activo) y el estado de la conexión. El servidor dibuja «En línea»; #}
+    {# infoponia.js escucha online y offline y lo cambia a «Sin conexión» y vuelve. role="status": el lector de pantalla anuncia el cambio. #}
+    <div class="l2">
+      <span class="l2-texto">{{ fecha_larga }}{% if lugar_de_trabajo %} · {{ lugar_de_trabajo }}{% endif %}</span>
+      <span class="conexion" role="status" data-conexion>
+        <span data-conexion-icono-en-linea>{% icono "check" 14 %}</span><span data-conexion-icono-sin-conexion hidden>{% icono "x" 14 %}</span>
+        <span data-conexion-texto>En línea</span>
+      </span>
+    </div>
+    {% endif %}
   </header>
 
   {% if mostrar_menu_lateral %}
@@ -74,13 +89,9 @@ mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecer
   </main>
 
   <footer class="bot">
-    {% if modo_campo %}
-    <span class="sdot"></span><b>En línea</b>
-    {% else %}
-    {# Pie de oficina (UI-13 paso 5, ficha Pie): a todo el ancho. «En línea» es del celular de campo (UI-14). Ayuda y Política de privacidad: UI-22. #}
+    {# Pie (UI-13 paso 5, ficha Pie), el mismo en la oficina y en el celular de campo (UI-14: en una columna; el estado de la conexión está en la cabecera). Ayuda y Política de privacidad: UI-22. #}
     <span class="pie-marca">{% static_v 'core/marca/infoponia-isotipo.svg' as isotipo %}<img src="{{ isotipo }}" alt="" width="24" height="24">InfoPonia · versión {{ INFOPONIA_VERSION }}</span>
     <span>© 2026 Lautaro Fernández y Fabrizio Piloni · Todos los derechos reservados</span>
-    {% endif %}
   </footer>
 
   {# Ventanas que bloquean el fondo (equivale a modalHtml del prototipo): las define cada pantalla. #}
@@ -105,6 +116,15 @@ mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecer
         <span class="status-badge status-neutral">{% if es_administrador %}Administrador de cuentas{% else %}Operás como {{ rol_visible }}{% endif %}</span>
       </div>
     </div>
+    {# UI-14 paso 3: en el celular de campo no hay menú lateral, así que el menú de la cuenta abre las secciones del rol: «Inicio» fijo y, después, las que #}
+    {# arma ``menu_de(rol)`` (hoy, «Mi ruta» del Transportista; el Capataz y el Técnico solo tienen «Inicio»). Cada entrada mide 44 px o más (.pop-act). #}
+    {% if modo_campo %}
+    {% url 'core:inicio' as url_inicio %}
+    <a class="pop-act" href="{{ url_inicio }}"{% if request.path == url_inicio %} aria-current="page"{% endif %}>{% icono "home" 16 %}Inicio</a>
+    {% for entrada in menu %}{% if entrada.texto != "Inicio" %}
+    <a class="pop-act" href="{{ entrada.url }}"{% if entrada.activo %} aria-current="page"{% endif %}>{% icono entrada.icono 16 %}{{ entrada.texto }}</a>
+    {% endif %}{% endfor %}
+    {% endif %}
     {# SEG-09 (accountPop del prototipo): pasar a otra cuenta vinculada sin volver a identificarse. Un formulario #}
     {# POST por cuenta; las que no se pueden usar (inactiva, o con contraseña temporal) van deshabilitadas. El #}
     {# Administrador no tiene vínculos (regla 5 de USR-VNC-CTA): no ve esta sección. #}

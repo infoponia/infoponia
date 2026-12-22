@@ -33,6 +33,27 @@
     });
   }
 
+  // ---- Estado de la conexión (UI-14): la cabecera del celular de campo dibuja «En línea» desde el servidor; acá se escuchan los eventos online y
+  // offline del navegador y se cambia a «Sin conexión» (con su ícono y el color de error) y se vuelve. El elemento es role="status": el cambio se
+  // anuncia. Solo muestra el estado: no guarda nada sin conexión. Sin JavaScript queda «En línea».
+  var conexion = document.querySelector("[data-conexion]");
+  if (conexion) {
+    var textoConexion = conexion.querySelector("[data-conexion-texto]");
+    var iconoEnLinea = conexion.querySelector("[data-conexion-icono-en-linea]");
+    var iconoSinConexion = conexion.querySelector("[data-conexion-icono-sin-conexion]");
+    var mostrarConexion = function (enLinea) {
+      conexion.classList.toggle("sin", !enLinea);
+      if (textoConexion) textoConexion.textContent = enLinea ? "En línea" : "Sin conexión";
+      if (iconoEnLinea) iconoEnLinea.hidden = !enLinea;
+      if (iconoSinConexion) iconoSinConexion.hidden = enLinea;
+    };
+    window.addEventListener("online", function () { mostrarConexion(true); });
+    window.addEventListener("offline", function () { mostrarConexion(false); });
+    // Una página que se abre ya sin señal (o que el navegador restaura desde su memoria) arranca con lo que dice el navegador.
+    window.addEventListener("pageshow", function () { mostrarConexion(navigator.onLine !== false); });
+    mostrarConexion(navigator.onLine !== false);
+  }
+
   // ---- Menú del celular (UI-05, UX-07): un <details> que ya abre y cierra sin JavaScript. Acá se suma lo que el menú de
   // cuenta también hace: Esc lo cierra (y devuelve el foco al botón «Menú») y un clic afuera lo cierra.
   var menuCelular = document.querySelector("[data-menu-celular]");

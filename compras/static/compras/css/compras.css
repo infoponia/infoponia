@@ -15,11 +15,7 @@
 .chip-fijo{display:inline-block;margin:0 6px 4px 0;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:13px}
 .prv-impedimentos{margin:0 0 6px;padding-left:20px;display:grid;gap:8px;font-size:14px}
 
-/* ---- Portal público del proveedor (CMP-02a; CMP-ENV-COT): una sola columna, para celular y computadora ---- */
-.portal{min-height:100vh;padding:28px 16px 20px;display:flex;flex-direction:column;align-items:center}
-.portal-marca{align-self:center}
-.portal-avisos{width:100%;max-width:880px;margin-bottom:14px}
-.portal-p{width:100%}
+/* ---- Portal público del proveedor (CMP-02a; CMP-ENV-COT): una sola columna, para celular y computadora. El marco (fondo, logo, nombre, firma, avisos y ancho) es común y está en infoponia.css (UI-14) ---- */
 .portal-h{margin-bottom:18px}
 .portal-h h1{margin-bottom:4px}
 .portal .stack{display:grid;gap:18px;margin-top:18px}

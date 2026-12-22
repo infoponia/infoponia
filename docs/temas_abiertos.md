@@ -1279,9 +1279,22 @@ Copiado el 21/12/2026 del «Cierre» de la tarea, que no se había volcado al me
 5. **`.cv-resumen` (de `comercial.css`) se sobrescribe desde `infoponia.css`** para quedar debajo de la barra fija; lo correcto sería editar `comercial.css`, que no está en «Permitido».
 6. **Los enlaces «Ayuda» y «Política de privacidad» del pie no están** hasta UI-22.
 7. **`core/views.py`:** el docstring de la lista de usuarios todavía dice «Usuarios y seguridad».
-8. **`TEXTOS_DE_LOS_PAPELES`** (`maestros/forms.py`) dice solo lo que el código hace hoy (D-109 punto 7). **UI-14** (cabecera del celular de campo, color 2) y **UI-21** (franja de los comprobantes impresos) tienen que actualizar el texto de «Marca».
+8. **`TEXTOS_DE_LOS_PAPELES`** (`maestros/forms.py`) dice solo lo que el código hace hoy (D-109 punto 7). **UI-14** (cabecera del celular de campo, color 2) y **UI-21** (franja de los comprobantes impresos) tienen que actualizar el texto de «Marca». *Resuelto en parte por UI-14 (21/12/2026): el texto ya dice «cabecera del celular de campo»; lo de los comprobantes sigue siendo de UI-21.*
 9. **Con solo el color 1 cargado, el menú (60 % con negro) y el bloque del título (80 % con negro) quedan con un contraste cercano a 1,3 entre sí:** 1,31 con el azul pizarra, 1,29 con Violeta y 1,07 con `#112233`. El aviso de los colores 2 y 3 no lo detecta, porque solo mira colores escritos. Es lo validado en D-01-ui, punto 4: no se cambió.
 10. **El aviso de 2 y 3 mide luminancia**, igual que el de 1 y 3 (D-110, punto 4): un verde y un azul de luminancia parecida (`#1A6B3C` y `#1F60C0`) avisan aunque el tono sea distinto.
 11. **Muestra «Turquesa»:** pasa de `#117B67` a `#0F7262`. Con la suave al 12 %, `#117B67` da 4,39:1 y ya no cumple como principal; la propuesta `#0F7260` quedaba a 38,3 de «Verde bosque» y la prueba de muestras exige 40, así que se usó `#0F7262`.
 12. **Punto de `.kpi .k`:** sale el del acento; las variantes de estado (atención, crítico, información) conservan su punto.
 13. **Fuera de «Permitido», con permiso del estudiante:** `maestros/static/maestros/css/colores.css`, `maestros/forms.py`, la vista previa y una frase de `_organizacion.html`, y una línea de `maestros/views.py`.
+
+## UI-14 (marco de campo, pantallas sin sesión y portales; 21/12/2026): lo que se implementó distinto de lo escrito
+
+1. **«Un rol de oficina no consulta nada» (`assertNumQueries`):** la prueba comprueba que el registrante de `invernaderos_de_cuenta` **no se llama**; el procesador de contexto hace otras consultas de sesión que no son de esta tarea.
+2. **«Leer» pide la sección «Pantallas» de `docs/patrones/enlace_del_cliente.md` y de `enlace_del_proveedor.md`,** y ninguno de los dos la tiene: solo dicen «plantilla base propia, sin menú ni campana». Alcanzó con eso; conviene corregir «Leer» o escribir la sección.
+3. **`test_usr_ini_ses.py` no tenía pruebas que buscaran «Sistema de gestión InfoPonia»:** no hubo nada que actualizar (el paso 4 de la tarea las daba por existentes).
+4. **`.portal-marca` desapareció como clase:** el bloque de marca es `.auth-brand`, común al ingreso y a los portales. `test_colores_en_el_marco.py` solo afirma `.portal` con `fondo-marca`, que se conserva.
+5. **Segunda línea de la cabecera de campo:** la fecha y el invernadero van como texto blanco sobre la cabecera y solo «En línea» lleva etiqueta blanca (como en `bundle.css`); la tarea decía que los tres iban dentro de la etiqueta.
+6. **`--header-height` y `--footer-height`** se redefinen solo bajo `.shell.field` (más alto el de campo), porque la prueba de UI-12 fija los de `:root`.
+7. **El recorrido arma los dos portales con las fábricas** de COM-04c y CMP-02a sobre la demo, y no con «un enlace nuevo sobre una entrega de la demo»: la demo no trae compra-ventas con faltante ni un pedido abierto a cotizar.
+8. **El invernadero de la cuenta de campo es solo el activo, para todos los roles.** Un Transportista cuyo invernadero está inactivo no lo muestra en la cabecera, pero **sí** en Mi perfil y en la ficha de la cuenta, con la insignia «Inactivo» (`status-neutral`): es historial (D-55, punto 8).
+9. **Fuera de «Permitido», con permiso del estudiante:** `core/templates/core/_firma_infoponia.html` (parcial nuevo), `transportistas_sin_invernadero` y `invernaderos_de_cuenta` en `maestros/servicios/invernaderos.py`, `datos_de_cuenta` en `maestros/servicios/transportistas.py`, `DatoDeCuenta.marca` en `core/extensiones.py`, `mi_perfil.html` y `usuarios/ficha.html`, y el texto de «Marca» en `maestros/forms.py` con su prueba. La regla 5 de PROD-CNS-INV y el «Estado» de D-55 se actualizaron en el mismo PR.
+10. **Sin tarjeta de 420 px en los portales** (D-88, punto 4) y sin leafmark; el ingreso conserva su tarjeta.

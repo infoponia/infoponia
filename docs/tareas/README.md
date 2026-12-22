@@ -51,7 +51,6 @@ quiere decir que el archivo de la tarea todavía no está en el repo: no se pued
 
 | ID | Título | App | Estado | Depende de / espera | Archivo |
 |---|---|---|---|---|---|
-| UI-14 | Marco de campo, pantallas sin sesión y portales | core | pendiente (lote 1) | UI-13 | `core/UI-14-marco-de-campo-ingreso-y-portales.md` |
 | UI-15 | Componentes comunes | core | pendiente (lote 2) | UI-12 | `core/UI-15-componentes-comunes.md` |
 | UI-16 | Inicio de cada rol | core (y las secciones de cada app) | pendiente (lote 2) | UI-13 a UI-15 | `core/UI-16-inicio-de-cada-rol.md` |
 | UI-17a a UI-17h | Pantallas de cada app según los patrones (una subtarea y un PR por app) | una app por subtarea | pendiente (lote 2) | UI-15 | `core/UI-17-pantallas-de-cada-app.md` |

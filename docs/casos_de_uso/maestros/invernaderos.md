@@ -220,7 +220,7 @@ a. No se producen cambios en el Sistema.
    sectores, los lotes activos, el stock en cámara y la bitácora (PROD-CNS-BIT).
 4. Si al invernadero le falta personal, la ficha lo avisa. Al Gerente le ofrece ir a PROD-MOD-INV para asignarlo.
 5. En su Inicio, el Gerente ve los invernaderos con personal por asignar, con un acceso a PROD-MOD-INV para cada uno, y los
-   transportistas activos sin invernadero, como aviso (no es una alerta), con un acceso para asignarlos. *(MAE-05)*
+   transportistas activos sin invernadero o cuyo invernadero está inactivo, como aviso (no es una alerta), con un acceso para asignarlos. *(MAE-05; UI-14)*
 6. Desde la ficha, el Agrónomo a cargo inicia los casos de uso de sus sectores y de su bitácora (PROD-REG-EVT,
    PROD-REG-MRM y PROD-REG-APL). El Gerente solo modifica, da de baja o reactiva el invernadero y consulta la bitácora,
    sin registrar.
