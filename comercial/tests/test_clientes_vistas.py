@@ -9,7 +9,7 @@ from django.urls import reverse
 
 from comercial.models import Cliente, DireccionCliente
 from comercial.tests.fabricas import cliente, direccion_de_cliente
-from core.menu import menu_de
+from core.menu import entradas_de
 from core.models import Notificacion, RegistroAuditoria, Usuario
 from core.tests.fabricas import crear_gerente
 from maestros.models import Direccion
@@ -565,12 +565,12 @@ class MenuDeComercialTests(TestCase):
     """La entrada «Comercial» del menú (``ComercialConfig.ready()``)."""
 
     def textos(self, rol):
-        return [texto for texto, _, _ in menu_de(rol)]
+        return [texto for texto, _, _ in entradas_de(rol)]
 
-    def test_menu_el_vendedor_ve_comercial_despues_del_panel_de_control(self):
-        """El Vendedor no tiene «Producción»: «Comercial» queda después de «Panel de control»."""
-        self.assertEqual(self.textos(Usuario.Rol.VENDEDOR), ["Panel de control", "Comercial"])
-        self.assertIn(("Comercial", "comercial:inicio", "cart"), menu_de(Usuario.Rol.VENDEDOR))
+    def test_menu_el_vendedor_ve_comercial_despues_de_inicio(self):
+        """El Vendedor no tiene «Producción»: «Comercial» queda después de «Inicio» (UI-13: «Panel de control» pasó a «Inicio») y le sigue su «Estadísticas»."""
+        self.assertEqual(self.textos(Usuario.Rol.VENDEDOR), ["Inicio", "Comercial", "Estadísticas"])
+        self.assertIn(("Comercial", "comercial:inicio", "cart"), entradas_de(Usuario.Rol.VENDEDOR))
 
     def test_menu_el_gerente_ve_comercial_despues_de_produccion(self):
         """El Gerente lo ve justo después de «Producción» o de lo que se registre pegado a ella (``IoT``, ``Alertas``…)."""

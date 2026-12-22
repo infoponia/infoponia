@@ -1,7 +1,8 @@
-{% extends "core/base.html" %}{% load iconos cuentas %}
+{% extends "core/base.html" %}{% load iconos cuentas estaticos %}
 {% comment %}Marco con sesión (equivale a shell del prototipo): cabecera, menú lateral, contenido, pie y
 menú de cuenta con «Cambiar de cuenta» (SEG-09, tarea 06b), «Mi perfil» (USR-GST-PRF, tarea 06a) y «Cerrar
 sesión» (SEG-08), y la campana de alertas y notificaciones (NOT-01, D-42) en la cabecera, salvo para el Administrador.
+UI-13 (D-01-ui, punto 6): en la oficina, menú lateral en el color 2 con grupos, barra superior fija con la fecha o el saludo y pie a todo el ancho con la versión.
 #campana-panel recibe el panel que trae HTMX (display: contents, así no ocupa una celda de la grilla del marco) y el
 formulario oculto es el que infoponia.js dispara al cerrar el panel para marcar como leídas las notificaciones
 mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecera muestra «Volver»
@@ -18,10 +19,24 @@ mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecer
       <nav class="menu-celular-panel" aria-label="Menú">{% include "core/_menu_entradas.html" %}</nav>
     </details>
     {% endif %}
+    {% if modo_campo %}
+    {# El modo campo conserva su cabecera de hoy hasta UI-14. #}
     <div class="brand">
       {% include "core/_logo.html" %}
       <b>{{ nombre_organizacion }}</b>
     </div>
+    {% else %}
+    {# Barra superior de oficina (UI-13 paso 4, ficha BarraSuperior): la fecha o, solo en el Inicio, el saludo en dos líneas con el rol visible. #}
+    {# El nombre de la organización está en el menú. Las dos líneas son una sola unidad para el lector de pantalla. #}
+    <div class="barra-titulo">
+      {% if saludo %}
+      <b class="barra-principal">{{ saludo }}</b>
+      <span class="barra-secundaria"><b>{{ rol_visible }}</b> · {{ fecha_larga }}</span>
+      {% else %}
+      <b class="barra-principal">{{ fecha_larga }}</b>
+      {% endif %}
+    </div>
+    {% endif %}
     <div class="spacer"></div>
     {# Campana (NOT-01, D-42): todos los roles menos el Administrador, que no la tiene (usuarios.md, «Pantallas»). #}
     {% if campana %}{% include "core/_campana.html" %}{% endif %}
@@ -35,9 +50,16 @@ mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecer
   </header>
 
   {% if mostrar_menu_lateral %}
+  {# Menú lateral (UI-13 paso 3, ficha Menu): el logo (o las iniciales) en un recuadro blanco que lleva al Inicio, el nombre debajo y los grupos. #}
   <aside class="side">
-    <div class="side-label">{% if es_administrador %}Administración{% else %}Módulos{% endif %}</div>
-    {% include "core/_menu_entradas.html" %}
+    <svg class="hoja" width="320" height="320" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M10 90C10 40 45 10 90 10 90 60 55 90 10 90Z" fill="#fff"/></svg>
+    <div class="side-cuerpo">
+      <a class="side-logo" href="{% url 'core:inicio' %}" aria-label="Inicio · {{ nombre_organizacion }}">
+        <div class="logo-org">{% include "core/_logo.html" %}</div>
+        <b class="org">{{ nombre_organizacion }}</b>
+      </a>
+      <nav class="side-menu" aria-label="Menú">{% include "core/_menu_entradas.html" %}</nav>
+    </div>
   </aside>
   {% endif %}
 
@@ -55,9 +77,9 @@ mostradas. El bloque «boton_volver» lo usa Mi perfil: en el celular la cabecer
     {% if modo_campo %}
     <span class="sdot"></span><b>En línea</b>
     {% else %}
-    <span><span class="sdot"></span>En línea</span>{# UI-02 (UX-21): igual que en el modo campo; «Sistema operativo» se leía como Windows o Android. #}
-    <span class="spacer"></span>
-    <span class="hs">{% now "d/m/Y" %}</span>
+    {# Pie de oficina (UI-13 paso 5, ficha Pie): a todo el ancho. «En línea» es del celular de campo (UI-14). Ayuda y Política de privacidad: UI-22. #}
+    <span class="pie-marca">{% static_v 'core/marca/infoponia-isotipo.svg' as isotipo %}<img src="{{ isotipo }}" alt="" width="24" height="24">InfoPonia · versión {{ INFOPONIA_VERSION }}</span>
+    <span>© 2026 Lautaro Fernández y Fabrizio Piloni · Todos los derechos reservados</span>
     {% endif %}
   </footer>
 

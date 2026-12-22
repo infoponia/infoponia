@@ -2,12 +2,16 @@
 {% comment %}Inicio de la cuenta (vHome del prototipo, USR-INI-SES postcondición a). Sin la tarjeta
 «Fuera de esta ronda», que es del prototipo. Cada app de negocio suma sus secciones con
 core.extensiones.registrar_seccion_de_inicio (D-43): «secciones» trae la plantilla y el contexto («datos») de cada una.{% endcomment %}
-{% block titulo %}Panel de control · InfoPonia{% endblock %}
+{% block titulo %}Inicio · InfoPonia{% endblock %}
 {% block contenido %}
 {# UI-04 (UX-16 y UX-17, D-109): un solo ancho (el de las secciones, «page») y sin «con la cuenta …», que repite el menú de cuenta del encabezado. Con cuentas vinculadas queda el rol, que sí aporta: SEG-09 pide que el inicio diga con qué rol se opera después de cambiar de cuenta. #}
 <div class="page">
-  <h1 style="margin-bottom:6px">Panel de control</h1>
-  {% if cuentas_vinculadas %}<p class="muted">Operás como <b style="color:var(--foreground)">{{ rol_visible }}</b>.</p>{% endif %}
+  {# UI-13 paso 5: el bloque del título en el color 3, con la hoja decorativa (solo acá, porque necesita marcado). El modo campo no lo usa hasta UI-14. #}
+  <div class="page-h">
+    <span class="page-h-hoja" aria-hidden="true"><svg class="hoja" width="220" height="220" viewBox="0 0 100 100" focusable="false"><path d="M10 90C10 40 45 10 90 10 90 60 55 90 10 90Z" fill="#fff"/></svg></span>
+    <h1>Inicio</h1>
+    {% if cuentas_vinculadas %}<p class="sub">Operás como <b>{{ rol_visible }}</b>.</p>{% endif %}
+  </div>
 </div>
 {% for seccion in secciones %}{% include seccion.plantilla with datos=seccion.contexto %}{% endfor %}
 {% endblock %}

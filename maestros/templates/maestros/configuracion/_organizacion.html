@@ -11,7 +11,7 @@ muestras, el selector, «Sin color» y «Usar este color» son de JavaScript (``
   <div class="stack">
     <div class="card">
       <div class="card-title">Perfil de la organización</div>
-      <p class="muted sm" style="margin:-6px 0 14px">Estos datos aparecen en el encabezado y en los comprobantes. Solo el nombre es obligatorio.</p>
+      <p class="muted sm" style="margin:-6px 0 14px">Estos datos aparecen en el menú y en los comprobantes. Solo el nombre es obligatorio.</p>
       <div class="grid2">
         {% include "core/usuarios/_campo.html" with campo=form.nombre_organizacion requerido=True %}
         {% include "core/usuarios/_campo.html" with campo=form.cuit_organizacion ayuda="Con o sin guiones. Se controla el dígito verificador." %}
@@ -47,16 +47,33 @@ muestras, el selector, «Sin color» y «Usar este color» son de JavaScript (``
       {% endfor %}
       <div class="color-previa" role="group" aria-label="Vista previa de los colores" data-previa style="{{ form.estilo_de_la_vista_previa }}">
         <div class="color-previa-t">Vista previa</div>
-        <div class="color-previa-fila">
-          <span class="pv-boton">Botón principal</span>
-          <span class="pv-enlace">Un enlace</span>
-          <span class="pv-logo" aria-hidden="true">Ab</span>
-          <span class="pv-paso" aria-hidden="true">1</span>
+        {# UI-13 (D-01-ui punto 4): cada color donde se usa de verdad. Es solo una muestra del navegador: los colores que faltan se derivan del 1 como en el marco. #}
+        <div class="pv-marco">
+          <div class="pv-menu">
+            <span class="pv-etiqueta">Menú</span>
+            <span class="pv-logo" aria-hidden="true">Ab</span>
+            <span class="pv-item" aria-hidden="true">Inicio</span>
+            <span class="pv-item pv-item-activo" aria-hidden="true">Producción</span>
+          </div>
+          <div class="pv-cuerpo">
+            <div class="pv-titulo">
+              <span class="pv-etiqueta">Bloque del título</span>
+              <span class="pv-titulo-h">Producción</span>
+              <span class="pv-titulo-boton" aria-hidden="true">Nueva orden</span>
+            </div>
+            <div class="pv-botones">
+              <span class="pv-etiqueta pv-etiqueta-oscura">Botones y enlaces</span>
+              <span class="pv-boton">Botón principal</span>
+              <span class="pv-enlace">Un enlace</span>
+              <span class="pv-paso" aria-hidden="true">1</span>
+            </div>
+          </div>
         </div>
-        <div class="pv-nota">El fondo es el de la pantalla de ingreso. Es solo una muestra: la verificación de que se lean bien es al tocar «Guardar cambios».</div>
+        <div class="pv-ingreso"><span class="pv-etiqueta pv-etiqueta-oscura">Ingreso y portales</span> El fondo de la pantalla de ingreso y de los portales.</div>
+        <div class="pv-nota">Es solo una muestra: la verificación de que se lean bien es al tocar «Guardar cambios».</div>
       </div>
       {% for aviso in advertencias %}<div class="alert alert-warn" role="status" style="margin-top:14px">{% icono "warn" 16 %}<div>{{ aviso }}</div></div>{% endfor %}
-      {# Logo (ADM-MOD-ORG regla 4, D-106 puntos 10 a 12). Se ve en el encabezado y en las pantallas sin sesión; no va en los correos. #}
+      {# Logo (ADM-MOD-ORG regla 4, D-106 puntos 10 a 12). Se ve en el menú y en las pantallas sin sesión; no va en los correos. #}
       <div class="fld" style="margin-top:18px">
         <label for="{{ form.logo.id_for_label }}">{{ form.logo.label }}</label>
         {% if logo_actual %}

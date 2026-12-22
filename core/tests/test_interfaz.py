@@ -100,15 +100,15 @@ class MarcoVistaTests(TestCase):
             for archivo in ("css/infoponia.css", "js/infoponia.js", "js/desplegable.js"):
                 self.assertRegex(pagina, rf"core/{re.escape(archivo)}\?v=\d+")
 
-    def test_ui02_el_pie_dice_en_linea_en_la_oficina_y_en_el_modo_campo(self):
-        """UI-02 (UX-21): el pie dice «En línea» en el marco de oficina (Gerente) y en el de campo (Capataz); «Sistema operativo» se leía
-        como Windows o Android."""
-        for cuenta in (crear_gerente(), crear_capataz(email="capataz-pie@infoponia.com")):
+    def test_ui02_el_pie_dice_en_linea_solo_en_el_modo_campo(self):
+        """UI-02 (UX-21) y UI-13 paso 5: el pie dice «En línea» en el marco de campo (Capataz); «Sistema operativo» se leía como Windows o Android.
+        En la oficina (Gerente) ya no está: el estado de conexión es del celular de campo (UI-14) y el pie trae la versión."""
+        for cuenta, en_linea in ((crear_gerente(), False), (crear_capataz(email="capataz-pie@infoponia.com"), True)):
             with self.subTest(rol=cuenta.rol):
                 self.client.force_login(cuenta)
                 pie = re.search(r'<footer class="bot">(.*?)</footer>', self.client.get(reverse("core:inicio")).content.decode(), re.S)
                 self.assertIsNotNone(pie)
-                self.assertIn("En línea", pie.group(1))
+                self.assertEqual("En línea" in pie.group(1), en_linea)
                 self.assertNotIn("Sistema operativo", pie.group(1))
 
     def test_d29_boton_secundario_cumple_contraste_wcag_aa(self):
@@ -300,10 +300,9 @@ class MarcoEnElCelularTests(TestCase):
         en el modo campo y en el marco sin menú lateral."""
         css = _css()
         esperadas = {
-            ".shell": "grid-template-columns:var(--sidebar-width) minmax(0,1fr)",
+            ".shell": "grid-template-columns:var(--ancho-menu) minmax(0,1fr)",  # UI-13: el menú y la grilla salen de la misma variable
             ".shell.field": "grid-template-columns:minmax(0,1fr)",
             ".shell.sin-lateral": "grid-template-columns:minmax(0,1fr)",
-            ".shell:not(.field)": "grid-template-columns:minmax(0,1fr)",
         }
         for selector, columnas in esperadas.items():
             with self.subTest(selector=selector):

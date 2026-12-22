@@ -109,7 +109,7 @@ class LogoEnElMarcoTests(VaciaImagenesMixin, ConDatosDeMaestros, TestCase):
     def test_d106_sin_logo_el_marco_muestra_el_icono(self):
         """D-106 punto 14: sin logo, el cuadro ``.logo`` lleva el ícono ``leafmark`` de siempre, con y sin sesión."""
         for html in self.paginas():
-            self.assertIn('<div class="logo"><svg', html)
+            self.assertIn('<div class="logo logo-iniciales" aria-hidden="true">', html)
             self.assertNotIn("logo-imagen", html)
 
     def test_d106_con_logo_el_marco_muestra_la_imagen_en_lugar_del_icono(self):
@@ -118,7 +118,7 @@ class LogoEnElMarcoTests(VaciaImagenesMixin, ConDatosDeMaestros, TestCase):
         url = PerfilOrganizacion.objects.get().logo.url
         for html in self.paginas():
             self.assertIn(f'<div class="logo logo-imagen"><img src="{url}" alt="" decoding="async"></div>', html)
-            self.assertNotIn('<div class="logo"><svg', html)
+            self.assertNotIn('logo-iniciales', html)
 
     def test_d106_la_identidad_de_la_organizacion_trae_la_url_del_logo(self):
         """D-106 punto 15: el contexto del marco trae ``logo_url``, que sale de la identidad registrada por ``maestros``."""

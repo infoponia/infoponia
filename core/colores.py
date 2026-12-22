@@ -7,15 +7,16 @@
 
 import colorsys
 
-# Fondos y textos del sistema contra los que se mide cada color (``infoponia.css``, ``:root``).
+# Fondos y textos del sistema contra los que se mide cada color (``infoponia.css``, ``:root``). UI-13 (D-01-ui, punto 4) los pasa a los
+# del rediseño: --fondo-pagina y --superficie, y los textos --foreground y --muted-foreground (antes #F5F6F8, #F9FAFB, #141A21, #5F6B78).
 _BLANCO = "#FFFFFF"
 _NEGRO = "#000000"
-_FONDOS_DE_PAGINA = ("#F5F6F8", "#F9FAFB")  # --background y --subtle
-_FOREGROUND = "#141A21"
-_MUTED_FOREGROUND = "#5F6B78"
+_FONDOS_DE_PAGINA = ("#F4F2EA", "#FFFDF8")  # --fondo-pagina y --superficie
+_FOREGROUND = "#1E2620"
+_MUTED_FOREGROUND = "#55604F"
 
 MINIMO = 4.5  # WCAG 1.4.3: texto normal
-PROPORCION_SUAVE = 0.10  # --primary-soft: color-mix(in srgb, color 10%, #fff)
+PROPORCION_SUAVE = 0.12  # --org-principal-suave: color-mix(in srgb, color 12%, #fff) (UI-13, D-01-ui punto 4; antes 10 %)
 PROPORCION_OSCURA = 0.80  # --primary-dark: color-mix(in srgb, color 80%, #000)
 CASI_IGUALES = 1.3  # D-110 punto 4: contraste entre los colores 1 y 3 menor que esto
 _TOLERANCIA = 1e-9  # los bordes de tono y saturación se comparan con decimales de punto flotante
@@ -51,7 +52,7 @@ def mezclar(a, b, proporcion_de_a):
 
 
 def _suave(color):
-    """La versión suave del color (``--primary-soft``): lo que sirve de fondo a un texto de ese mismo color."""
+    """La versión suave del color (``--org-principal-suave``): lo que sirve de fondo a un texto de ese mismo color."""
     return mezclar(color, _BLANCO, PROPORCION_SUAVE)
 
 
@@ -60,10 +61,10 @@ def _contrastes_del_papel(color, papel):
     if papel == "principal":
         # Texto y enlaces sobre las tarjetas, la página y su versión suave; y con texto blanco encima (botón): el blanco ya está.
         return [contraste(color, f) for f in (_BLANCO, *_FONDOS_DE_PAGINA, _suave(color))]
-    if papel == "marca":
-        return [contraste(color, _BLANCO)]  # iniciales y ícono en blanco encima
-    if papel == "acento":
-        return [contraste(color, _BLANCO), contraste(color, _suave(color))]  # los números de paso son texto
+    if papel in ("marca", "acento"):
+        # Marca: iniciales y ícono en blanco sobre el menú. Acento (UI-13, D-01-ui punto 4): el texto blanco del bloque del título; ya no se
+        # mide contra su versión suave porque los números de paso (``.sec-num``) pasaron al color 1.
+        return [contraste(color, _BLANCO)]
     if papel == "fondo":
         return [contraste(_FOREGROUND, color), contraste(_MUTED_FOREGROUND, color)]  # el texto se lee encima
     raise KeyError(f"Papel desconocido: {papel!r}")
@@ -118,7 +119,9 @@ def casi_iguales(a, b):
 
 
 # Diez muestras por papel (D-110 punto 8), ``(nombre, "#RRGGBB")``; una prueba comprueba que todas cumplen su papel. Principal,
-# marca y acento comparten tonos: el requisito de marca y de acento está contenido en el del principal.
+# marca y acento comparten tonos: desde UI-13 marca y acento piden solo 4,5:1 con blanco, y el principal además lo pide contra los fondos
+# y contra su versión suave al 12 %, así que lo que cumple el principal cumple también marca y acento. «Turquesa» pasó de #117B67
+# (4,39:1 contra su suave al 12 %: ya no cumplía como principal) a #0F7262 (4,9:1; el #0F7260 quedaba a 38,3 de «Verde bosque» y las muestras piden 40).
 _OSCUROS = (
     ("Verde bosque", "#1A6B3C"),
     ("Azul real", "#1F5FBF"),
@@ -126,7 +129,7 @@ _OSCUROS = (
     ("Ciruela", "#8A2F7A"),
     ("Marrón tierra", "#7A4A21"),
     ("Gris azulado", "#4A5D73"),
-    ("Turquesa", "#117B67"),
+    ("Turquesa", "#0F7262"),
     ("Índigo", "#3F4DA8"),
     ("Naranja quemado", "#A04A00"),
     ("Verde oliva", "#5F6B14"),

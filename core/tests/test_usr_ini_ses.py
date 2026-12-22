@@ -546,12 +546,14 @@ class UsrIniSesVistaTests(TestCase):
 
         self.assertRedirects(respuesta, reverse("core:inicio"))
 
-    def test_post_a_gerente_ve_menu_lateral_con_panel_de_control(self):
-        """USR-INI-SES postcondición a: el Gerente opera con los permisos de su rol (menú lateral)."""
+    def test_post_a_gerente_ve_menu_lateral_con_inicio(self):
+        """USR-INI-SES postcondición a: el Gerente opera con los permisos de su rol (menú lateral). UI-13 (D-01-ui punto 6): «Panel de control»
+        pasó a «Inicio»."""
         respuesta = self.entrar(crear_gerente())
 
         self.assertContains(respuesta, '<aside class="side">')
-        self.assertContains(respuesta, "Panel de control")
+        self.assertContains(respuesta, "<span>Inicio</span>")
+        self.assertNotContains(respuesta, "Panel de control")
         self.assertContains(respuesta, "Operás como Gerente")
 
     def test_post_a_capataz_ve_marco_de_campo_sin_menu_lateral(self):
@@ -565,8 +567,8 @@ class UsrIniSesVistaTests(TestCase):
     def test_post_a_administrador_entra_a_cuentas(self):
         """USR-INI-SES postcondición a, D-16 y D-30 (prototipo, enter()): al identificarse, el
         Administrador llega a «Cuentas», con el menú lateral «Administración» y su única entrada
-        «Cuentas»; sin rol operativo, sin «Panel de control» ni «Módulos». El menú de cuenta dice
-        «Administrador de cuentas»."""
+        «Cuentas»; sin rol operativo, sin «Inicio» ni «Módulos». El menú de cuenta dice
+        «Administrador de cuentas». UI-13 (D-01-ui punto 6): el grupo «Administración» es el título de un ``<details>``."""
         administrador = crear_administrador()
 
         respuesta = self.client.post(
@@ -577,8 +579,9 @@ class UsrIniSesVistaTests(TestCase):
 
         self.assertRedirects(respuesta, reverse("core:usuarios"))
         self.assertContains(respuesta, '<aside class="side">')
-        self.assertContains(respuesta, '<div class="side-label">Administración</div>')
+        self.assertContains(respuesta, '<summary>Administración</summary>')
         self.assertContains(respuesta, "<span>Cuentas</span>")
+        self.assertNotContains(respuesta, "<span>Inicio</span>")
         self.assertNotContains(respuesta, "Panel de control")
         self.assertNotContains(respuesta, "Módulos")
         self.assertContains(respuesta, "Administrador de cuentas")

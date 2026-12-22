@@ -130,7 +130,7 @@ class RecorridoDeColoresTests(ConDatosDeMaestros, TestCase):
             estilo = estilo_de_la_organizacion(self.client.get(reverse("core:inicio")).content.decode())
             with self.subTest(principal=papel_principal[0]):
                 self.assertIsNotNone(estilo)
-                self.assertEqual(set(re.findall(r"(--[\w-]+):", estilo)), {"--org-principal", "--primary-dark", "--org-principal-suave", "--org-marca", "--org-acento", "--acento-soft", "--acento-punto", "--org-fondo"})
+                self.assertEqual(set(re.findall(r"(--[\w-]+):", estilo)), {"--org-principal", "--primary-dark", "--org-principal-suave", "--org-marca", "--org-acento", "--org-fondo"})  # UI-13: se retiraron --acento-soft y --acento-punto
 
     def test_recorrido_otro_rol_no_ve_ni_guarda_los_colores(self):
         """Por rol: el Agrónomo recibe 403 en la pestaña y al guardar; sin sesión va al ingreso; y el Agrónomo igual ve el sistema teñido."""

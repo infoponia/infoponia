@@ -135,10 +135,12 @@ class TokensTests(TestCase):
             {k: raiz[k] for k in ("--e-ger", "--e-cre", "--e-flo", "--e-fru", "--e-mad")},
             {"--e-ger": "#4f7cc4", "--e-cre": "#1f9488", "--e-flo": "#9a5cb8", "--e-fru": "#c2577a", "--e-mad": "#7d8a22"},
         )
+        # UI-13: --sidebar-width salió (el menú usa --ancho-menu) y la oficina usa --alto-barra; el marco de campo conserva sus medidas hasta UI-14.
         self.assertEqual(
-            {k: raiz[k] for k in ("--header-height", "--footer-height", "--sidebar-width")},
-            {"--header-height": "56px", "--footer-height": "34px", "--sidebar-width": "224px"},
+            {k: raiz[k] for k in ("--header-height", "--footer-height", "--alto-barra")},
+            {"--header-height": "56px", "--footer-height": "34px", "--alto-barra": "64px"},
         )
+        self.assertNotIn("--sidebar-width", raiz)
         self.assertNotIn("var(--etapa-", css)
 
     def test_ui12_ninguna_regla_fuera_de_root_usa_un_color_en_hexadecimal(self):

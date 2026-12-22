@@ -12,7 +12,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from core.menu import menu_de
+from core.menu import entradas_de
 from core.models import RegistroAuditoria, Usuario
 from core.tests.fabricas import CLAVE, crear_administrador, crear_capataz, crear_gerente
 from maestros import extensiones
@@ -889,28 +889,36 @@ class CnsAlrVistaTests(ConGeoref, TestCase):
 
     # ---- Menú ----
 
-    def test_la_entrada_alertas_es_del_gerente_y_del_agronomo(self):
-        """Entrada «Alertas» del menú: la ven el Gerente y el Agrónomo; el Vendedor y el Administrador (que tienen menú
-        lateral) no. El Capataz y el Técnico usan el marco de celular, sin menú."""
-        enlace = f'href="{self.lista}"'
+    def test_la_entrada_alertas_ya_no_esta_en_el_menu_y_se_llega_desde_la_campana(self):
+        """UI-13 (D-01-ui punto 6; XXX-CNS-ALR, actualización del 17/12/2026): «Alertas» sale del menú de todos los roles, pero la pantalla sigue
+        con los mismos permisos (Gerente y Agrónomo; el Vendedor y el Administrador, 403) y se llega desde «Ver todas las alertas» de la campana,
+        que solo ven los que tienen permiso. Antes (MAE-02c): la entrada del menú era del Gerente y del Agrónomo."""
+        enlace = f'<a class="nav-item" href="{self.lista}"'
+        enlace_activo = f'<a class="nav-item active" href="{self.lista}"'
         inicio = reverse("core:inicio")
 
         for cuenta in (self.gerente, self.agronomo):
             with self.subTest(rol=cuenta.rol):
-                self.assertContains(self.cliente_de(cuenta).get(inicio), enlace)
-        self.assertNotContains(self.cliente_de(crear_vendedor()).get(inicio), enlace)
-        self.assertNotContains(self.cliente_de(crear_administrador()).get(reverse("core:usuarios")), enlace)
+                cliente = self.cliente_de(cuenta)
+                pagina = cliente.get(inicio)
+                self.assertNotContains(pagina, enlace)
+                self.assertNotContains(pagina, enlace_activo)
+                self.assertContains(cliente.get(reverse("core:campana")), f'<a href="{self.lista}">Ver todas las alertas</a>')
+                self.assertEqual(cliente.get(self.lista).status_code, 200)
+        vendedor = self.cliente_de(crear_vendedor())
+        self.assertNotContains(vendedor.get(reverse("core:campana")), "Ver todas las alertas")
+        self.assertEqual(vendedor.get(self.lista).status_code, 403)
+        self.assertNotContains(self.cliente_de(crear_administrador()).get(reverse("core:usuarios")), f'href="{self.lista}"')
 
     def test_registrar_la_entrada_dos_veces_no_la_duplica(self):
-        """``ready()`` puede correr más de una vez: la entrada «Alertas» no se repite en el menú de ningún rol."""
+        """``ready()`` puede correr más de una vez: «Producción» no se repite en el menú y «Alertas» (que salió del menú en UI-13) no vuelve a aparecer.
+        Orden (UI-13): «Inicio» va primero y «Producción» después."""
         apps.get_app_config("maestros").ready()
 
         for rol in (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO):
             with self.subTest(rol=rol):
-                textos = [texto for texto, _, _ in menu_de(rol)]
-                self.assertEqual(textos.count("Alertas"), 1)
-        # Orden relativo (cambio de IOT-01): «Panel de control» va primero y «Producción» antes que «Alertas». No fija los tres
-        # primeros, porque cualquier módulo que se registre justo después de «Producción» (como «IoT») se lo cambiaría.
-        textos_del_gerente = [t for t, _, _ in menu_de(Usuario.Rol.GERENTE)]
-        self.assertEqual(textos_del_gerente[0], "Panel de control")
-        self.assertLess(textos_del_gerente.index("Producción"), textos_del_gerente.index("Alertas"))
+                textos = [texto for texto, _, _ in entradas_de(rol)]
+                self.assertEqual(textos.count("Producción"), 1)
+                self.assertNotIn("Alertas", textos)
+        textos_del_gerente = [t for t, _, _ in entradas_de(Usuario.Rol.GERENTE)]
+        self.assertEqual(textos_del_gerente[:2], ["Inicio", "Producción"])

@@ -247,20 +247,130 @@ Si el tiempo apremia, lo último que se recorta es: los grupos plegables del pas
 - Comando de pruebas: `python manage.py test --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion` (la suite entera: el marco
   lo usan todas las pantallas).
 
-## Verificación a mano (la completa Claude Code al cerrar)
+## Verificación a mano
 
-<!-- Al cerrar, Claude Code escribe los pasos para el estudiante, con mucho detalle (D-96). Tienen que incluir, en un navegador real, a 1366 px y a
-360 px, con cada rol de oficina de la demo:
-- el menú: los grupos y sus entradas, la activa en cada módulo, plegar un grupo, recargar y que siga plegado, y cerrar la pestaña del navegador y
-  que vuelva abierto;
-- el saludo según la hora, la fecha, el pie con la versión, y el menú y la barra fijos al bajar en una lista larga;
-- la campana: «Ver todas las alertas»;
-- Configuración → Organización: cargar colores 1, 2 y 3 desde las muestras, ver la vista previa y el sistema; probar 2 y 3 casi iguales (con
-  valores concretos) y ver el aviso; borrar el 3 y ver el bloque del título más oscuro que los botones;
-- todo también sin JavaScript (los grupos se pliegan y no se recuerdan).
-Antes de los pasos van las tres listas: Verifiqué, Lo cubre una prueba y No pude verificar. -->
+### Informe
 
-## Cierre (la completa Claude Code al cerrar)
+**Verifiqué** (con el cliente de Django y la base de pruebas; no abrí un navegador, D-96):
+- `core/tests/test_recorrido_ui13_marco.py` (6 pruebas, con la demo): el Gerente entra y ve el saludo («Buenas tardes, Laura», «Gerente · sábado 12 de diciembre») y el pie con la versión; recorre sus 10 entradas en los grupos Operación, Análisis y Administración y en cada una hay una sola activa, la suya; la campana trae «Ver todas las alertas» y abre. El Contador entra por «Compras» a «Pagos» (pestañas «Pagos» y «Órdenes de compra»). El Vendedor entra por «Estadísticas» (sin pestañas de Comercial). El Agrónomo abre Envasado y queda activa «Producción». El Administrador ve «Cuentas» y «Auditoría». Con los colores 1 y 2 y sin el 3, el `<style>` trae la derivación nueva (60 %/80 % con negro, suave al 12 %) y las iniciales «VL» en el logo.
+- Sin migraciones: `makemigrations --check --dry-run` dice «No changes detected». No hay `sqlmigrate` que leer.
+- La red de pantallas (`demo.tests.test_red_de_pantallas`) pasa **sin tocar** `pantallas_esperadas.json`: ninguna línea cambió.
 
-<!-- Al cerrar, Claude Code suma las pruebas actualizadas, las líneas de la red de pantallas que cambiaron y por qué, y lo que quedó distinto de lo
-escrito (para docs/temas_abiertos.md). -->
+**Lo cubre una prueba:**
+- El orden y los grupos del menú de cada rol, sin repetidos y sin las entradas que salieron: `core/tests/test_menu.py`.
+- La entrada activa por módulo (una prueba por fila de la tabla de prefijos), el menú lateral, las iniciales («VL», «HI»), el saludo a las 12:59/13:00/19:59/20:00 con `timezone.now` simulado, «Ver todas las alertas» por rol, el pie (versión, ©, isotipo, sin «En línea» en la oficina y con «En línea» en campo) y el CSS del marco fijo (`scroll-padding-top` de `html`, barra fija, menú con su propio desplazamiento, `.footbar` fija, una sola variable `--ancho-menu`): `core/tests/test_ui13_marco.py`.
+- Los requisitos de color nuevos con los bordes de QA-05 y el aviso de 2 y 3: `core/tests/test_colores.py` y `maestros/tests/test_adm_mod_org.py`.
+- La derivación de los colores que faltan, la vista previa y los textos de los papeles: `core/tests/test_colores_en_el_marco.py`, `maestros/tests/test_configuracion_vistas.py`, `maestros/tests/test_recorrido_colores.py`.
+- Las pestañas de Compras y de Comercial: `compras/tests/test_pagos_vistas.py`, `compras/tests/test_ordenes_vistas.py`, `comercial/tests/test_estadisticas_vistas.py`.
+
+**No pude verificar:**
+- Cómo se ve todo: colores, el bloque del título en el color 3, la hoja decorativa, el menú, la barra y el pie fijos, el ancho a 1366 px y a 360 px, el contraste de lo que va dentro del bloque del título (hay que mirarlo).
+- El JavaScript de los grupos plegables (`sessionStorage`: «pliega, recargá, sigue plegado; cerrá la pestaña y vuelve abierto»), la vista previa de colores que cambia al escribir (`colores.js`), el desplazamiento del menú si es más alto que la pantalla y que `.footbar` quede fija: el cliente de Django no ve JavaScript ni CSS.
+- Que un ancla, el foco en un campo con error o `scrollIntoView` no queden tapados por la barra fija (`scroll-padding-top`): se comprueba que la regla esté, no cómo se comporta.
+
+### Pasos para el estudiante (con mucho detalle)
+
+**Antes de empezar**
+1. En PowerShell, con el entorno activo: `.venv\Scripts\Activate.ps1`, `python manage.py migrate` (no hay migraciones nuevas, pero por costumbre) y `python manage.py runserver`. Abrí `http://localhost:8000/`.
+2. Usá una **base de datos con la demo** (`infoponia_demo`, `cargar_demo`) o tu base de desarrollo con cuentas de cada rol. Las cuentas de la demo son `ejemplo+gerente1@gmail.com`, `ejemplo+agronomo1@gmail.com`, `ejemplo+vendedor1@gmail.com`, `ejemplo+contador1@gmail.com` y `ejemplo+capataz1@gmail.com`, con la contraseña que usaste al cargarla. Para el Administrador usá la cuenta administradora de tu base. Nunca escribas una contraseña en un archivo del repo.
+3. Usá un navegador de escritorio con la consola abierta (F12) y probá a **1366 px de ancho** y a **360 px** (herramientas de desarrollador, modo celular). Cada paso de «menú», «barra» y «pie» se hace con cada rol de oficina: Gerente, Agrónomo, Vendedor, Contador y Administrador. Capataz, Técnico y Transportista siguen en su marco de campo (no cambia hasta UI-14).
+
+**A. El menú (cada rol de oficina)**
+4. Entrá con el **Gerente**. A la izquierda tiene que haber un menú del color 2 (con la hoja decorativa muy suave de fondo), arriba el logo de la organización en un recuadro blanco (con las **iniciales** si no hay logo: por ejemplo «JB» para «Jardín Botánico») y debajo el nombre. Después, tres grupos con título: **Operación** (Inicio, Producción, IoT, Inventario, Compras, Comercial, Contabilidad), **Análisis** (Estadísticas) y **Administración** (Usuarios, Configuración). Son 10 entradas en total. Tienen que faltar «Alertas», «Bitácora» y «Pagos a proveedores».
+5. Tocá cada entrada. En cada pantalla tiene que haber **una sola entrada activa** (pastilla blanca) y ser la de ese módulo. Casos para mirar: «Compras» abre «Pedidos» y queda activa en todas las pestañas de Compras; en «Comercial» → «Contratos» queda activa «Comercial»; en una ficha de invernadero queda activa «Producción»; en `/alertas/` (entrá por la campana) no hay ninguna activa.
+6. **Plegar un grupo.** Tocá el título «Análisis»: el grupo se pliega. Recargá la página (F5): sigue plegado. Cerrá la pestaña del navegador, abrí otra y entrá de nuevo: **vuelve a estar abierto** (se recuerda solo mientras dura la pestaña). El grupo que contiene la entrada activa no se pliega solo: tocá su título estando en esa pantalla y comprobá que no se oculta lo activo (queda abierto).
+7. Entrá con el **Agrónomo** (6 entradas), el **Vendedor** (Inicio, Comercial, Estadísticas), el **Contador** (Inicio, Compras, Contabilidad) y el **Administrador** («Cuentas» y «Auditoría», grupo «Administración»). En el Contador, «Compras» abre **«Pagos»** con dos pestañas: «Pagos» (activa) y «Órdenes de compra». En el Vendedor, «Estadísticas» abre las estadísticas comerciales sin las pestañas de Comercial. Como Agrónomo abrí Envasado (`/comercial/envasado/`): tiene que quedar activa «Producción».
+8. A **360 px** el menú lateral se reemplaza por el botón «Menú» de la barra: tiene que traer los mismos grupos y entradas, con la activa marcada.
+
+**B. La barra superior, el pie y el marco fijo**
+9. En el **Inicio** de cualquier rol de oficina, a la izquierda de la barra tiene que haber el saludo en dos líneas: «Buenos días/Buenas tardes/Buenas noches, *nombre de pila*» (20 px) y «**Rol** · fecha» (por ejemplo «**Gerente** · sábado 12 de diciembre»). «Buenos días» hasta las 12:59, «Buenas tardes» hasta las 19:59 y «Buenas noches» desde las 20:00. Para probar otra hora, cambiá la hora del sistema o confiá en la prueba (cubre los cuatro bordes). En cualquier **otra** pantalla la barra muestra solo la fecha en 20 px. El nombre de la organización ya no está en la barra: está en el menú.
+10. A la derecha: la campana y el botón de cuenta (avatar en el color 2 con las iniciales, nombre, rol y la flecha). Abrí la campana → pestaña «Alertas»: al pie tiene que estar **«Ver todas las alertas»** para el Gerente y el Agrónomo (abre la lista) y **no** para el Vendedor ni el Contador.
+11. **Pie.** Bajá hasta el final: tiene que ir a todo el ancho, debajo del menú y del contenido, con el isotipo de InfoPonia, «InfoPonia · versión 0.5.0-dev» y «© 2026 Lautaro Fernández y Fabrizio Piloni · Todos los derechos reservados». No tiene que decir «En línea» (eso es del celular de campo).
+12. **Marco fijo.** Abrí una lista larga (por ejemplo «Contabilidad → Libro» o «Usuarios» con muchas filas) y bajá: la **barra superior y el menú tienen que quedar quietos** y solo se mueve el contenido.
+13. **(Punto 1 que pediste) Un ancla o un campo con error no queda tapado por la barra.** Abrí un formulario largo (por ejemplo «Configuración → Organización») y enviá el formulario con un error (nombre vacío): el foco tiene que ir al campo con error y **verse completo debajo de la barra**, no tapado por ella. Probá también un enlace con ancla (`#…`), por ejemplo desde la ficha de una orden de producción a una de sus secciones, si hay.
+14. **(Punto 2) `.footbar` fija abajo en un formulario largo.** En un formulario con barra de acciones al pie (por ejemplo «Contabilidad → Nuevo asiento» o «Producción → Registrar merma»), bajá y subí con la rueda: los botones de la barra del pie tienen que seguir **fijos en el borde inferior** de la pantalla, sin pasar por detrás del pie, y los avisos breves de confirmación tienen que aparecer **debajo** de la barra superior.
+15. **(Punto 3) El menú tiene su propio desplazamiento si es más alto que la pantalla.** Achicá la ventana a unos 500 px de alto (o poné el zoom del navegador al 200 %): el menú lateral tiene que seguir fijo y poder **desplazarse por dentro** hasta la última entrada (Configuración), sin mover la página ni quedar cortado.
+16. **Ancho del menú.** A 1366 px, el menú y el borde izquierdo de la barra y del contenido tienen que alinearse sin hueco ni solapamiento (los tres salen de `--ancho-menu`).
+
+**C. El bloque del título (color 3)**
+17. Mirá el bloque del título de las pantallas (en el Inicio y en cada lista): fondo del color 3, texto blanco, esquina grande redondeada y, en el Inicio, la hoja decorativa. El título, el subtítulo, los enlaces y los números tienen que leerse bien (blanco sobre el color 3).
+18. Mirá **una ficha con una etiqueta de estado en el encabezado** (por ejemplo la ficha de un invernadero o de un contrato con su estado «Activo»): la etiqueta mantiene su propio fondo claro y se lee; y **una ficha con «Dar de baja» en el encabezado** (por ejemplo una cuenta de usuario o un proveedor): el botón rojo tiene que verse con borde blanco y legible sobre el color 3. Si algo no se lee, anotá la pantalla.
+19. En una pantalla con botón principal en el encabezado (por ejemplo «Nueva orden» o «Nuevo cliente»), el botón es blanco con texto del color 1; el secundario, transparente con borde blanco.
+
+**D. Colores de la organización** (Configuración → Organización; Gerente)
+20. En «Identidad visual» cargá desde las **muestras**: color 1 «Azul real» (`#1F5FBF`), color 2 «Verde bosque» (`#1A6B3C`) y color 3 «Ciruela» (`#8A2F7A`). Mirá la **vista previa**: tiene cuatro zonas con las etiquetas «Menú» (color 2), «Bloque del título» (color 3, con un botón claro y el título), «Botones y enlaces» (color 1) e «Ingreso y portales» (color 4, o el suave del 1 si no hay). Guardá y comprobá que el sistema se ve igual que la vista previa: menú verde, bloque del título ciruela, botones azules.
+21. **2 y 3 casi iguales.** Escribí como color 1 `#112233`, como color 2 `#1F5FBF` y como color 3 `#1F60C0` y guardá. Tiene que guardar y mostrar el aviso: «Los colores 2 y 3 casi no se distinguen: el menú y el bloque del título se van a ver iguales.» Mirá el menú y el bloque del título: se ven del mismo azul. (Con el color 1 en `#1A6B3C` y el 3 en `#1F60C0` aparece el aviso de 1 y 3 en vez de este, porque el contraste mide luminancia; es lo esperado.) Con `#445566` y `#112233` no aparece ningún aviso.
+22. **Borrar el 3.** Dejá solo el color 1 `#1A6B3C` y el 2 `#1F5FBF`, y vaciá el 3 («Sin color»). Guardá. El bloque del título tiene que verse **más oscuro que los botones** (el color 1 al 80 % con negro) y el menú, el color 2 que cargaste.
+23. **Solo el color 1.** Dejá solo el 1 (`#1A6B3C`): menú (60 % con negro) y bloque del título (80 % con negro) tienen que verse **parecidos** (queda anotado en `temas_abiertos.md`: lo avala D-01-ui, punto 4; es una limitación conocida).
+24. **Un color que no se lee.** Escribí como color 3 `#F1C40F` (amarillo): no se guarda; el error sale junto al campo con la propuesta más oscura y el botón «Usar este color». Como color 1, `#2E7D32` ahora tampoco se guarda (su versión suave al 12 % da 4,36) y se propone `#2D7A31`. Como color 3, `#2E7D32` **sí** se guarda (el acento ahora solo se mide contra blanco).
+25. Los textos de ayuda de cada color: Principal «Botones, enlaces, foco del teclado, pestaña activa, números de los pasos y gráficos.»; Marca «Menú lateral, avatar sin foto y franja de los comprobantes impresos.»; Acento «Bloque del título de cada pantalla.»; Fondo «Fondo de la pantalla de ingreso y de los portales…». La frase de «Datos» dice «aparecen en el menú y en los comprobantes».
+26. Cerrá sesión y mirá la pantalla de ingreso con el color 4: tiene ese fondo.
+
+**E. Pestañas de Compras y de Comercial**
+27. Gerente → Compras: pestañas «Pedidos», «Órdenes de compra», «Por recibir», «Reclamos», «Pagos» y «Proveedores»; «Pagos» abre la lista de pagos con esa pestaña activa. Contador: solo «Pagos» y «Órdenes de compra», en ese orden. Agrónomo: sin «Pagos».
+28. Vendedor → Comercial: las pestañas ya no traen «Estadísticas» (está en el menú). El Gerente llega a las estadísticas comerciales desde el indicador comercial de las estadísticas consolidadas.
+
+**F. Navegador real**
+29. Abrí la pantalla de ingreso en una **ventana privada** (sin sesión), ingresá con un rol de oficina y **enviá el formulario hasta el final**; después guardá un cambio en «Configuración → Organización» y volvé a abrir la pantalla. Tiene que mostrar el resultado esperado. Si aparece «Prohibido (403)», «Verificación CSRF fallida» o un error en la consola (F12), avisá: lo más probable es un encabezado que el cliente de Django no ve.
+
+**G. Sin JavaScript (opcional)**
+30. Desactivá JavaScript en el navegador y recargá: los grupos del menú se pliegan igual (son `<details>`) pero **no se recuerdan** al recargar; los campos de color quedan como cajas de texto con el código; el resto funciona.
+
+**H. Celular (opcional)**
+31. A 360 px: el botón «Menú» trae los mismos grupos; la barra, el pie y el bloque del título no se desbordan; el bloque del título pasa a 24 px.
+
+## Cierre
+
+**Qué se hizo**
+- **Menú** (`core/menu.py`, los `apps.py`): orden fijo (Inicio, Producción, IoT, Inventario, Compras, Comercial, Contabilidad, Estadísticas, Usuarios, Cuentas, Auditoría, Configuración, Mi ruta) y tres grupos; `registrar_entrada` pierde `despues_de`. «Panel de control» → «Inicio»; «Usuarios y seguridad» → «Usuarios». Salen «Alertas», «Bitácora» y «Pagos a proveedores» del menú; el Contador entra por «Compras» (que abre «Pagos») y el Vendedor suma «Estadísticas». «Mi ruta» va al final de «Operación».
+- **Entrada activa por módulo** (`core/context_processors.py`): tabla de prefijos; gana el más largo y solo cuenta si la entrada está en el menú del rol. Contexto nuevo: `menu` (lista plana, ver «Distinto de lo escrito»), `menu_agrupado`, `modulo_activo`, `fecha_larga`, `saludo`, `iniciales_organizacion` y `version`.
+- **Marco de oficina** (`base_con_sesion.html`, `_menu_entradas.html`, `_logo.html`, `_campana_contenido.html`, `inicio.html`, `infoponia.css`, `infoponia.js`): menú lateral en el color 2 con grupos plegables (se recuerdan en `sessionStorage`), logo con iniciales, barra superior con fecha o saludo, «Ver todas las alertas» en la campana, bloque del título en el color 3 (solo en el marco de oficina; `.field .page-h` queda igual), pie a todo el ancho con versión y © (`INFOPONIA_VERSION = "0.5.0-dev"` en `config/settings.py`) y marco fijo (la página se desplaza, la barra y el menú quedan fijos).
+- **Colores** (`core/colores.py`, `maestros/servicios/perfil.py`, `_colores_de_la_organizacion.html`, vista previa): fondos y textos nuevos, suave al 12 %, «marca» y «acento» piden solo 4,5:1 con blanco, aviso de 2 y 3, derivación de los colores que faltan (60 %/80 % con negro, suave), se retiran `--acento-soft` y `--acento-punto` (`.sec-num` pasa al color 1; sale el punto del acento de `.kpi .k`, quedan los de estado).
+- **Pestañas:** Compras suma «Pagos» y renombra «Órdenes de compra»; Comercial pierde «Estadísticas» (pantalla propia).
+
+**Marco fijo y ancho del menú (lo que pediste en el paso 3 y el 5).** `html` lleva `scroll-padding-top: calc(var(--alto-barra) + var(--espacio-4))`. El menú es `sticky` con `max-height` y su propio `overflow-y:auto`; la barra, `fixed`. La **columna de la grilla de `.shell` y el ancho de `.side` salen de la misma variable, `--ancho-menu`** (252 px; `--sidebar-width` se retiró): lo comprueba `test_ui13_el_ancho_del_menu_sale_de_una_sola_variable`.
+
+**Fuera de «Permitido», con tu permiso (lo contestaste antes de empezar):**
+- `maestros/static/maestros/css/colores.css` (la vista previa).
+- `maestros/forms.py`: `TEXTOS_DE_LOS_PAPELES` con lo que el código hace al terminar la tarea (D-109 punto 7): «Marca» sin «cabecera del celular de campo» (llega con UI-14) y con «franja de los comprobantes impresos» (hasta UI-21); «Principal» conserva «gráficos» (los gráficos siguen en el color 1).
+- `maestros/templates/maestros/configuracion/_organizacion.html`: la vista previa nueva y la frase «aparecen en el menú».
+- `maestros/views.py`: una línea en `_advertencias_de_los_colores_escritos`, para pasar el color 2 al aviso.
+- Texto «Panel de control» → «Inicio» en `maestros/templates/.../_ventana_quitar_transportista.html` y comentarios en `comercial/apps.py`, `maestros/apps.py` y `comercial/templates/.../rutas/_seccion_de_inicio.html`.
+
+**Pantallas: lo que se corrigió del prototipo (D-61).** Nada: las fichas del rediseño mandan en esta ronda.
+
+**Adaptaciones al color 3 de lo que `bundle.css` no cubre** (todas dentro de `.shell:not(.field) .page-h`, en `infoponia.css`; el texto blanco sobre el color 3 tiene 4,5:1 porque el color 3 se valida contra blanco):
+- `.sub`, `.muted` y `.mono`: texto blanco (en el resto de la hoja son gris).
+- Enlaces sueltos del bloque: blancos y subrayados (el enlace normal es del color 1, que no se lee sobre el color 3).
+- Foco del teclado: contorno blanco.
+- `.btn-primary`: fondo `--superficie-interna` y texto `--org-principal` (el de `bundle.css`); su hover, `--org-principal-suave`.
+- `.btn-ghost`: transparente, borde y texto blancos; hover con un velo blanco al 16 %.
+- `.btn-danger`: se le suma borde blanco para separarlo del color 3.
+- `.status-badge`: no necesita adaptación: trae su propio fondo claro y su texto de estado, medidos entre sí.
+
+**Pruebas nuevas:** `core/tests/test_ui13_marco.py` (43), `core/tests/test_recorrido_ui13_marco.py` (6), y pruebas nuevas en `test_menu.py`, `test_colores.py`, `maestros/tests/test_adm_mod_org.py` (7), `maestros/tests/test_configuracion_vistas.py` (4) y `compras/tests/test_pagos_vistas.py` (4).
+
+**Pruebas existentes que edité** (ninguna se borró ni se debilitó; cada una dice en su docstring qué era antes):
+- **Muestra Turquesa:** `#117B67` → `#0F7262` en `core/colores.py`. Con la suave al 12 % `#117B67` da 4,39:1 y ya no cumple como principal. La propuesta fue `#0F7260`, pero queda a 38,3 de «Verde bosque» y la prueba de muestras pide 40 de distancia; `#0F7262` es el valor más cercano que cumple las dos. No bajé el umbral.
+- `core/tests/test_colores.py`: los bordes de principal (109/110 → 107/108), acento (109/110 → 118/119) y fondo (234/233 → 213/212); el caso `#2E7D32` (4,49 → 4,36; propuesta `#2E7C32` → `#2D7A31`); los tres valores de control de la propuesta (`#2668D9` → `#2566D5`, `#846B08` → `#826908`, `#117B67` → `#117965`); «acento ya no mira su suave» reemplaza a «acento no mira los fondos grises».
+- `core/tests/test_colores_en_el_marco.py`, `maestros/tests/test_adm_mod_org.py` (4 pruebas: `#2E7D32`, «cada papel mide lo suyo», 1 y 3 casi iguales con marca `#112233`, corregir el color viejo con `#826908`), `maestros/tests/test_configuracion_vistas.py` (`#2d7a31`), `core/tests/test_identidad.py` (`#2D7A31`; logo con iniciales), `maestros/tests/test_identidad_organizacion.py` y `maestros/tests/test_recorrido_foto_y_logo.py` (logo con iniciales), `maestros/tests/test_recorrido_colores.py` (sin `--acento-soft` ni `--acento-punto`).
+- Menú: `core/tests/test_menu.py` (reescrita), `test_usr_ini_ses.py`, `test_usr_cns_usr.py`, `test_rol_contador_vistas.py`, `test_recorrido_rol_contador.py`, `test_interfaz.py` (pie sin «En línea» en oficina; columnas de `.shell`), `test_ui12_valores.py` (`--alto-barra`, sin `--sidebar-width`); y `menu_de` → `entradas_de` más los textos nuevos en `comercial/tests/test_clientes_vistas.py`, `test_rutas_vistas.py`, `compras/tests/test_pagos_vistas.py`, `iot/tests/test_tipos_actuador_vistas.py`, `maestros/tests/test_cns_alr.py`, `produccion/tests/test_eventos_vistas.py`, `estadisticas/tests/test_est_cns_cns_vistas.py` y `test_est_cns_prd_vistas.py`, `core/tests/test_rol_contador_vistas.py`.
+- Pestañas e iot: `compras/tests/test_ordenes_vistas.py` (el Contador ve dos pestañas), `comercial/tests/test_estadisticas_vistas.py` (entrada del menú, no pestaña), `iot/tests/test_monitoreo_vistas.py` (dos pruebas: los `<details>` del menú no cuentan).
+- `demo/tests/test_recorrido_celular.py` (el menú lateral se lee desde su `<nav class="side-menu">`, porque el `<aside>` ahora arranca con el enlace del logo) y `demo/tests/test_recorrido_textos_y_detalles.py` («Pagos a proveedores» ya no es una entrada del menú).
+
+**Red de pantallas:** pasa sin cambios; no se tocó `pantallas_esperadas.json` (ninguna línea cambió).
+
+**Comando de pruebas (M1):** `python manage.py test --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion` → `Ran 12454 tests`, 4 errores, todos `KeyError: 'Ventilador'` en `demo.tests` (temas_abiertos §12, con `--keepdb`). Repetí `demo` sin `--keepdb` y con `--noinput` → `Ran 174 tests … OK` (incluye la red de pantallas y los recorridos de la demo). No quedan fallas.
+
+**Distinto de lo escrito (para `docs/temas_abiertos.md`):**
+- `menu` en el contexto sigue siendo la lista plana de entradas (la usan pruebas y plantillas viejas); los grupos van en `menu_agrupado`.
+- Íconos del menú: quedan los de hoy; la ficha Menu pide otros y cambiarlos exige tocar `core/iconos.py`, que no está en «Permitido».
+- Título de la pestaña del navegador «Pantalla · Módulo · Organización»: cada pantalla redefine entero `{% block titulo %}`; se hace con UI-17.
+- La fecha va en minúsculas («sábado 12 de diciembre») como dice la tarea; la ficha BarraSuperior la muestra con mayúscula inicial.
+- `.cv-resumen` (de `comercial.css`) se sobrescribe desde `infoponia.css` para quedar debajo de la barra fija; lo correcto sería editar `comercial.css`.
+- Los enlaces «Ayuda» y «Política» del pie no están hasta UI-22.
+- `core/views.py` (docstring de la lista de usuarios) todavía dice «Usuarios y seguridad».
+- `TEXTOS_DE_LOS_PAPELES`: UI-14 (cabecera del celular de campo, color 2) y UI-21 (franja de los comprobantes) tienen que actualizar los textos de «Marca».
+- Con solo el color 1 cargado, el menú (60 % con negro) y el bloque del título (80 % con negro) quedan con un contraste cercano a 1,3 entre sí (1,31 con el azul pizarra, 1,29 con Violeta, 1,07 con `#112233`), y el aviso de 2 y 3 no lo detecta porque solo mira colores escritos. Es lo validado en D-01-ui, punto 4: no se cambió.
+- El punto de color de `.kpi .k` salió, pero las variantes de estado (atención, crítico, información) conservan su punto.
+- Si el contraste es por luminancia, un verde y un azul parecidos en luminancia (`#1A6B3C` y `#1F60C0`) disparan el aviso aunque el tono sea distinto (es el criterio de D-110, punto 4).

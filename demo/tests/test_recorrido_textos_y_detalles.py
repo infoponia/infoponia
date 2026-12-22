@@ -45,8 +45,10 @@ class RecorridoDeTextosYDetallesTests(PlanDeCuentasMixin, ConDatosDeInventario, 
         self.assertNotIn('class="page narrow"', inicio)
         self.assertIn('<div class="avatar">LB</div>', inicio)
         self.assertNotIn('<div class="avatar">GER</div>', inicio)
-        # UX-20: «Pagos a proveedores» con la tarjeta y no con el carrito de «Comercial».
-        self.assertIn('<rect x="2" y="5" width="20" height="14" rx="2"/>', inicio)
+        # UX-20 + UI-13 (D-01-ui punto 6): «Pagos a proveedores» ya no es una entrada del menú (pasó a ser una pestaña de «Compras»),
+        # así que la tarjeta de su ícono ya no está en el marco y «Comercial» sigue sin llevarla.
+        self.assertNotIn('<rect x="2" y="5" width="20" height="14" rx="2"/>', inicio)
+        self.assertNotIn("Pagos a proveedores", inicio)
         # UX-06: ninguna clave guardada en la ficha del invernadero; los equipos, por tipo y sector.
         for invernadero in Invernadero.objects.all():
             ficha = self.html(gerente, reverse("maestros:invernadero", args=[invernadero.pk]))
@@ -76,7 +78,9 @@ class RecorridoDeTextosYDetallesTests(PlanDeCuentasMixin, ConDatosDeInventario, 
         self.assertNotIn("con la cuenta", capataz)
         contador = self.html(self.entrar("contador1"), reverse("core:inicio"))
         self.assertIn('<div class="avatar">VO</div>', contador)  # «Valeria Ortiz», no «CON»
-        self.assertIn("Pagos a proveedores", contador)
+        # UI-13: para el Contador, «Compras» abre «Pagos» (ya no hay una entrada «Pagos a proveedores»).
+        self.assertIn(f'href="{reverse("compras:pagos")}"', contador)
+        self.assertNotRegex(contador, r"<span>Pagos a proveedores</span>")  # la entrada del menú ya no existe
 
     def test_recorrido_de_un_rol_sin_acceso(self):
         """Los textos no abren nada: un Capataz sigue sin ver la auditoría ni el libro."""

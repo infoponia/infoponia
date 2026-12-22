@@ -19,7 +19,7 @@ from core.tests.fabricas import CLAVE, crear_gerente
 
 BASE = Path(settings.BASE_DIR)
 VARIABLES_PERMITIDAS = {
-    "--org-principal", "--primary-dark", "--org-principal-suave", "--org-marca", "--org-acento", "--acento-soft", "--org-fondo", "--acento-punto",
+    "--org-principal", "--primary-dark", "--org-principal-suave", "--org-marca", "--org-acento", "--org-fondo",  # UI-13: salen --acento-soft y --acento-punto
 }
 # Lo que nunca toma un color de la organización (D-110 punto 2).
 PROHIBIDO_EN_EL_STYLE = ("--status-", "--e-", "--foreground", "--muted-foreground", "--faint", "--ok-bg", "--warn-bg", "--danger-bg", "--neutral-bg", "--border")
@@ -67,41 +67,42 @@ class EstiloDelMarcoTests(TestCase):
         return mock.patch.object(extensiones, "_IDENTIDAD", [_registrante(*guardados)])
 
     def test_d110_6_con_los_cuatro_colores_escribe_las_cuatro_variables(self):
-        """D-110 puntos 1 y 6: con los cuatro colores el marco escribe ``--primary``, ``--marca``, ``--acento``, ``--acento-soft`` (la
-        mezcla del acento al 10 % con blanco) y ``--fondo-marca``, con y sin sesión."""
+        """D-110 puntos 1 y 6 y UI-13 (D-01-ui punto 4): con los cuatro colores el marco escribe ``--org-principal``, ``--org-marca``, ``--org-acento`` y
+        ``--org-fondo``, con y sin sesión; ya no escribe ``--acento-soft`` ni ``--acento-punto`` (se retiraron)."""
         with self.con("#1A6B3C", "#445566", "#112233", "#E8F5EC"):
             for html in self.paginas():
                 bloque = _bloque_de_colores(html)
                 self.assertIn("--org-principal:#1A6B3C", bloque)
                 self.assertIn("--org-marca:#445566", bloque)
                 self.assertIn("--org-acento:#112233", bloque)
-                self.assertIn("--acento-soft:color-mix(in srgb,var(--org-acento) 10%,#fff)", bloque)
                 self.assertIn("--org-fondo:#E8F5EC", bloque)
-                self.assertIn("--acento-punto:var(--org-acento)", bloque)
+                self.assertNotIn("--acento-soft", bloque)
+                self.assertNotIn("--acento-punto", bloque)
 
     def test_d110_6_las_variantes_del_principal_siguen_siendo_las_de_d48(self):
-        """D-48: ``--primary-dark`` y ``--primary-soft`` se calculan en el CSS con ``color-mix``, igual que hasta ahora."""
+        """D-48 y UI-13: ``--primary-dark`` (al 80 % con negro) y ``--org-principal-suave`` se calculan en el CSS con ``color-mix``; la suave ahora es el 12 %
+        (D-01-ui punto 4; antes 10 %), que es lo que valida ``core/colores.py``."""
         with self.con("#1A6B3C"):
             bloque = _bloque_de_colores(self.paginas()[1])
         self.assertIn("--primary-dark:color-mix(in srgb,var(--org-principal) 80%,#000)", bloque)
-        self.assertIn("--org-principal-suave:color-mix(in srgb,var(--org-principal) 10%,#fff)", bloque)
+        self.assertIn("--org-principal-suave:color-mix(in srgb,var(--org-principal) 12%,#fff)", bloque)
         self.assertIn(".btn-ghost:hover{", bloque)
 
     def test_d110_6_lo_que_falta_se_completa_en_el_css_a_partir_de_los_cargados(self):
-        """D-110 punto 6: con solo el color 1, sin el 2 la marca es la versión oscura del 1; sin el 3, el acento es el 1; sin el 4, el
-        fondo de marca es ``--primary-soft``."""
+        """D-110 punto 6 y UI-13 (D-01-ui punto 4): con solo el color 1, sin el 2 (menú) la marca es el 1 al 60 % con negro; sin el 3 (bloque del
+        título), el acento es el 1 al 80 % con negro; sin el 4, el fondo de marca es la versión suave del 1."""
         with self.con("#1A6B3C"):
             bloque = _bloque_de_colores(self.paginas()[0])
-        self.assertIn("--org-marca:var(--primary-dark)", bloque)
-        self.assertIn("--org-acento:var(--org-principal)", bloque)
+        self.assertIn("--org-marca:color-mix(in srgb,var(--org-principal) 60%,#000)", bloque)
+        self.assertIn("--org-acento:color-mix(in srgb,var(--org-principal) 80%,#000)", bloque)
         self.assertIn("--org-fondo:var(--org-principal-suave)", bloque)
 
     def test_d110_6_cada_color_que_falta_se_completa_por_separado(self):
-        """Con los colores 1 y 2 cargados, solo el acento y el fondo se completan; la marca es la del 2."""
+        """Con los colores 1 y 2 cargados, solo el acento (1 al 80 % con negro) y el fondo se completan; la marca es la del 2."""
         with self.con("#1A6B3C", "#445566"):
             bloque = _bloque_de_colores(self.paginas()[0])
         self.assertIn("--org-marca:#445566", bloque)
-        self.assertIn("--org-acento:var(--org-principal)", bloque)
+        self.assertIn("--org-acento:color-mix(in srgb,var(--org-principal) 80%,#000)", bloque)
         self.assertIn("--org-fondo:var(--org-principal-suave)", bloque)
 
     def test_d110_6_sin_colores_no_escribe_el_style(self):
@@ -136,15 +137,15 @@ class EstiloDelMarcoTests(TestCase):
                     self.assertNotIn("<script>alert", html)
 
     def test_d110_6_un_color_valido_con_los_demas_malos_solo_escribe_el_valido(self):
-        """Un color 2 inválido no impide escribir el 1; la marca queda con su valor por defecto."""
+        """Un color 2 inválido no impide escribir el 1; la marca queda con su valor derivado (el 1 al 60 % con negro, UI-13)."""
         with self.con("#1A6B3C", "javascript:alert(1)"):
             bloque = _bloque_de_colores(self.paginas()[1])
-        self.assertIn("--org-marca:var(--primary-dark)", bloque)
+        self.assertIn("--org-marca:color-mix(in srgb,var(--org-principal) 60%,#000)", bloque)
         self.assertNotIn("javascript", bloque)
 
     def test_d110_2_el_style_solo_define_las_variables_de_la_organizacion(self):
-        """D-110 punto 2: el ``<style>`` define solo ``--primary``, ``--primary-dark``, ``--primary-soft``, ``--marca``, ``--acento``,
-        ``--acento-soft``, ``--fondo-marca`` y ``--acento-punto``: nunca un color de estado, de etapa ni de texto."""
+        """D-110 punto 2: el ``<style>`` define solo ``--org-principal``, ``--primary-dark``, ``--org-principal-suave``, ``--org-marca``,
+        ``--org-acento`` y ``--org-fondo`` (UI-13 retiró ``--acento-soft`` y ``--acento-punto``): nunca un color de estado, de etapa ni de texto."""
         with self.con("#1A6B3C", "#445566", "#112233", "#E8F5EC"):
             for html in self.paginas():
                 bloque = _bloque_de_colores(html)
@@ -170,7 +171,7 @@ class EstiloDelMarcoTests(TestCase):
 
     def test_d110_2_ninguna_regla_de_estado_o_etapa_usa_las_variables_de_la_organizacion(self):
         """D-110 punto 2 (UI-12: con los tokens): una regla que usa un color de estado (``--estado-``) o de etapa (``--e-``) no usa ``--org-marca``,
-        ``--org-acento``, ``--org-fondo`` ni sus alias (``--marca``, ``--acento``, ``--acento-soft``, ``--acento-punto``, ``--fondo-marca``); y las
+        ``--org-acento``, ``--org-fondo`` ni sus alias (``--marca``, ``--acento``, ``--fondo-marca``); y las
         reglas de estado de los números de paso y de los indicadores siguen con su color. Se mira todo menos ``:root``, donde viven los alias."""
         css = _css()
         for selector, cuerpo in re.findall(r"([^{}]+)\{([^}]*)\}", css):
@@ -178,7 +179,7 @@ class EstiloDelMarcoTests(TestCase):
                 continue
             if "--estado-" in cuerpo or "--status-" in cuerpo or re.search(r"var\(--e-", cuerpo):
                 with self.subTest(selector=selector.strip()):
-                    self.assertNotRegex(cuerpo, r"var\(--(org-marca|org-acento|org-fondo|marca|acento|acento-soft|acento-punto|fondo-marca)\)")
+                    self.assertNotRegex(cuerpo, r"var\(--(org-marca|org-acento|org-fondo|marca|acento|fondo-marca)\)")
         self.assertIn("var(--estado-atencion)", _regla(css, ".kpi.warn .k::before"))
         self.assertIn("var(--estado-critico)", _regla(css, ".kpi.danger .k::before"))
         self.assertIn("var(--estado-atencion)", _regla(css, ".sec.hl .sec-num"))
@@ -190,15 +191,16 @@ class HojaDeEstilosTests(TestCase):
 
     def test_d110_6_los_valores_por_defecto_de_root_son_los_de_hoy(self):
         """Criterio «sin colores, el sistema se ve con el azul pizarra de los tokens» (UI-12): los alias ``--marca``, ``--acento`` y ``--fondo-marca``
-        valen ``--org-marca``, ``--org-acento`` y ``--org-fondo`` (que vale ``--fondo-pagina``), ``--acento-soft`` sigue siendo la versión suave del
-        principal y el punto de los indicadores sigue gris (``--border-strong``)."""
+        valen ``--org-marca``, ``--org-acento`` y ``--org-fondo`` (que vale ``--fondo-pagina``). UI-13 retiró ``--acento-soft`` y ``--acento-punto``."""
         raiz = _regla(_css(), ":root")
         for declaracion in (
-            "--marca:var(--org-marca)", "--acento:var(--org-acento)", "--acento-soft:var(--primary-soft)", "--fondo-marca:var(--org-fondo)",
-            "--org-fondo:var(--fondo-pagina)", "--acento-punto:var(--border-strong)",
+            "--marca:var(--org-marca)", "--acento:var(--org-acento)", "--fondo-marca:var(--org-fondo)", "--org-fondo:var(--fondo-pagina)",
         ):
             with self.subTest(declaracion=declaracion):
                 self.assertIn(declaracion, raiz)
+        for retirada in ("--acento-soft", "--acento-punto"):
+            with self.subTest(retirada=retirada):
+                self.assertNotIn(retirada, raiz)
 
     def test_d110_1_el_logo_y_el_avatar_sin_foto_usan_la_marca(self):
         """D-110 punto 1, papel 2: el cuadro ``.logo`` y el ``.avatar`` sin foto pintan con ``--org-marca``; con foto no cambia."""
@@ -208,16 +210,21 @@ class HojaDeEstilosTests(TestCase):
         self.assertNotIn("--org-marca", _regla(css, ".avatar.photo"))
         self.assertNotIn("--org-marca", _regla(css, ".logo.logo-imagen"))
 
-    def test_d110_1_el_numero_de_paso_usa_el_acento_y_su_version_suave(self):
-        """D-110 punto 1, papel 3: ``.sec-num`` usa ``--org-acento`` sobre ``--acento-soft``."""
+    def test_regla_ui13_el_numero_de_paso_usa_el_color_1_y_su_version_suave(self):
+        """UI-13 (D-01-ui punto 4; antes D-110 punto 1, papel 3): ``.sec-num`` pasa al color 1: ``--org-principal`` sobre ``--org-principal-suave``."""
         regla = _regla(_css(), ".sec-num")
-        self.assertIn("background:var(--acento-soft)", regla)
-        self.assertIn("color:var(--org-acento)", regla)
+        self.assertIn("background:var(--org-principal-suave)", regla)
+        self.assertIn("color:var(--org-principal)", regla)
+        self.assertNotIn("acento", regla)
 
-    def test_d110_1_el_punto_del_rotulo_de_los_indicadores_usa_el_acento(self):
-        """D-110 punto 1, papel 3: el punto de ``.kpi .k::before`` usa ``--acento-punto`` (el acento con color propio y, sin colores, el
-        gris de hoy)."""
-        self.assertIn("background:var(--acento-punto)", _regla(_css(), ".kpi .k::before"))
+    def test_regla_ui13_el_punto_del_rotulo_de_los_indicadores_ya_no_usa_el_acento(self):
+        """UI-13: el punto de ``.kpi .k::before`` del acento sale (antes ``--acento-punto``); queda el de los estados (atención, crítico, información)
+        y la hoja ya no nombra ``--acento-soft`` ni ``--acento-punto``."""
+        css = _css()
+        self.assertNotRegex(css, r"\.kpi \.k::before\{")
+        self.assertNotIn("--acento-soft", css)
+        self.assertNotIn("--acento-punto", css)
+        self.assertIn("content:", _regla(css, ".kpi:is(.warn,.danger,.info) .k::before"))
 
     def test_d110_1_las_pantallas_sin_sesion_y_los_portales_usan_el_fondo_de_marca(self):
         """D-110 punto 1, papel 4: ``.auth`` y la clase común ``.fondo-marca`` de los portales pintan con ``--org-fondo``."""
@@ -243,7 +250,7 @@ class HojaDeEstilosTests(TestCase):
         crear_gerente()
         html = self.client.get(reverse("core:iniciar_sesion")).content.decode()
         self.assertIn('<div class="auth">', html)
-        self.assertIn('class="logo"', html)
+        self.assertIn('class="logo logo-iniciales"', html)  # UI-13: sin logo, las iniciales de la organización
 
 
 class FranjaDeMarcaTests(TestCase):

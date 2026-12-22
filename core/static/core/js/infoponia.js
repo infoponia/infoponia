@@ -51,6 +51,34 @@
     window.addEventListener("pageshow", function () { menuCelular.open = false; });
   }
 
+  // ---- Grupos del menú (UI-13 paso 3): cada grupo es un <details open> que se pliega sin JavaScript. Acá se recuerdan los plegados en
+  // sessionStorage (clave infoponia.menu.plegados: la lista de títulos), así duran mientras dura la sesión del navegador y vuelven abiertos al
+  // cerrar la pestaña. El grupo que tiene la entrada activa (data-con-activa) nunca se pliega solo. Si sessionStorage no está disponible,
+  // los grupos quedan abiertos y siguen funcionando.
+  var CLAVE_PLEGADOS = "infoponia.menu.plegados";
+  function leerPlegados() {
+    try {
+      var lista = JSON.parse(window.sessionStorage.getItem(CLAVE_PLEGADOS) || "[]");
+      return Array.isArray(lista) ? lista : [];
+    } catch (error) { return []; }
+  }
+  function guardarPlegados(lista) {
+    try { window.sessionStorage.setItem(CLAVE_PLEGADOS, JSON.stringify(lista)); } catch (error) { /* sin almacenamiento: no se recuerda */ }
+  }
+  var grupos = document.querySelectorAll("details[data-grupo]");
+  if (grupos.length) {
+    var plegados = leerPlegados();
+    grupos.forEach(function (grupo) {
+      if (plegados.indexOf(grupo.getAttribute("data-grupo")) !== -1 && !grupo.hasAttribute("data-con-activa")) grupo.open = false;
+      grupo.addEventListener("toggle", function () {
+        var titulo = grupo.getAttribute("data-grupo");
+        var actuales = leerPlegados().filter(function (t) { return t !== titulo; });
+        if (!grupo.open) actuales.push(titulo);
+        guardarPlegados(actuales);
+      });
+    });
+  }
+
   // ---- Botón del ojo en los campos de contraseña. Se engancha en el documento (no en cada botón) para que
   // también funcione en una ventana que inserta HTMX después de cargar la página (vincular cuenta).
   document.addEventListener("click", function (e) {

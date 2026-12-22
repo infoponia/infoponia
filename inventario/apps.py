@@ -5,7 +5,7 @@ from django.apps import AppConfig
 class InventarioConfig(AppConfig):
     """Registra la app `inventario`. En ``ready()`` registra sus cuatro tipos de alerta (INV-01, docs/patrones/stock.md,
     sección 4) en ``maestros.alertas``; los usa INV-02, pero la baja del insumo (CMP-BAJ-INS) ya resuelve «bajo el mínimo».
-    También registra la entrada «Inventario» del menú del Agrónomo (``core.menu.registrar_entrada``, regla A4 de D-37), después de «Producción»."""
+    También registra la entrada «Inventario» del menú del Agrónomo (``core.menu.registrar_entrada``, regla A4 de D-37); el lugar lo da el orden de ``core/menu.py`` (UI-13)."""
 
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'inventario'
@@ -40,4 +40,4 @@ class InventarioConfig(AppConfig):
             extensiones_de_maestros.registrar_variedades_de_cultivo(variedades_de_cultivos_vista.variedades_de_cultivos)
         # INV-02, paso 7 (D-56): la revisión de vencimientos es el paso 10 del proceso diario. ``registrar_paso_diario`` es idempotente.
         registrar_paso_diario("revisar_vencimientos", "Revisar vencimientos de insumos", 10, vencimientos.paso_diario)
-        registrar_entrada(("Inventario", "inventario:existencias", "box"), (Usuario.Rol.AGRONOMO,), despues_de="Producción")
+        registrar_entrada(("Inventario", "inventario:existencias", "box"), (Usuario.Rol.AGRONOMO,))

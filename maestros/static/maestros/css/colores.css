@@ -17,11 +17,27 @@
 .color-codigo .field-input{max-width:180px}
 .color-propuesta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
 /* Vista previa: se dibuja con las variables --pv-* de su contenedor (los valores válidos escritos; los demás, los del sistema). Corre solo en el navegador. */
-.color-previa{--pv-principal:var(--primary);--pv-marca:var(--primary);--pv-acento:var(--primary);--pv-fondo:var(--background);border:1px solid var(--border);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);padding:14px 16px;margin-top:14px;background:var(--pv-fondo);display:grid;gap:10px}
+.color-previa{--pv-principal:var(--org-principal);--pv-marca:color-mix(in srgb,var(--pv-principal) 60%,#000);--pv-acento:color-mix(in srgb,var(--pv-principal) 80%,#000);--pv-fondo:color-mix(in srgb,var(--pv-principal) 12%,#fff);border:1px solid var(--border);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);padding:14px 16px;margin-top:14px;display:grid;gap:10px;background:var(--superficie)}
 .color-previa-t{font-size:13px;font-weight:600;color:var(--foreground)}
 .color-previa-fila{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.pv-boton{background:var(--pv-principal);color:#fff;border-radius:var(--radius-sm);padding:8px 14px;font-size:13.5px;font-weight:550}
-.pv-enlace{color:var(--pv-principal);text-decoration:underline;text-underline-offset:2px;font-size:13.5px}
-.pv-logo{width:32px;height:32px;border-radius:9px;background:var(--pv-marca);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
-.pv-paso{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--pv-acento) 10%,#fff);color:var(--pv-acento);font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:center}
-.pv-nota{font-size:12.5px;color:var(--muted-foreground)}
+.pv-boton{background:var(--pv-principal);color:#fff;border-radius:var(--radius-sm);padding:8px 14px;font-size:14px;font-weight:700}
+.pv-enlace{color:var(--pv-principal);text-decoration:underline;text-underline-offset:2px;font-size:14px}
+.pv-logo{width:32px;height:32px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--pv-marca);font-size:12px;font-weight:700}
+.pv-paso{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--pv-principal) 12%,#fff);color:var(--pv-principal);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pv-nota{font-size:12px;color:var(--muted-foreground)}
+/* UI-13: la vista previa muestra cada color donde va. Un marco chico (menú + bloque del título + botones) y una franja de ingreso. */
+.pv-marco{display:grid;grid-template-columns:minmax(96px,128px) minmax(0,1fr);border:1px solid var(--border);border-radius:var(--radio-control);overflow:hidden;min-height:132px}
+.pv-menu{background:var(--pv-marca);color:#fff;padding:10px;display:grid;gap:6px;align-content:start}
+.pv-item{font-size:12px;padding:4px 8px;border-radius:999px;color:#fff}
+.pv-item-activo{background:#fff;color:var(--pv-marca);font-weight:700}
+.pv-cuerpo{display:grid;align-content:start;background:var(--fondo-pagina)}
+.pv-titulo{background:var(--pv-acento);color:#fff;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pv-titulo-h{font-size:16px;font-weight:700;flex:1 1 auto}
+.pv-titulo-boton{background:var(--superficie-interna);color:var(--pv-principal);border-radius:var(--radio-control);padding:4px 12px;font-size:12px;font-weight:700}
+.pv-botones{padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pv-ingreso{background:var(--pv-fondo);border:1px solid var(--border);border-radius:var(--radio-control);padding:12px;font-size:14px;color:var(--texto);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pv-etiqueta{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.9}
+.pv-menu .pv-etiqueta,.pv-titulo .pv-etiqueta{flex:0 0 100%;color:#fff}
+.pv-etiqueta-oscura{color:var(--texto-secundario);flex:0 0 100%}
+.pv-ingreso .pv-etiqueta-oscura{flex:0 0 100%}
+@media (max-width:760px){.pv-marco{grid-template-columns:minmax(0,1fr)}}

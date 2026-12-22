@@ -11,7 +11,7 @@ from django.urls import reverse
 from compras.models import Pago
 from compras.servicios import ordenes as servicio_de_ordenes
 from compras.tests.base_pagos import PagosBase
-from core.menu import menu_de
+from core.menu import entradas_de
 from core.models import Usuario
 from maestros.tests.fabricas import crear_vendedor
 
@@ -39,15 +39,42 @@ class PagosVistasBase(PagosBase):
 class MenuYBandejaTests(PagosVistasBase):
     """Paso 1 y 2, regla 1a y D-87 punto 6: quién entra y qué ve."""
 
-    def test_d87_la_entrada_del_menu_es_del_contador_y_del_gerente_y_va_despues_de_contabilidad(self):
-        """D-87 punto 6: «Pagos a proveedores» la registra `compras` junto a «Contabilidad» para quien puede registrar o mirar pagos; el Agrónomo y el Vendedor no la tienen."""
-        for rol in (Usuario.Rol.CONTADOR, Usuario.Rol.GERENTE):
-            with self.subTest(rol=rol):
-                textos = [texto for texto, _, _ in menu_de(rol)]
-                self.assertIn("Pagos a proveedores", textos)
-                self.assertEqual(textos.index("Pagos a proveedores"), textos.index("Contabilidad") + 1)
-        for rol in (Usuario.Rol.AGRONOMO, Usuario.Rol.VENDEDOR):
-            self.assertNotIn("Pagos a proveedores", [texto for texto, _, _ in menu_de(rol)])
+    def test_d87_pagos_ya_no_es_una_entrada_del_menu_y_el_contador_entra_por_compras(self):
+        """UI-13 (D-01-ui punto 6; CMP-REG-PAG, paso 1): «Pagos a proveedores» salió del menú de todos los roles; es la pestaña «Pagos» de Compras. El
+        Contador tiene la entrada «Compras» y abre en ``compras:pagos``. Antes (D-87 punto 6): una entrada propia junto a «Contabilidad»."""
+        for rol in (Usuario.Rol.CONTADOR, Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO, Usuario.Rol.VENDEDOR):
+            self.assertNotIn("Pagos a proveedores", [texto for texto, _, _ in entradas_de(rol)])
+        self.assertIn(("Compras", "compras:pagos", "pkg"), entradas_de(Usuario.Rol.CONTADOR))
+
+    def tabs(self, usuario, ruta):
+        """Los textos de las pestañas de Compras de esa pantalla, con su ``aria-selected``: ``[(texto, 'true' | 'false')]``."""
+        import re
+
+        self.entrar(usuario)
+        html = self.client.get(ruta).content.decode()
+        return re.findall(r'<a class="tab" role="tab" href="[^"]*" aria-selected="(true|false)">([^<]+)</a>', html)
+
+    def test_regla_ui13_el_gerente_ve_pagos_despues_de_reclamos_y_activa_en_la_bandeja(self):
+        """UI-13 (D-01-ui punto 6): para el Gerente, «Pagos» va después de «Reclamos» y antes de «Proveedores»; en la bandeja está activa y es la única;
+        «Órdenes» se llama «Órdenes de compra»."""
+        tabs = self.tabs(self.gerente, self.lista)
+        self.assertEqual([t for _, t in tabs], ["Pedidos", "Órdenes de compra", "Por recibir", "Reclamos", "Pagos", "Proveedores"])
+        self.assertEqual([t for a, t in tabs if a == "true"], ["Pagos"])
+
+    def test_regla_ui13_el_contador_ve_solo_pagos_y_ordenes_de_compra_en_ese_orden(self):
+        """UI-13: el Contador ve «Pagos» y «Órdenes de compra», en ese orden; en la bandeja, «Pagos» activa."""
+        tabs = self.tabs(self.contador, self.lista)
+        self.assertEqual(tabs, [("true", "Pagos"), ("false", "Órdenes de compra")])
+
+    def test_regla_ui13_el_agronomo_no_ve_la_pestana_pagos(self):
+        """UI-13: «Pagos» es del Gerente y del Contador; el Agrónomo no la ve en las pestañas de Compras."""
+        self.assertNotIn("Pagos", [t for _, t in self.tabs(self.ana, reverse("compras:pedidos"))])
+
+    def test_regla_ui13_proveedores_esta_activa_solo_en_su_pantalla(self):
+        """UI-13: el ``aria-selected`` de «Proveedores» es explícito: ``true`` solo en la lista de proveedores y ``false`` en «Pagos» y en las demás."""
+        for ruta, activas in ((reverse("compras:proveedores"), ["Proveedores"]), (self.lista, ["Pagos"]), (reverse("compras:ordenes"), ["Órdenes de compra"])):
+            with self.subTest(ruta=ruta):
+                self.assertEqual([t for a, t in self.tabs(self.gerente, ruta) if a == "true"], activas)
 
     def test_paso_2_el_contador_ve_el_pago_pendiente_con_su_monto_y_el_boton_para_registrarlo(self):
         """Paso 2: proveedor, orden, listo desde, líneas y monto; con «Registrar pago»."""

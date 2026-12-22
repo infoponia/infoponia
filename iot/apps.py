@@ -5,7 +5,7 @@ from django.apps import AppConfig
 class IotConfig(AppConfig):
     """Registra la app `iot` (nivel 7 de D-37: importa hasta `produccion`; ninguna app de nivel menor la importa). En
     ``ready()`` registra los 11 tipos de alerta del IoT (IOT-01, docs/modelo/iot.md) y la entrada «IoT» del menú del Gerente y
-    del Agrónomo, justo después de «Producción» (``core.menu.registrar_entrada``)."""
+    del Agrónomo (``core.menu.registrar_entrada``; el lugar lo da el orden de ``core/menu.py``, UI-13)."""
 
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'iot'
@@ -22,7 +22,6 @@ class IotConfig(AppConfig):
         registrar_entrada(
             ("IoT", "iot:inicio", "activity"),
             (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO),
-            despues_de="Producción",
         )
         self._registrar_en_maestros()
 

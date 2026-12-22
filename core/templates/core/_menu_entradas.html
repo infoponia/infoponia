@@ -1,8 +1,14 @@
-{% load iconos %}{% comment %}Entradas del menú de la cuenta (UI-05, UX-07; D-109 punto 4). Las incluyen el menú lateral y el menú «Menú» del
-celular, así los dos muestran la misma lista: la que arma ``core.menu.menu_de`` y deja ``core.context_processors.marco`` en «menu».
-Una entrada nueva aparece en los dos lados sin tocar esta plantilla.{% endcomment %}
-{% for entrada in menu %}
-    <a class="nav-item{% if entrada.activo %} active{% endif %}" href="{{ entrada.url }}"{% if entrada.activo %} aria-current="page"{% endif %}>
-      {% icono entrada.icono 16 %}<span>{{ entrada.texto }}</span>
-    </a>
+{% load iconos %}{% comment %}Entradas del menú de la cuenta, agrupadas (UI-05, UX-07; D-109 punto 4; UI-13 paso 3, D-01-ui punto 6). Las incluyen el menú lateral y el menú «Menú» del
+celular, así los dos muestran la misma lista: la que arma ``core.menu.menu_de`` y deja ``core.context_processors.marco`` en «menu_agrupado».
+Cada grupo es un <details open> con su título: se pliega sin JavaScript; ``infoponia.js`` recuerda los plegados en la sesión del navegador (sessionStorage) y
+nunca pliega el grupo que tiene la entrada activa. Una entrada nueva aparece en los dos lados sin tocar esta plantilla.{% endcomment %}
+{% for grupo in menu_agrupado %}
+<details class="menu-grupo" open data-grupo="{{ grupo.titulo }}"{% if grupo.tiene_activa %} data-con-activa{% endif %}>
+  <summary>{{ grupo.titulo }}</summary>
+  {% for entrada in grupo.entradas %}
+  <a class="nav-item{% if entrada.activo %} active{% endif %}" href="{{ entrada.url }}"{% if entrada.activo %} aria-current="page"{% endif %}>
+    {% icono entrada.icono 20 %}<span>{{ entrada.texto }}</span>
+  </a>
+  {% endfor %}
+</details>
 {% endfor %}

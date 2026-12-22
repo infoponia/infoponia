@@ -436,19 +436,20 @@ class UsrCnsUsrVistaTests(TestCase):
                 self.assertContains(respuesta, "Sin acceso", status_code=403)
         self.assertEqual(self.client.get(reverse("core:usuario", args=[999999])).status_code, 404)
 
-    def test_d25_menu_del_gerente_muestra_usuarios_y_seguridad(self):
-        """D-25 (el menú muestra solo lo que existe): el Gerente ve «Usuarios y seguridad», activo en la
+    def test_d25_menu_del_gerente_muestra_usuarios(self):
+        """D-25 (el menú muestra solo lo que existe): el Gerente ve «Usuarios» (UI-13, D-01-ui punto 6: antes «Usuarios y seguridad»), activo en la
         lista; un Capataz (sin menú lateral) no."""
         self.entrar_como_gerente()
 
         respuesta = self.client.get(reverse("core:usuarios"))
 
-        self.assertContains(respuesta, "Usuarios y seguridad")
+        self.assertContains(respuesta, "<span>Usuarios</span>")
+        self.assertNotContains(respuesta, "Usuarios y seguridad")
         self.assertContains(respuesta, f'href="{reverse("core:usuarios")}"')
         self.assertContains(respuesta, 'aria-current="page"')
         self.client.logout()
         self.client.force_login(crear_cuenta(Capataz, "capataz@infoponia.com"))
-        self.assertNotContains(self.client.get(reverse("core:inicio")), "Usuarios y seguridad")
+        self.assertNotContains(self.client.get(reverse("core:inicio")), "<span>Usuarios</span>")
 
     # ---- El Administrador (tarea 05a, D-16) ----
 

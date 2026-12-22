@@ -623,10 +623,18 @@ class ContadorVistasTests(OrdenesVistasBase):
             self.assertNotContains(respuesta, reverse("compras:pedidos"))
             self.assertNotContains(respuesta, reverse("compras:proveedores"))
 
-    def test_solo_tiene_la_pestana_ordenes_y_el_menu_apunta_a_ordenes(self):
+    def test_solo_tiene_las_pestanas_pagos_y_ordenes_de_compra_en_ese_orden(self):
+        """UI-13 (D-01-ui punto 6; antes: solo «Órdenes»): el Contador ve «Pagos» y «Órdenes de compra», en ese orden, y la de órdenes está activa."""
         respuesta = self.client.get(self.lista_url)
-        self.assertContains(respuesta, 'role="tab"', count=1)
-        self.assertContains(respuesta, f'href="{self.lista_url}"')
+        self.assertContains(respuesta, 'role="tab"', count=2)
+        html = respuesta.content.decode()
+        pagos = f'href="{reverse("compras:pagos")}" aria-selected="false">Pagos</a>'
+        ordenes = f'href="{self.lista_url}" aria-selected="true">Órdenes de compra</a>'
+        self.assertIn(pagos, html)
+        self.assertIn(ordenes, html)
+        self.assertLess(html.index(pagos), html.index(ordenes))
+        self.assertNotContains(respuesta, ">Pedidos</a>")
+        self.assertNotContains(respuesta, ">Proveedores</a>")
 
     def test_los_filtros_de_la_lista_ofrecen_proveedores_e_invernaderos(self):
         respuesta = self.client.get(self.lista_url)

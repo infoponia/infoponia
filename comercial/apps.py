@@ -34,11 +34,12 @@ class ComercialConfig(AppConfig):
         extensiones_de_contabilidad.registrar_enlace_de_origen("anulacion", asientos_comerciales.enlace_de_anulacion)
         extensiones_de_contabilidad.registrar_enlace_de_origen("contrato", asientos_comerciales.enlace_de_contrato)
 
-        # Menú: «Comercial» para el Gerente (después de «Producción») y el Vendedor (que no tiene «Producción»: queda después de «Panel de
-        # control»). ``registrar_entrada`` no repite una entrada ya registrada.
-        registrar_entrada(
-            ("Comercial", "comercial:inicio", "cart"), (Usuario.Rol.GERENTE, Usuario.Rol.VENDEDOR), despues_de="Producción"
-        )
+        # Menú: «Comercial» para el Gerente y el Vendedor; el lugar lo da el orden de ``core/menu.py`` (UI-13). ``registrar_entrada`` no repite
+        # una entrada ya registrada.
+        registrar_entrada(("Comercial", "comercial:inicio", "cart"), (Usuario.Rol.GERENTE, Usuario.Rol.VENDEDOR))
+        # UI-13 (D-01-ui punto 6; COM-CNS-EST, «Menú»): las estadísticas comerciales son la entrada «Estadísticas» del Vendedor y dejan de ser una
+        # pestaña de Comercial. El Gerente ya tiene la suya (la registra ``estadisticas``).
+        registrar_entrada(("Estadísticas", "comercial:estadisticas", "chart"), (Usuario.Rol.VENDEDOR,))
 
         # `maestros`: la «Logística» de la ficha del invernadero (vehículo y situación de cada Transportista; D-55). Un solo registrante.
         if vehiculos.logistica_de_transportistas not in extensiones_de_maestros._LOGISTICA:
@@ -213,6 +214,6 @@ class ComercialConfig(AppConfig):
         extensiones_de_maestros.registrar_enlace_de_alerta((cobranza.TIPO_PAGO_EN_MORA,), cobranza.enlaces_de_alertas)
         registrar_paso_diario("vencer_pagos", "Vencer pagos de suministro", 30, cobranza.vencer_pagos)
         extensiones_de_core.registrar_impedimento_de_baja_de_cuenta(entregas.impedimentos_de_baja_de_cuenta)
-        # COM-06a: la entrada «Mi ruta» (solo para el Transportista; es de campo, sin menú lateral, así que su acceso real es la sección «Ruta de hoy» de su Panel de control).
+        # COM-06a: la entrada «Mi ruta» (solo para el Transportista; es de campo, sin menú lateral, así que su acceso real es la sección «Ruta de hoy» de su Inicio).
         registrar_entrada(("Mi ruta", "comercial:ruta", "truck"), (Usuario.Rol.TRANSPORTISTA,))
         extensiones_de_core.registrar_seccion_de_inicio(registrantes.seccion_de_ruta)

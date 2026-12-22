@@ -153,7 +153,7 @@ class RecorridoDeFotoYLogoTests(VaciaImagenesMixin, ConDatosDeMaestros, TestCase
         quita → vuelve el ícono. Otro rol no llega a la pantalla."""
         self.entrar(self.gerente)
         inicio = self.client.get(reverse("core:inicio")).content.decode()
-        self.assertIn('<div class="logo"><svg', inicio)  # estado inicial: el ícono
+        self.assertIn('<div class="logo logo-iniciales" aria-hidden="true">', inicio)  # estado inicial: el ícono
         self.assertNotContains(self.client.get(CONFIGURACION), "Quitar el logo")
 
         # 1. Carga con HTMX: 204 y recarga; el logo se ve con y sin sesión.
@@ -200,7 +200,7 @@ class RecorridoDeFotoYLogoTests(VaciaImagenesMixin, ConDatosDeMaestros, TestCase
             self.client.post(GUARDAR_ORGANIZACION, organizacion_enviada(quitar_logo="on"))
         self.assertEqual(self.logo(), "")
         self.assertEqual(archivos_guardados("logos"), set())
-        self.assertIn('<div class="logo"><svg', self.client.get(reverse("core:inicio")).content.decode())
+        self.assertIn('<div class="logo logo-iniciales" aria-hidden="true">', self.client.get(reverse("core:inicio")).content.decode())
 
         # Auditoría: del logo se registra que cambió, nunca la imagen.
         cambios = [r.detalle["cambios"].get("logo") for r in RegistroAuditoria.objects.filter(accion="modificacion_perfil").order_by("id")]

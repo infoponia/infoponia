@@ -3,6 +3,7 @@
 # entrada del menú.
 
 import re
+from pathlib import Path
 from html.parser import HTMLParser
 
 from django.test import TestCase
@@ -427,6 +428,8 @@ class ConfiguracionLogoVistasTests(VaciaImagenesMixin, ConDatosDeMaestros, TestC
 
 AVISO_DEL_ROJO = "El color principal se parece al rojo que el sistema usa para los errores. Los botones pueden parecer advertencias."
 AVISO_1_Y_3 = "Los colores 1 y 3 casi no se distinguen."
+BASE_DEL_PROYECTO = Path(__file__).resolve().parents[2]
+AVISO_2_Y_3 = "Los colores 2 y 3 casi no se distinguen: el menú y el bloque del título se van a ver iguales."  # UI-13
 CAMPOS_DE_COLOR_DE_LA_PANTALLA = ("color_primario", "color_secundario", "color_terciario", "color_cuaternario")
 VOID = {"input", "br", "img", "hr", "meta", "link"}
 
@@ -533,8 +536,8 @@ class ConfiguracionColoresVistasTests(ConDatosDeMaestros, TestCase):
 
     def test_d110_8_guardar_un_personalizado_que_cumple(self):
         """Un código escrito o elegido con el selector que cumple su papel se guarda en mayúsculas."""
-        self.client.post(URL_ORGANIZACION, organizacion(color_primario="#2e7c32"), **HTMX)
-        self.assertEqual(self.guardado().color_primario, "#2E7C32")
+        self.client.post(URL_ORGANIZACION, organizacion(color_primario="#2d7a31"), **HTMX)  # UI-13: con la suave al 12 %, ``#2E7C32`` ya no cumple
+        self.assertEqual(self.guardado().color_primario, "#2D7A31")
 
     def test_d110_8_guardar_uno_que_no_cumple_muestra_el_error_en_su_campo_con_la_propuesta(self):
         """D-110 puntos 3 y 8: ``#F1C40F`` como principal no se guarda; el error sale en el campo del color con el mensaje y la propuesta (con
@@ -603,6 +606,57 @@ class ConfiguracionColoresVistasTests(ConDatosDeMaestros, TestCase):
         self.assertNotIn(AVISO_DEL_ROJO, html)
         self.assertNotIn(AVISO_1_Y_3, html)
         self.assertNotIn("alert-warn", html)
+
+    def test_regla_ui13_los_colores_2_y_3_casi_iguales_avisan_con_lo_guardado_y_con_lo_escrito(self):
+        """UI-13 (D-01-ui punto 4): ``#1F5FBF`` y ``#1F60C0`` como colores 2 y 3 se guardan y la pestaña recargada avisa; si el envío falla por otro
+        dato, el aviso sale igual con lo escrito (la vista le pasa el color 2 a ``advertencias_de_los_colores``)."""
+        escritos = {"color_primario": "#112233", "color_secundario": "#1F5FBF", "color_terciario": "#1F60C0"}
+        respuesta = self.client.post(URL_ORGANIZACION, organizacion(**escritos), follow=True)
+        self.assertEqual((self.guardado().color_secundario, self.guardado().color_terciario), ("#1F5FBF", "#1F60C0"))
+        self.assertContains(respuesta, AVISO_2_Y_3)
+        self.assertNotContains(respuesta, AVISO_1_Y_3)
+        PerfilOrganizacion.objects.update(color_secundario="#445566", color_terciario="#778899")
+        respuesta = self.client.post(URL_ORGANIZACION, organizacion(nombre_organizacion="", **escritos), **HTMX)
+        self.assertContains(respuesta, "Ingresá el nombre de la organización.")
+        self.assertContains(respuesta, AVISO_2_Y_3)
+
+    def test_regla_ui13_colores_2_y_3_distintos_no_muestran_el_aviso_de_2_y_3(self):
+        """UI-13: con ``#445566`` y ``#112233`` la pestaña no trae el aviso de 2 y 3 ni ninguna alerta de color."""
+        PerfilOrganizacion.objects.update(color_primario="#1A6B3C", color_secundario="#445566", color_terciario="#112233")
+        html = self.pestana()
+        self.assertNotIn(AVISO_2_Y_3, html)
+        self.assertNotIn("alert-warn", html)
+
+    def test_regla_ui13_la_vista_previa_muestra_cada_color_donde_se_usa(self):
+        """UI-13 (D-01-ui punto 4): la vista previa trae las cuatro etiquetas —«Menú», «Bloque del título», «Botones y enlaces» e «Ingreso y
+        portales»— y la variable de cada papel; ya no habla del «encabezado» ni de la pantalla de ingreso como único fondo."""
+        PerfilOrganizacion.objects.update(color_primario="#1A6B3C", color_secundario="#445566", color_terciario="#112233", color_cuaternario="#E8F5EC")
+        html = self.pestana()
+        bloque = html[html.index('data-previa'):]
+        bloque = bloque[: bloque.index('<div class="alert') if '<div class="alert' in bloque else len(bloque)]
+        for etiqueta in ("Menú", "Bloque del título", "Botones y enlaces", "Ingreso y portales"):
+            with self.subTest(etiqueta=etiqueta):
+                self.assertIn(f">{etiqueta}<", bloque)
+        for variable in ("--pv-principal:#1A6B3C", "--pv-marca:#445566", "--pv-acento:#112233", "--pv-fondo:#E8F5EC"):
+            self.assertIn(variable, bloque)
+        css = (BASE_DEL_PROYECTO / "maestros/static/maestros/css/colores.css").read_text(encoding="utf-8")
+        for derivado in ("--pv-marca:color-mix(in srgb,var(--pv-principal) 60%,#000)", "--pv-acento:color-mix(in srgb,var(--pv-principal) 80%,#000)", "--pv-fondo:color-mix(in srgb,var(--pv-principal) 12%,#fff)"):
+            with self.subTest(derivado=derivado):
+                self.assertIn(derivado, css)  # los colores que faltan se derivan del 1 como en el marco
+
+    def test_regla_ui13_los_textos_de_los_papeles_dicen_solo_lo_que_el_codigo_hace(self):
+        """UI-13 (D-01-ui punto 4 y D-109 punto 7): marca = menú lateral, avatar y franja de los comprobantes (sin la cabecera del celular de campo, que llega con
+        UI-14); acento = bloque del título; principal suma pestaña activa y números de paso y conserva «gráficos» (siguen en el color 1); y el
+        texto de «Datos» habla del menú, no del encabezado."""
+        html = self.pestana()
+        for texto in ("Menú lateral, avatar sin foto y franja de los comprobantes impresos.", "Bloque del título de cada pantalla.",
+                      "Botones, enlaces, foco del teclado, pestaña activa, números de los pasos y gráficos.",
+                      "Fondo de la pantalla de ingreso y de los portales del cliente y del proveedor.",
+                      "Estos datos aparecen en el menú y en los comprobantes."):
+            with self.subTest(texto=texto):
+                self.assertIn(texto, html)
+        self.assertNotIn("celular de campo", html)
+        self.assertNotIn("aparecen en el encabezado", html)
 
     def test_d110_4_con_un_error_los_avisos_son_los_de_lo_escrito(self):
         """Si el envío falla por otro dato, el aviso del rojo sale igual con lo que se escribió (no se pierde)."""
