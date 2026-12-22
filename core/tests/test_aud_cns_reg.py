@@ -764,14 +764,16 @@ class AudCnsRegVistaTests(TestCase):
         segunda = self.lista(accion="modificacion", pagina=2)
         lejana = self.lista(accion="modificacion", pagina=99)
 
-        self.assertContains(primera, "Página 1 de 2 · 28 registros")
+        self.assertContains(primera, "28 registros")  # UI-15: la lista no pasa `por_pagina`, así que dice solo el total
+        self.assertContains(primera, "Página 1 de 2")
         self.assertContains(primera, "accion=modificacion&amp;pagina=2")
-        self.assertNotContains(primera, "Anterior")
+        self.assertNotContains(primera, '>Anterior</a>')  # UI-15: en la primera página «Anterior» se ve atenuado, pero no es un enlace
         self.assertContains(primera, reverse("core:auditoria_registro", args=[registros[-1].pk]))
         self.assertNotContains(primera, reverse("core:auditoria_registro", args=[registros[0].pk]))
-        self.assertContains(segunda, "Página 2 de 2 · 28 registros")
+        self.assertContains(segunda, "28 registros")
+        self.assertContains(segunda, "Página 2 de 2")
         self.assertContains(segunda, "accion=modificacion&amp;pagina=1")
-        self.assertNotContains(segunda, "Siguiente")
+        self.assertNotContains(segunda, '>Siguiente</a>')
         self.assertContains(segunda, reverse("core:auditoria_registro", args=[registros[0].pk]))
         self.assertContains(lejana, "Página 2 de 2")  # UI-04 (UX-36): el texto común de la paginación, con el total de registros
 

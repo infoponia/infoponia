@@ -1,0 +1,26 @@
+{% comment %}Plantilla base de las ventanas de confirmación (UI-15, ficha Ventana; D-01-ui puntos 7 y 10). Cada ventana la extiende y completa los bloques.
+Mantiene el marcado de hoy (`.ov[data-ventana] > .modal[role=dialog][aria-modal][aria-labelledby]`), así `abrirVentana` (infoponia.js) no cambia.
+Va siempre en el bloque «ventanas» del marco, nunca dentro de <main> ni del <form> (interfaz.md); el <form> de la ventana va dentro de «cuerpo» y el botón
+de la acción lo apunta con el atributo `form` (patrón de UI-11).
+Bloques:
+  tamano       «simple» (480 px) o «consecuencias» (640 px, el de por defecto). También se puede pasar `tamano` en el contexto.
+  id_titulo    (variable de contexto, no bloque) el id del título; por defecto «ventana-titulo», el que `abrirVentana` y las pruebas esperan.
+  titulo       el verbo y el objeto («Anular el cobro COB-0001»).
+  subtitulo    opcional: la línea que identifica lo que se toca (el hijo escribe su <p class="ventana-sub">).
+  cuerpo       «Qué va a pasar», el detalle plegado, el motivo, el aviso de atención y las casillas.
+  volver       el botón «Volver» (secundario, `data-cerrar-ventana`), a la izquierda. Por defecto, un enlace a `volver_url` (sin JavaScript sigue su destino).
+               Se puede ajustar por partes con los bloques «volver_texto», «volver_url» y «volver_foco».
+  acciones     la acción, a la derecha. Por defecto dibuja un botón de envío si llega `accion_texto`, con `destructiva` (btn-danger; si no, btn-primary),
+               `formulario` (el id del <form>, atributo `form`) y `enviando` (el verbo en gerundio). Un hijo lo usa con
+               {% with accion_texto="…" formulario="…" %}{{ block.super }}{% endwith %} o lo reemplaza entero.
+En menos de 760 px, la ventana ocupa la pantalla entera y el pie queda fijo abajo (infoponia.css).{% endcomment %}<div class="ov" data-ventana>
+  <div class="modal ventana ventana-{% block tamano %}{{ tamano|default:"consecuencias" }}{% endblock %}" role="dialog" aria-modal="true" aria-labelledby="{{ id_titulo|default:"ventana-titulo" }}">
+    <h2 id="{{ id_titulo|default:"ventana-titulo" }}">{% block titulo %}{% endblock %}</h2>
+    {% block subtitulo %}{% endblock %}
+    <div class="cuerpo">{% block cuerpo %}{% endblock %}</div>
+    <div class="acts">
+      <div class="acts-izq">{% block volver %}<a class="btn btn-ghost" href="{% block volver_url %}{{ volver_url|default:'#' }}{% endblock %}" data-cerrar-ventana{% block volver_foco %}{% endblock %}>{% block volver_texto %}Volver{% endblock %}</a>{% endblock %}</div>
+      <div class="acts-der">{% block acciones %}{% if accion_texto %}<button class="btn {% if destructiva %}btn-danger{% else %}btn-primary{% endif %}" type="submit"{% if formulario %} form="{{ formulario }}"{% endif %}{% if enviando %} data-enviando="{{ enviando }}"{% endif %}>{{ accion_texto }}</button>{% endif %}{% endblock %}</div>
+    </div>
+  </div>
+</div>

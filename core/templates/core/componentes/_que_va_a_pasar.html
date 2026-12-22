@@ -1,0 +1,3 @@
+{% comment %}Qué va a pasar (UI-15, ficha QueVaAPasar): la lista de consecuencias que va antes del botón de un formulario corto. Recibe «items» (lista de textos) y, opcional, «nivel»
+del título (2 por defecto, para no saltar niveles). Título «Qué va a pasar» y viñetas simples, sin íconos: solo lo que el formulario no muestra (lo calculado, a qué afecta).
+Lo que no se puede deshacer va después, en un aviso de atención (_aviso.html).{% endcomment %}<div class="que-pasa"><h{{ nivel|default:"2" }}>Qué va a pasar</h{{ nivel|default:"2" }}><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></div>

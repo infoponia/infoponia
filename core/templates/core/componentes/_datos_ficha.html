@@ -1,0 +1,7 @@
+{% comment %}Datos de ficha (UI-15, ficha DatosFicha): el primer bloque de una ficha. Arriba el estado con lo que falta; abajo los datos principales en tres columnas (una en el celular).
+Recibe «estado» (un diccionario con «texto» y «clase»: `status-danger`, `status-warn`, `status-neutral` o `status-ok`; sin él no se dibuja la línea del estado), «frase» (lo que falta, «Faltan 20 unidades por recibir.»)
+y «datos» (una lista de diccionarios con «etiqueta», «valor» y, si el valor es derivado, «origen»: la tercera línea que dice de dónde sale, «Estimado en el pedido: $ 16.500,00»). El estado va acá y nunca en el bloque del título.
+El valor largo pasa de renglón; nunca se corta. Se puede pasar `titulo_id` para nombrar el bloque con un título propio.{% endcomment %}<section class="datos-ficha card"{% if titulo_id %} aria-labelledby="{{ titulo_id }}"{% endif %}>
+  {% if estado %}<div class="estado-ficha"><span class="k">Estado</span><span class="status-badge {{ estado.clase }}">{{ estado.texto }}</span>{% if frase %}<span class="frase">{{ frase }}</span>{% endif %}</div>{% endif %}
+  <dl class="kv">{% for dato in datos %}<div><dt class="k">{{ dato.etiqueta }}</dt><dd class="v">{{ dato.valor }}</dd>{% if dato.origen %}<dd class="o">{{ dato.origen }}</dd>{% endif %}</div>{% endfor %}</dl>
+</section>

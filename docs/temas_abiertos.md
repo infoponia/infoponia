@@ -1298,3 +1298,20 @@ Copiado el 21/12/2026 del «Cierre» de la tarea, que no se había volcado al me
 8. **El invernadero de la cuenta de campo es solo el activo, para todos los roles.** Un Transportista cuyo invernadero está inactivo no lo muestra en la cabecera, pero **sí** en Mi perfil y en la ficha de la cuenta, con la insignia «Inactivo» (`status-neutral`): es historial (D-55, punto 8).
 9. **Fuera de «Permitido», con permiso del estudiante:** `core/templates/core/_firma_infoponia.html` (parcial nuevo), `transportistas_sin_invernadero` y `invernaderos_de_cuenta` en `maestros/servicios/invernaderos.py`, `datos_de_cuenta` en `maestros/servicios/transportistas.py`, `DatoDeCuenta.marca` en `core/extensiones.py`, `mi_perfil.html` y `usuarios/ficha.html`, y el texto de «Marca» en `maestros/forms.py` con su prueba. La regla 5 de PROD-CNS-INV y el «Estado» de D-55 se actualizaron en el mismo PR.
 10. **Sin tarjeta de 420 px en los portales** (D-88, punto 4) y sin leafmark; el ingreso conserva su tarjeta.
+
+## UI-15 (componentes comunes; 22/12/2026): lo que se implementó distinto de lo escrito
+
+1. **Paginación, «corridas sin cambios» (paso 4):** las pruebas que solo buscaban «Página N de M» pasan sin tocarlas (`comercial.tests.test_entregas_vistas`, `comercial.tests.test_suministros_vistas`, `iot.tests.test_comandos_vistas`, `iot.tests.test_iot_cns_mnt`). Las que afirmaban el texto viejo se actualizaron cambiando solo el texto (lista en el «Cierre» de la tarea).
+2. **`por_pagina`:** ninguna de las 12 listas pasa `por_pagina` y UI-15 no las toca, así que todas muestran solo «N registros», sin «Mostrando X a Y de N». Cada subtarea de UI-17 tiene que pasarle `por_pagina` a su lista; el parcial ya lo soporta.
+3. **«Más filtros» sin JavaScript en el celular:** el `<details>` funciona solo, con la cantidad aplicada, pero `data-filtro-a-la-vista` (pasar los filtros al panel en el celular, lo que preveía el plan) no se implementó. Lo hace la primera subtarea de UI-17 que use la barra de filtros nueva.
+4. **Redondeo del filtro `pesos` de `comercial`:** usa `texto_de_pesos` (`comercial/servicios/compra_ventas.py`), que se usa en correos, mensajes y auditoría. Redondea con `ROUND_HALF_EVEN` (el de `Decimal` por defecto) y escribe el negativo con «-»; los de `contabilidad` e `inventario` usan `ROUND_HALF_UP` y «−», y `resumen.js` los sigue. Va a CMP-08 (servicios, con su parada de pruebas): unificarlo con `ROUND_HALF_UP` y «−».
+5. **Extremos de la paginación:** «Anterior» en la primera página y «Siguiente» en la última son un `span` atenuado con `aria-hidden="true"`, no un enlace (decisión del estudiante, 22/12/2026).
+6. **Aviso breve:** los mensajes de Django que llegan juntos se unen en un solo aviso (uno a la vez, D-01-ui punto 9); si alguno es de error, el combinado es de error (`role="alert"`, sin barra ni temporizador).
+7. **Selector:** la opción elegida no lleva marca extra (ya va en negrita y con fondo, no solo color). El detalle en dos renglones (`data-detalle`) todavía no lo manda ninguna pantalla.
+8. **Resumen lateral:** atributos agregados que la tabla no traía: `data-resumen-lineas`, `data-resumen-cuenta` y `data-resumen-nombre`. Ninguna pantalla lo usa todavía.
+9. **`nivel` opcional** en el título de `_que_va_a_pasar` y `_estado_vacio` (2 por defecto), para no saltar niveles.
+10. **`.alert-info`** se coloreó (el componente Aviso la usa; antes no tenía regla).
+11. **`.sec-num`:** UI-13 lo había pasado al color 1 con fondo suave; la ficha Seccion y esta tarea piden blanco sobre el color 1, y se actualizó su regla y su prueba.
+12. **Lista del celular:** el código va a 16 px y no a 18 como dice la ficha, porque `test_ui12_valores` exige la escala de D-01-ui.
+13. **Opciones:** la ficha decía «`<button aria-pressed>`»; son radios dentro de `fieldset` + `legend`, porque `interfaz.md` prohíbe `aria-pressed` fuera de las pestañas.
+14. **Sin tocar:** `.cv-resumen` de `comercial`, `comercial.css` y las reglas viejas `.kpi.warn/.danger .k::before` (las sacan UI-16 y UI-17).

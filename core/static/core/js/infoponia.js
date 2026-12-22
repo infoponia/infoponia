@@ -1,5 +1,5 @@
 // Comportamiento mínimo de las pantallas de InfoPonia: menú de cuenta, mostrar u ocultar la contraseña,
-// avisos breves (10 s y con cruz), botón «Copiar», ventanas, envíos en curso y errores de HTMX. Sin JavaScript, el inicio y el cierre de sesión siguen
+// avisos breves (el de éxito 10 s; el de error queda; cruz de 44 px), botón «Copiar», ventanas, envíos en curso y errores de HTMX. Sin JavaScript, el inicio y el cierre de sesión siguen
 // funcionando. El desplegable propio está en desplegable.js.
 (function () {
   "use strict";
@@ -100,6 +100,17 @@
     });
   }
 
+  // ---- Pestañas (UI-15, ficha Pestanas): en el celular la franja se desplaza de costado; la pestaña activa queda a la vista, sin animación. Solo se mueve la franja
+  // (``scrollLeft``), no la página, y solo si la activa no se ve entera.
+  document.querySelectorAll(".tabs [aria-selected='true']").forEach(function (activa) {
+    var franja = activa.parentElement;
+    if (!franja || franja.scrollWidth <= franja.clientWidth) return;
+    var desde = activa.offsetLeft - franja.offsetLeft;
+    if (desde < franja.scrollLeft || desde + activa.offsetWidth > franja.scrollLeft + franja.clientWidth) {
+      franja.scrollLeft = Math.max(desde - (franja.clientWidth - activa.offsetWidth) / 2, 0);
+    }
+  });
+
   // ---- Botón del ojo en los campos de contraseña. Se engancha en el documento (no en cada botón) para que
   // también funcione en una ventana que inserta HTMX después de cargar la página (vincular cuenta).
   document.addEventListener("click", function (e) {
@@ -120,7 +131,7 @@
 (function () {
   "use strict";
 
-  var DURACION_AVISO = 10000; // 10 s, para todos los avisos (de éxito y de error)
+  var DURACION_AVISO = 10000; // 10 s, solo para el aviso de éxito: el de error queda hasta que se cierra (D-01-ui, punto 9)
   var DURACION_SALIDA = 200; // ms; igual a la animación .toast-saliendo de la hoja de estilos
   var svg = function (trazos, tamano) {
     return (
@@ -142,16 +153,23 @@
   // los lectores de pantalla lo anuncian.
   var regionDeAvisos = document.getElementById("avisos");
 
-  // Aviso breve arriba a la derecha, debajo del encabezado: tarjeta con el color de su tipo, ícono, texto,
-  // cruz y una barra que se achica durante los 10 segundos. ``tipo`` es "error" para los de error; cualquier
-  // otro valor es un aviso de éxito. Se quita a los 10 segundos o al cerrarlo con la cruz, con una salida
-  // animada (sin animación si la persona pidió reducir el movimiento). Los errores que se muestran debajo
-  // de los campos de un formulario no son avisos y no pasan por acá.
+  // Aviso breve arriba a la derecha, debajo del encabezado: tarjeta con el color de su tipo, ícono, texto y cruz de 44 px (D-29, enmendada por
+  // D-01-ui punto 9; ficha AvisoBreve). ``tipo`` es "error" para los de error; cualquier otro valor es un aviso de éxito.
+  //  - Éxito (role="status"): se va solo a los 10 segundos, con una barra que se achica. El tiempo se detiene al pasar el puntero o al tomar el
+  //    foco, y sigue donde quedó al salir.
+  //  - Error (role="alert"): NO se va solo. No lleva barra ni temporizador: queda hasta que se cierra con la cruz.
+  //  - Uno a la vez: un aviso nuevo reemplaza al anterior.
+  // La salida es animada (sin animación si la persona pidió reducir el movimiento). Los errores que se muestran debajo de los campos de un
+  // formulario no son avisos y no pasan por acá.
+  var avisoActual = null; // la función que quita el aviso que se ve ahora
+
   function mostrarAviso(texto, tipo) {
     if (!regionDeAvisos) return;
     var esError = tipo === "error";
+    if (avisoActual) avisoActual(true); // uno a la vez: el anterior se quita sin esperar su salida animada
     var aviso = document.createElement("div");
     aviso.className = "toast" + (esError ? " toast-error" : "");
+    aviso.setAttribute("role", esError ? "alert" : "status");
     aviso.style.setProperty("--duracion-aviso", DURACION_AVISO + "ms");
 
     var icono = document.createElement("span");
@@ -165,20 +183,20 @@
     var cerrar = document.createElement("button");
     cerrar.type = "button";
     cerrar.className = "toast-cerrar";
-    cerrar.setAttribute("aria-label", "Cerrar aviso");
+    cerrar.setAttribute("aria-label", "Cerrar el aviso");
     cerrar.innerHTML = CRUZ;
 
-    var barra = document.createElement("span");
-    barra.className = "toast-barra";
-    barra.setAttribute("aria-hidden", "true");
-
-    var temporizador = setTimeout(quitar, DURACION_AVISO);
     var saliendo = false;
-    function quitar() {
+    var temporizador = null;
+    var restante = DURACION_AVISO;
+    var desde = 0;
+
+    function quitar(sinSalida) {
       if (saliendo) return;
       saliendo = true;
       clearTimeout(temporizador);
-      if (reducirMovimiento.matches) {
+      if (avisoActual === quitar) avisoActual = null;
+      if (sinSalida === true || reducirMovimiento.matches) {
         aviso.remove();
         return;
       }
@@ -188,12 +206,45 @@
         aviso.remove();
       }, DURACION_SALIDA);
     }
-    cerrar.addEventListener("click", quitar);
+    cerrar.addEventListener("click", function () {
+      quitar(false);
+    });
 
     aviso.appendChild(icono);
     aviso.appendChild(contenido);
     aviso.appendChild(cerrar);
-    aviso.appendChild(barra);
+
+    if (!esError) {
+      var barra = document.createElement("span");
+      barra.className = "toast-barra";
+      barra.setAttribute("aria-hidden", "true");
+      aviso.appendChild(barra);
+
+      var correr = function () {
+        if (saliendo || temporizador !== null) return;
+        desde = Date.now();
+        temporizador = setTimeout(quitar, restante);
+        aviso.classList.remove("toast-pausado");
+      };
+      var pausar = function () {
+        if (saliendo || temporizador === null) return;
+        clearTimeout(temporizador);
+        temporizador = null;
+        restante = Math.max(restante - (Date.now() - desde), 0);
+        aviso.classList.add("toast-pausado");
+      };
+      aviso.addEventListener("mouseenter", pausar);
+      aviso.addEventListener("mouseleave", function () {
+        if (!aviso.contains(document.activeElement)) correr();
+      });
+      aviso.addEventListener("focusin", pausar);
+      aviso.addEventListener("focusout", function (e) {
+        if (!aviso.contains(e.relatedTarget) && !aviso.matches(":hover")) correr();
+      });
+      correr();
+    }
+
+    avisoActual = quitar;
     regionDeAvisos.appendChild(aviso);
   }
   window.mostrarAviso = mostrarAviso;
@@ -297,15 +348,20 @@
 
   // ---- Mensajes de Django (por ejemplo «Cambios guardados.»): sin JavaScript se ven como un aviso fijo
   // en la página (el respaldo); con JavaScript pasan a ser un aviso breve, de éxito o de error según su
-  // data-tipo, que dura 10 segundos y se puede cerrar.
+  // data-tipo. Como es uno a la vez (D-01-ui, punto 9), si llegan varios juntos se muestran como un solo aviso con todos los textos, en orden; es de
+  // error si alguno lo es (no se va solo) y si no, de éxito (10 segundos).
+  var textosDeMensajes = [];
+  var hayError = false;
   document.querySelectorAll("[data-aviso]").forEach(function (mensaje) {
     var contenedor = mensaje.parentElement;
-    mostrarAviso(mensaje.textContent.trim(), mensaje.getAttribute("data-tipo"));
+    textosDeMensajes.push(mensaje.textContent.trim());
+    if (mensaje.getAttribute("data-tipo") === "error") hayError = true;
     mensaje.remove();
     if (contenedor && contenedor.hasAttribute("data-avisos") && !contenedor.children.length) {
       contenedor.remove();
     }
   });
+  if (textosDeMensajes.length) mostrarAviso(textosDeMensajes.join(" "), hayError ? "error" : "ok");
 })();
 
 // ---- Envíos en curso y errores de HTMX (D-29). Sin JavaScript, los formularios envían como siempre.

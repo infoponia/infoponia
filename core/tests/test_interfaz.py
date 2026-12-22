@@ -162,23 +162,23 @@ class AvisosYFocoEstilosTests(TestCase):
     el comportamiento (10 segundos, cruz, salida animada) es JavaScript y se prueba a mano."""
 
     def test_d29_avisos_son_una_tarjeta_con_los_colores_del_sistema(self):
-        """D-29 (UI-12: con los tokens): el aviso es una tarjeta (fondo --superficie, borde --borde, radio de 6px) con una franja de 4px
-        a la izquierda del color de su tipo: --estado-correcto para éxito y --estado-critico para error. Texto en
-        --texto y cruz en --texto-secundario."""
+        """D-29 (UI-12: con los tokens; UI-15: ficha AvisoBreve): el aviso es una tarjeta (fondo --superficie, borde --borde, radio --radio-control)
+        con una franja de 5px a la izquierda del color de su tipo: --estado-correcto para éxito y --estado-critico para error. Texto en
+        --texto y cruz en --estado-neutro."""
         css = _css()
         toast = _regla(css, ".toast")
 
         self.assertIn("background:var(--superficie)", toast)
         self.assertIn("border:1px solid var(--borde)", toast)
-        self.assertIn("border-left:4px solid var(--color-aviso)", toast)
-        self.assertIn("border-radius:6px", toast)
+        self.assertIn("border-left:5px solid var(--color-aviso)", toast)
+        self.assertIn("border-radius:var(--radio-control)", toast)
         self.assertIn("color:var(--texto)", toast)
         self.assertIn("--color-aviso:var(--estado-correcto)", toast)
         self.assertIn("--color-aviso:var(--estado-critico)", _regla(css, ".toast-error"))
         self.assertIn("color:var(--color-aviso)", _regla(css, ".toast-icono"))
         self.assertIn("background:var(--color-aviso)", _regla(css, ".toast-barra"))
         self.assertIn("height:3px", _regla(css, ".toast-barra"))
-        self.assertIn("color:var(--texto-secundario)", _regla(css, ".toast-cerrar"))
+        self.assertIn("color:var(--estado-neutro)", _regla(css, ".toast-cerrar"))
 
     def test_d29_avisos_cumplen_contraste_wcag_aa_sobre_la_tarjeta(self):
         """D-29 (UI-12: con los tokens): el texto, la cruz y el ícono de cada tipo cumplen WCAG AA (4,5:1) sobre el fondo de la
@@ -189,7 +189,7 @@ class AvisosYFocoEstilosTests(TestCase):
             return re.search(rf"--{nombre}:(#[0-9a-fA-F]{{3,6}})", css).group(1)
 
         fondo = token("superficie")
-        for nombre in ("texto", "texto-secundario", "estado-correcto", "estado-critico"):
+        for nombre in ("texto", "texto-secundario", "estado-neutro", "estado-correcto", "estado-critico"):
             with self.subTest(token=nombre):
                 self.assertGreaterEqual(_contraste(token(nombre), fondo), 4.5)
 
@@ -604,7 +604,17 @@ class EnviosEnCursoTests(TestCase):
         for formulario in re.finditer(r"<form\b([^>]*)>(.*?)</form>", html, re.S):
             if not re.search(r'method="post"', formulario.group(1), re.I):
                 continue
-            for boton in re.finditer(r"<button\b([^>]*)>(.*?)</button>", formulario.group(2), re.S):
+            id_formulario = re.search(r'\bid="([^"]+)"', formulario.group(1))
+            # UI-15: los botones de las ventanas van en el pie, fuera del <form>, y lo apuntan con ``form="<id>"`` (patrón de UI-11): también cuentan.
+            propios = [(boton, True) for boton in re.finditer(r"<button\b([^>]*)>(.*?)</button>", formulario.group(2), re.S)]
+            if id_formulario:
+                apuntan = [
+                    boton
+                    for boton in re.finditer(r"<button\b([^>]*)>(.*?)</button>", html, re.S)
+                    if f'form="{id_formulario.group(1)}"' in boton.group(1) and boton.start() > formulario.end()
+                ]
+                propios += [(boton, False) for boton in apuntan]
+            for boton, _ in propios:
                 if 'type="submit"' in boton.group(1) or "type=" not in boton.group(1):
                     atributos = formulario.group(1) + " " + boton.group(1)
                     texto = re.sub(r"<[^>]+>", "", boton.group(2)).strip()

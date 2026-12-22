@@ -311,12 +311,14 @@ class PaginacionDeLaBitacoraTests(Base):
         with mock.patch("produccion.servicios.bitacora.POR_PAGINA", 2):
             primera = self.client.get(reverse("produccion:bitacora"), {"invernadero": self.e.invernadero.pk, "q": "Corte"}).content.decode()
             segunda = self.client.get(reverse("produccion:bitacora"), {"invernadero": self.e.invernadero.pk, "q": "Corte", "pagina": 2}, **HX).content.decode()
-        self.assertIn("Página 1 de 2 · 3 registros", primera)
+        self.assertIn("3 registros", primera)  # UI-15: sin `por_pagina`, el texto dice solo el total
+        self.assertIn("Página 1 de 2", primera)
         self.assertIn("q=Corte&amp;pagina=2", primera)
         self.assertIn('hx-target="#bitacora-resultados"', primera)
-        self.assertIn("Página 2 de 2 · 3 registros", segunda)
+        self.assertIn("3 registros", segunda)
+        self.assertIn("Página 2 de 2", segunda)
         self.assertIn("q=Corte&amp;pagina=1", segunda)
-        self.assertNotIn("Siguiente", segunda)
+        self.assertNotIn(">Siguiente</a>", segunda)  # UI-15: en la última página «Siguiente» se ve atenuado, pero no es un enlace
 
 
 class RegistrarEventoTests(Base):
