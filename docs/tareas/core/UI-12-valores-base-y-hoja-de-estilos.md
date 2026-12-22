@@ -1,6 +1,6 @@
 # UI-12 · Valores base, letras, logo y hoja de estilos nueva
 
-Estado: pendiente | App: core (estáticos y plantillas del marco) | Rama: feature/ui-12-valores-base | Ronda: «Rediseño 1» (D-01-ui)
+Estado: hecha, a la espera de la revisión a mano | App: core (estáticos y plantillas del marco) | Rama: feature/ui-12-valores-base | Ronda: «Rediseño 1» (D-01-ui)
 
 Depende de: UI-11 (mergeada). Si no está, frená.
 
@@ -179,21 +179,144 @@ Si el tiempo apremia, lo último que se recorta es: el paso 5 (se anota para UI-
 
 ## Verificación a mano (la completa Claude Code al cerrar)
 
-<!-- Al cerrar, Claude Code escribe los pasos para el estudiante, con mucho detalle (D-96). Tienen que incluir, en un navegador real, a 1366 px y a
-360 px:
-- Inicio, una lista, una ficha, un formulario largo (Nueva compra-venta), uno corto (Registrar merma) y una ventana (Dar de baja un sector),
-  con cada rol de la demo. Qué mirar: la letra es Atkinson (el cero de «OC-0001» lleva una barra), los botones miden 48 px y las cifras de las
-  tablas van en monoespaciada, las tarjetas tienen la esquina inferior izquierda casi recta, el fondo es beige claro, el foco con Tab es un anillo
-  azul y nada se corta ni se superpone.
-- La barra de botones de un formulario largo sigue fija abajo (es `.footbar`).
-- Con colores de la organización cargados (Configuración → Organización, una muestra de cada papel): los botones toman el color 1.
-- El favicon nuevo en la pestaña del navegador.
-- Las DevTools (Red): la primera carga baja las fuentes nuevas y ninguna de Inter.
-Antes de los pasos van las tres listas: Verifiqué, Lo cubre una prueba y No pude verificar. -->
+Qué cambió para quien mira: **todo el sistema se ve con los valores nuevos** (letra, neutros cálidos, forma de hoja, medidas de toque, foco, azul pizarra), pero **ninguna pantalla cambió de estructura**. Por eso la revisión es
+sobre todo visual: tiene que verse parejo y nada se corta ni se superpone. Las pantallas nuevas (menú, barra, pie, ingreso, Inicio) llegan en UI-13 a UI-16 y todavía no existen.
+
+### Informe
+
+**Verifiqué** (con pruebas que corre el CI; yo no abrí un navegador, D-96):
+- El recorrido `core/tests/test_recorrido_ui12_valores.py` (`RecorridoDeUi12ValoresTests`, 4 pruebas), con la demo cargada: el Gerente, el Agrónomo, la Vendedora, el Contador y el Capataz abren su Inicio, una lista, una ficha (los que
+  tienen) y un formulario de su rol. Todo da 200, con la hoja con `?v=`, los tres íconos y sin ninguna referencia a Inter. Con colores de la organización, el `<style>` trae los `--org-*`; sin colores, no hay `<style>`.
+- La red de pantallas (`demo.tests.test_red_de_pantallas`, 24 pruebas): **la línea de base no cambió** (0 líneas de diferencia en `pantallas_esperadas.json`).
+- La suite entera con el comando de la tarea (resultado abajo, en «Pruebas»).
+- Migraciones: la tarea no tiene (ni modelos, ni dependencias nuevas).
+
+**Lo cubre una prueba** (nombres en `core/tests/test_ui12_valores.py`): las 5 `.woff2` existen, coinciden con las del sistema de diseño y cada `url(...)` de un `@font-face` apunta a un archivo que existe (`FuentesTests`); los 56 tokens
+de `docs/diseno/tokens.css` están en el `:root` con el mismo valor, los alias, ningún hexadecimal fuera de `:root` (salvo `#fff` y `#000`), la escala de tamaños (32, 24, 20, 16, 14, 12) y los pesos (400, 700, 800 y el 500 solo de
+las cifras) (`TokensTests`); los tres `<link>` del `<head>` con y sin sesión y los archivos de `marca/` (`MarcaTests`). El contraste del botón secundario, de los avisos y del texto tenue, el foco, el `minmax(0,1fr)` de las grillas y los
+colores de la organización están en `core/tests/test_interfaz.py` y `core/tests/test_colores_en_el_marco.py` (actualizadas: ver «Cierre»).
+
+**No pude verificar** (necesita un navegador y ojos): cómo se ve cada pantalla (la letra, la forma de hoja, el foco, el contraste real en tu monitor), que nada se corte a 360 px, el favicon en la pestaña, la descarga de las
+fuentes en la red y el envío real de los formularios (CSRF, `Origin`, JavaScript). Eso es lo que hacen los pasos de abajo.
+
+### Antes de empezar
+
+1. Actualizá la base y levantá el servidor: `python manage.py migrate` (no hay migraciones nuevas) y `python manage.py runserver`. Abrí `http://localhost:8000`.
+2. **Mejor con la demo cargada** (`infoponia_demo`, con las cuentas `gerente1`, `agronomo1`, `vendedor1`, `contador1` y `capataz1`; las pantallas de abajo existen ahí con datos). Si no la tenés, con tu base de desarrollo alcanza:
+   entrá con el Gerente y creá a mano (Maestros) **un invernadero** («Norte» o el que quieras) con **un sector**, un **cliente** («Súper Del Parque», CUIT de ejemplo válido) y **un proveedor**; con eso hay una lista, una
+   ficha y un formulario por cada rol que corresponda. El Agrónomo, el Capataz, la Vendedora y el Contador se crean desde Usuarios, con la contraseña de prueba que ya usás (nunca la escribas en un archivo del repo).
+3. Abrí el navegador con las **DevTools (F12)**. Probá cada pantalla a **1366 px** de ancho y a **360 px** (modo dispositivo de las DevTools, «iPhone SE» o 360 × 740).
+
+### A) Letra, medidas y forma (Gerente; 1366 px y 360 px)
+
+4. **Inicio** (`/`). Tiene que verse: letra Atkinson Hyperlegible (más abierta y de formas más marcadas que la Inter de antes; el cero, la `l` y la `I` se distinguen bien), fondo beige claro (no gris azulado ni blanco), títulos en negrita sin cortes.
+5. **Una lista** (Maestros → Invernaderos o Comercial → Clientes). Las cifras y los códigos de las tablas van en **monoespaciada** (IBM Plex Mono). Las tarjetas tienen la **esquina inferior izquierda casi recta** y las otras tres
+   redondeadas; sin sombra. A 360 px la tabla pasa a tarjetas apiladas (como antes) y nada se corta.
+6. **Una ficha** (Comercial → Clientes → «Súper Del Parque»). Los pares «dato / valor» van en dos columnas; las cifras en monoespaciada; las etiquetas de estado (Activo, Inactivo) miden unos 28 px de alto.
+7. **Un código con cero.** Abrí una orden de compra (Compras → Órdenes, «OC-0001») o cualquier código con 0: el cero lleva una **barra cruzada** (es el Plex Mono). Si el cero va liso, la fuente no cargó.
+8. **Un formulario largo:** Comercial → Contratos → «Nueva compra-venta». Los campos y los botones miden **48 px** de alto (probalo con la regla de las DevTools). La **barra de botones sigue fija abajo** mientras bajás con la rueda
+   (es `.footbar`). Los botones principales son **píldoras** (extremos redondos) en azul pizarra.
+9. **Un formulario corto:** Producción → Registrar → «Merma». Lo mismo: campos y botones de 48 px. Mandalo vacío: el error aparece junto al campo, en rojo, con borde izquierdo grueso en el aviso de arriba.
+10. **Una ventana:** Maestros → Invernaderos → un invernadero → un sector → «Dar de baja». La ventana tiene esquinas de hoja grandes, un velo oscuro detrás y **el botón «Dar de baja» en rojo lleno con letra blanca** (decisión tomada con vos al
+    planificar). «Cancelar» y la tecla Escape la cierran; el foco vuelve al botón que la abrió.
+11. **El «Dar de baja» de una cabecera de ficha** (por ejemplo la ficha de un cliente o de un proveedor, **fuera** de una ventana). Acá el botón es **de borde y texto rojos sobre fondo claro**, no relleno. Es temporal: ver «Cierre»
+    (cuántos hay así y por qué).
+12. **Foco con el teclado:** en cualquier pantalla apretá **Tab** varias veces. Cada elemento enfocado (enlace, botón, campo, pestaña) muestra un **anillo azul de 3 px** separado 2 px. En las pestañas de una ficha, el anillo va hacia
+    adentro y no se recorta.
+13. **Avisos:** Registrá algo (por ejemplo, un cliente) y mirá el aviso verde de «Guardado» (arriba, con borde izquierdo grueso) y el aviso breve de abajo (el `toast`: fondo oscuro y letra clara, igual que antes). Provocá un error
+    (formulario vacío) y mirá el aviso rojo.
+
+### B) Por rol (cada uno entra y mira su Inicio y una lista de su rol; 1366 px)
+
+14. **Agrónomo** (`agronomo1`): Inicio y Inventario → Existencias. **Capataz** (`capataz1`): Inicio y Producción → Bandeja. **Vendedora** (`vendedor1`): Inicio y Comercial → Clientes. **Contador** (`contador1`): Inicio y Contabilidad →
+    Ejercicios. En todas: la misma letra, los mismos botones de 48 px, el mismo fondo; ninguna pantalla se ve «a medias» (un título viejo con letra nueva, por ejemplo, o un recuadro con la esquina de 10 px por todos lados).
+    El rol que no tiene acceso a una dirección sigue viendo la página de «sin permiso» de siempre (no cambió).
+
+### C) Colores de la organización
+
+15. Entrá con el Gerente → **Configuración → Organización**. **Sin colores cargados**, los botones principales, los enlaces y el foco son **azul pizarra** (`#3B5B7A`), no verde.
+16. Cargá una muestra de cada papel (por ejemplo principal `#1A6B3C`, marca `#445566`, acento `#B45309`, fondo `#F5EFE0`; si alguno no se guarda, la pantalla dice por qué: la validación de colores sigue siendo la de antes y se renueva en UI-13)
+    y guardá. Tiene que verse: los **botones, enlaces y foco toman el color principal** (verde), el logo y el avatar con la marca, el número de paso de los formularios con el acento. Borrá los colores y todo vuelve al azul pizarra.
+
+### D) Favicon y fuentes (navegador real, F12)
+
+17. **Favicon:** mirá la pestaña del navegador: tiene que ser el ícono nuevo de InfoPonia (no el de Django ni el anterior). Si ves el viejo, recargá sin caché (Ctrl + F5).
+18. **DevTools → Red** (filtro «Fuente»/«Font»), con Ctrl + F5: la primera carga baja **Atkinson Hyperlegible Next** (400, 700 y 800) e **IBM Plex Mono** (400 y 500) y **ninguna de Inter** ni de DM Mono. Todas con estado 200 desde `/static/core/fuentes/`.
+19. **Consola (F12 → Consola):** sin errores rojos al abrir Inicio, una lista y un formulario.
+
+### E) Navegador real (obligatorio: hay formularios que se envían)
+
+20. **Navegador real.** Abrí una **ventana privada**, entrá con una cuenta y **enviá un formulario hasta el final** (por ejemplo «Nuevo cliente» o «Registrar merma» con datos válidos), y después volvé a abrir la lista: tiene que mostrar el
+    registro nuevo. También el ingreso (`/iniciar-sesion/`, sin sesión): se ve con el fondo beige y la tarjeta con esquina de hoja y deja entrar. Si aparece «Prohibido (403)», «Verificación CSRF fallida» o un error en la consola, avisá: lo
+    más probable es un encabezado que el cliente de Django no ve.
+21. **Sin JavaScript** (opcional): desactivá JavaScript en las DevTools y recargá una lista y un formulario: se ven igual (el estilo es solo CSS); lo que cambia es que las ventanas y los avisos del `toast` dejan de funcionar, como antes.
+22. **Celular real** (opcional): abrí la demo en un celular: los botones se tocan sin errar (≥ 44 px) y el formulario largo no se corta.
+
+Lo que **ya cubre una prueba** y no hace falta repasar a mano: los nombres de los tokens y de las fuentes (los pasos de arriba se concentran en lo que **se ve**), los tres `<link>` del `<head>` y que los archivos de `marca/` existan
+(`MarcaTests`), y que cada rol abre sin error sus pantallas (el recorrido).
 
 ## Cierre (la completa Claude Code al cerrar)
 
-<!-- Al cerrar, Claude Code suma:
-- qué reglas de `bundle.css` adaptó al marcado de hoy y cómo;
-- qué cambió en los CSS de las apps (paso 5);
-- las pruebas actualizadas y por qué. -->
+### Qué se hizo
+
+1. **Fuentes.** Las 5 `.woff2` (Atkinson Hyperlegible Next 400, 700 y 800; IBM Plex Mono 400 y 500) y sus 2 licencias (OFL) se copiaron de `docs/diseno/fuentes/` a `core/static/core/fuentes/`; el SHA-256 de cada copia coincide con el de
+   `docs/diseno/fuentes/LEEME.md`. Se borraron las 4 `inter-latin-*.woff2` y `OFL-inter.txt`; antes, un Grep confirmó que Inter solo estaba en `infoponia.css` y en `vendor/LEEME.md`. `vendor/LEEME.md` trae la tabla de las 5 fuentes con su
+   SHA-256, origen y licencia, y una sección nueva sobre `core/static/core/marca/`. Los `@font-face` llevan `font-display:swap`.
+2. **Tokens y alias.** El `:root` de `core/static/core/css/infoponia.css` trae los 56 tokens de `docs/diseno/tokens.css` con los mismos valores, más `--org-fondo:var(--fondo-pagina)`, los alias de la tabla de la tarea (con un comentario
+   arriba que dice que son transitorios) y, sin tocar, `--e-*`, `--header-height`, `--footer-height`, `--sidebar-width`, `--acento-soft` y `--acento-punto`. `--primary-dark` no tiene token nuevo: sigue como `color-mix(in srgb,var(--org-principal) 80%,#000)`.
+3. **Hoja.** `infoponia.css` se reescribió entera (818 líneas, en el formato compacto de hoy), a partir de `docs/diseno/bundle.css` y con un comentario por sección que nombra la ficha de `docs/diseno/componentes/` que implementa. Salieron las
+   reglas repetidas (`.grid2` quedaba dos veces, el doble `.btn:focus-visible` y las de `.data-table tr.grp` y `.chk`), el `@import` de Google Fonts, los `font-feature-settings` de Inter y las variables `--shadow` y `--shadow-pop` (solo las usaba la hoja).
+4. **Colores de la organización.** `_colores_de_la_organizacion.html` escribe `--org-principal`, `--org-principal-suave`, `--org-marca`, `--org-acento` y `--org-fondo` (más `--primary-dark`, `--acento-soft` y `--acento-punto`, calculados con los
+   nombres nuevos). Las reglas de hoy no cambian (80 % oscuro, 10 % suave, sin el 3 el 1, sin el 4 el suave). `core/colores.py` no se tocó.
+5. **CSS de las apps (paso 5).** Solo las tarjetas pasan a la forma de hoja, con los tokens: `border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta)`:
+   - `comercial/static/comercial/css/comercial.css`: `.dir-bloque` (línea 12), `.detcard` (62) y `.rline` (112);
+   - `compras/static/compras/css/compras.css`: `.rline` (28) y, además, `.prv-categoria:has(input:checked)` (12): `background:#f3f8f4` pasó a `var(--primary-soft)` (era el verde suave viejo);
+   - `iot/static/iot/css/iot.css`: `.tac-fila` (15) y `.sgrupo` (41);
+   - `maestros/static/maestros/css/colores.css`: `.color-previa` (20).
+   Quedaron con el alias, a propósito: los chips, los bloques internos y `.sel-tipo`. Los `.alert-ok` verdes de comercial y compras (`#f4faf5/#c6e3cb/#1f5a2b`) son de estado y no de acción: quedan para UI-17.
+6. **Logo y favicon.** `docs/diseno/logo/` se copió a `core/static/core/marca/` (13 archivos, sin `muestra.png` ni la licencia de Figtree). `base.html` suma los tres `<link>` (`static_v` en el SVG). El logo no se muestra todavía en ninguna pantalla (UI-13 y UI-14).
+7. **Recorrido** (`core/tests/test_recorrido_ui12_valores.py`) y red de pantallas sin cambios (ver «Informe»).
+
+### Reglas de `bundle.css` adaptadas al marcado de hoy, y cómo
+
+- **Prefijo `.ip` fuera:** `body` toma `--font-texto`, 16 px, `--texto` y `--fondo-pagina`.
+- **`.card`:** sigue como bloque (sin `flex` ni `gap`), con la esquina de hoja, sin sombra y relleno 20/24 px. **`.modal`:** conserva el relleno en la caja y toma la hoja grande, `--sombra-ventana` y `--velo`. **`.kv`:** sigue en dos columnas
+  (la de tres es de UI-15), a 20 px. **`.filters`:** sigue pasando de renglón. **`.with-aside`:** conserva los 380 px (el resumen lateral es de UI-15).
+- **No se aplicaron** las reglas de `.menu` (en el repo es el menú «Más»), `.page-h`, `.barra` ni `footer.bot` de `bundle.css`, ni las clases nuevas de UI-13 a UI-16 (menú, barra superior, pie, bloque del título, ventana nueva, resumen
+  lateral, estado vacío nuevo, lista del celular, pendientes, sensores, línea de tiempo, cabecera de campo, `.filtro`, `.pager .pag`, `.estado-ficha`, `.ajustar`, `.con-campos`). La barra superior, el menú lateral, `.nav-item`, `.acct`,
+  `.avatar` y `footer.bot` conservan su forma y solo pasaron a tokens.
+- **Alturas:** `.btn` y `.field-input` usan `min-height:48px` (no `height`), para no cortar `textarea` ni textos largos; `.btn-sm`, `.ibtn`, `.icon-btn`, `.back`, `.chip`, `.kb-btn`, `.rowlink`, `.nav-item` y `.dd-opcion` llegan a ≥ 44 px;
+  `.btn-campo` mide 56. Se sacaron los `min-height` de `.field .btn` y `.field .btn-sm`. Los botones van en píldora.
+- **Foco:** anillo de 3 px en `--org-principal`, separado 2 px. Donde hoy el foco va hacia adentro (`a.tab`, `.ptabs a`, `.pop-act`) se conservó `outline-offset:-3px`, porque con un borde hacia afuera el `overflow` del contenedor lo recortaría.
+- **`.btn-danger` (decisión con el estudiante):** dentro de una ventana (`.modal .btn-danger`), fondo `--estado-critico` y texto blanco (ficha Boton); fuera de una ventana, borde y texto `--estado-critico` sobre `--superficie-interna`. **Quedan 27
+  `btn-danger` fuera de ventanas** (de 49 en total; 22 están dentro de una ventana): la lista está en `docs/temas_abiertos.md` (propuesta de abajo) para ordenarlos app por app. **No di por hecho que UI-17 los reubique**: la ficha Boton no lo dice.
+  Cuando no quede ninguno afuera, la regla queda solo con el fondo rojo.
+- **Avisos (`.alert`):** fondo y borde del estado, borde izquierdo de 5 px y negrita en el color del aviso. `.alert-ok` y `.alert-info` usan `--estado-correcto-fondo` y `--borde`. `.status-info` y `.sev-informativa` pasan a **neutro**, porque no hay
+  un token informativo. El aviso breve (`.toast`): solo los colores pasan a tokens; el radio de 6 px, la franja de 4 px y la cruz de 28 px quedan para UI-15 (decisión con el estudiante).
+- **Cifras:** `.mono` pasa a IBM Plex Mono 500; pero `h1`–`h3` con un `.mono` adentro heredan la letra del título (hay plantillas con `<h1>Cobro <span class="mono">…`) y no se tocan plantillas. **`.kpi .v` va en 24 px porque así lo dice
+  `bundle.css`, no por cercanía a la escala** (28 está a la misma distancia de 24 que de 32).
+- **Pesos** (decisión con el estudiante): 600 y 650 pasan a 700, 550 a 700 (como lo haría el navegador) y 500 pasa a 400, salvo `.mono`, que va en IBM Plex Mono 500. Es lo mismo que hace el navegador con las **26 reglas de 500 y 600 de los CSS de las
+  apps, que no se tocan**, así queda parejo. Solo se sirven 400, 700 y 800 de Atkinson y 400 y 500 de Plex Mono.
+- **Escala:** `h1` 32, `h2` 24, `h3` 20; los títulos de tarjeta y de sección (`.card-title`, `.card-h h2/h3`, `.sec-h`, `.modal h2`) van en 24; `.panel h2/h3` y `.vacio h2`, en 20. Los tamaños sueltos de hoy pasan al más cercano, **hacia arriba en
+  los empates** (decisión con el estudiante): 12,5 y 13 → 14; 15 → 16; 18 → 20; 22 → 24.
+- **Tablas:** el relleno de 24 px a los bordes va solo en `.tablewrap` y `.card-b.flush` y no en `tr.sub`. `.insrow` con la columna de 44 px. Las grillas pasaron a `minmax(0,1fr)`. `.tab` con borde inferior de 3 px. `.sec-num` con `--acento-soft` y
+  `--org-acento`; `.logo` y `.avatar` con `--org-marca`; `.auth` y `.fondo-marca` con `--org-fondo`; `.franja-marca` con `--org-marca`.
+- **Pantallas: lo que se corrigió del prototipo (D-61):** nada, esta tarea no toca pantallas.
+
+### Pruebas
+
+- **Nuevas:** `core/tests/test_ui12_valores.py` (`FuentesTests` 5, `TokensTests` 6, `MarcaTests` 3) y `core/tests/test_recorrido_ui12_valores.py` (`RecorridoDeUi12ValoresTests`, 4). Nombres `test_ui12_…` (la tarea no tiene número de decisión).
+- **Actualizadas (no se borró ninguna ni se debilitó una; afirman lo mismo con los valores o nombres nuevos):**
+  - `core/tests/test_interfaz.py`: el contraste del botón secundario resuelve las variables del `:root` (con `_mezcla`); el contraste del aviso breve y de los avisos usa `--superficie`, `--texto`, `--texto-secundario` y `--estado-*`; el foco es
+    `outline:3px solid var(--org-principal)` (la prueba pasó a llamarse `…con_el_color_principal`) y `a.tab:focus-visible` de 3 px; el enlace base es `color:var(--org-principal)`; la tabla apilable usa `border:1px solid var(--borde)`; el contraste de
+    `--faint` se mide contra los cuatro fondos nuevos; `_bloque_ui05` termina en el comentario `/* ---- fin del bloque de UI-05 ---- */`.
+  - `core/tests/test_colores_en_el_marco.py`, `core/tests/test_identidad.py`, `maestros/tests/test_recorrido_colores.py`, `maestros/tests/test_configuracion_vistas.py`, `maestros/tests/test_identidad_organizacion.py`,
+    `comercial/tests/test_compra_ventas_vistas.py` y `comercial/tests/test_suministros_vistas.py`: buscan `--org-principal`, `--org-marca`, `--org-acento`, `--org-fondo` y `--org-principal-suave` donde buscaban `--primary`, `--marca`, `--acento`, `--fondo-marca` y
+    `--primary-soft`, con **los mismos valores**. Las tres últimas (`test_identidad_organizacion.py` y las dos de comercial) no estaban en la lista de la tarea: aparecieron recién con la suite entera y se actualizaron del mismo modo (anotalo para la documentación de UI-13).
+- **Comando de pruebas (M1):** `python manage.py test --keepdb --parallel --exclude-tag concurrencia --exclude-tag migracion` → **Ran 12387 tests, OK** (607 s). La primera corrida con `--keepdb` dio 4 fallos (las cuatro pruebas con nombres viejos, ya actualizadas) y la segunda, 3 errores de `setUpClass` en `demo.tests` con `KeyError: 'Ventilador'` (punto 12 de `temas_abiertos.md`); sin `--keepdb` y con `--noinput` pasó entera
+
+### Notas y cosas que quedan
+
+- `core/colores.py` valida los colores contra los fondos viejos (`#F5F6F8`, `#F9FAFB`); el 12 % suave y los fondos nuevos llegan en UI-13.
+- `--status-info` y `--status-ok-fg` (que usan `iot.css` y una plantilla) siguen sin definirse, como antes: no es de esta tarea.
+- **Datos que borré de la base de desarrollo:** ninguno (no la toqué; las pruebas corren en `test_…`).

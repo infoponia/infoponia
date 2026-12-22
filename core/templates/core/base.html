@@ -1,10 +1,14 @@
-{% comment %}Plantilla raíz de InfoPonia (con y sin sesión): CSS propio (Diseño v2, D-47), HTMX servido desde el repo (D-24) y el token CSRF
+{% comment %}Plantilla raíz de InfoPonia (con y sin sesión): CSS propio (sistema de diseño «InfoPonia», D-01-ui), HTMX servido desde el repo (D-24) y el token CSRF
 para las peticiones HTMX de las pantallas siguientes.{% endcomment %}{% load static estaticos %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}InfoPonia{% endblock %}</title>
+  {# UI-12 (D-01-ui, punto 14): el favicon de InfoPonia (SVG y, para los navegadores que no lo leen, ICO) y el ícono de app del iPhone. #}
+  <link rel="icon" href="{% static_v 'core/marca/infoponia-favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'core/marca/favicon.ico' %}" sizes="any">
+  <link rel="apple-touch-icon" href="{% static 'core/marca/apple-touch-icon.png' %}">
   {# D-29: un pedido de HTMX sin respuesta en 30 s se corta y muestra el aviso de error (el valor por defecto de HTMX es no cortar nunca). #}
   <meta name="htmx-config" content='{"timeout": 30000}'>
   {# static_v agrega la fecha del archivo a la URL: un cambio en estos archivos llega al navegador sin forzar la recarga. #}

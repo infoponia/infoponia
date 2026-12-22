@@ -276,7 +276,7 @@ class ConfiguracionVistasTests(ConDatosDeMaestros, TestCase):
         self.assertEqual(respuesta["HX-Redirect"], URL_ORGANIZACION_PANTALLA)
         recarga = self.client.get(respuesta["HX-Redirect"])
         self.assertContains(recarga, "Se guardó la configuración.")
-        self.assertContains(recarga, "--primary:#1A6B3C")
+        self.assertContains(recarga, "--org-principal:#1A6B3C")
         self.assertContains(recarga, "Vivero Los Álamos")
         self.assertEqual(PerfilOrganizacion.objects.get().cuit_organizacion, "30712345671")
         self.assertEqual(RegistroAuditoria.objects.filter(accion="modificacion_perfil").count(), 1)

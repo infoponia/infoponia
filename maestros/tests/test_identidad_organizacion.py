@@ -52,12 +52,12 @@ class IdentidadDeLaOrganizacionTests(ConDatosDeMaestros, TestCase):
         self.assertNotIn("Nombre por defecto", mail.outbox[0].body)
 
     def test_d48_un_color_valido_escribe_las_tres_variables_con_y_sin_sesion(self):
-        """D-48: con el color 1 cargado, el marco escribe ``--primary``, ``--primary-dark`` y ``--primary-soft``."""
+        """D-48: con el color 1 cargado, el marco escribe ``--org-principal``, ``--primary-dark`` y ``--org-principal-suave`` (UI-12: los nombres nuevos, los mismos valores)."""
         perfil.modificar_perfil(self.gerente, color_primario="#1a6b3c")  # UI-09: ``#2e7d32`` ya no cumple el papel de principal (D-110)
         for html in self.paginas():
-            self.assertIn("--primary:#1A6B3C", html)
+            self.assertIn("--org-principal:#1A6B3C", html)
             self.assertIn("--primary-dark:", html)
-            self.assertIn("--primary-soft:", html)
+            self.assertIn("--org-principal-suave:", html)
 
     def test_d48_sin_colores_no_escribe_nada(self):
         """D-48 y ADM-MOD-ORG regla 5: sin color 1 el marco no escribe el ``<style>`` de color (paleta del sistema), y borrar
@@ -68,15 +68,15 @@ class IdentidadDeLaOrganizacionTests(ConDatosDeMaestros, TestCase):
             self.assertNotIn("--primary-dark:", html)
 
     def test_d48_el_color_secundario_no_tine_el_sistema(self):
-        """D-48 y D-110 punto 1: solo el primer color tiñe el sistema (``--primary``). UI-09 (D-110) le da al color 2 el papel de marca:
-        va **solo** a ``--marca`` (el cuadro del logo y el avatar) y nunca a ``--primary`` ni a sus variantes. Antes la prueba afirmaba que
+        """D-48 y D-110 punto 1: solo el primer color tiñe el sistema (``--org-principal``). UI-09 (D-110) le da al color 2 el papel de marca:
+        va **solo** a ``--org-marca`` (el cuadro del logo y el avatar) y nunca a ``--org-principal`` ni a sus variantes. Antes la prueba afirmaba que
         el color 2 no aparecía en el HTML; esa regla cambió con D-110. ``#AABBCC`` ya no se guarda como marca (no cumple), así que usa ``#445566``."""
         perfil.modificar_perfil(self.gerente, color_primario="#1A6B3C", color_secundario="#445566")
         for html in self.paginas():
-            self.assertIn("--marca:#445566", html)
-            self.assertEqual(html.count("#445566"), 1)  # solo en --marca
-            self.assertIn("--primary:#1A6B3C", html)
-            for variable in ("--primary", "--primary-dark", "--primary-soft", "--acento", "--fondo-marca"):
+            self.assertIn("--org-marca:#445566", html)
+            self.assertEqual(html.count("#445566"), 1)  # solo en --org-marca
+            self.assertIn("--org-principal:#1A6B3C", html)
+            for variable in ("--org-principal", "--primary-dark", "--org-principal-suave", "--org-acento", "--org-fondo"):
                 self.assertNotRegex(html, rf"{variable}:#445566")
 
     @override_settings(NOMBRE_ORGANIZACION="Nombre por defecto")

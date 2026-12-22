@@ -389,12 +389,12 @@ class ComCnsCvtVistaTests(BaseDeVistas):
         with mock.patch.object(extensiones, "_IDENTIDAD", [con_color]):
             pagina = self.client.get(reverse("comercial:compra_venta_comprobante", args=[self.propia.pk])).content.decode()
         self.assertIn('<div class="franja-marca">Vivero Los Álamos</div>', pagina)
-        self.assertIn("--marca:#445566", pagina)
-        self.assertIn("--primary:#1A6B3C", pagina)
+        self.assertIn("--org-marca:#445566", pagina)  # UI-12: los nombres nuevos, los mismos valores
+        self.assertIn("--org-principal:#1A6B3C", pagina)
         with mock.patch.object(extensiones, "_IDENTIDAD", [sin_color]):
             pagina = self.client.get(reverse("comercial:compra_venta_comprobante", args=[self.propia.pk])).content.decode()
         self.assertIn('<div class="franja-marca">Vivero Los Álamos</div>', pagina)
-        self.assertNotIn("--marca:", pagina)
+        self.assertNotIn("--org-marca:", pagina)
 
     def test_regla_la_ficha_del_cliente_muestra_sus_compra_ventas_y_la_lista_sus_contratos_vigentes(self):
         """COM-02 completa COM-01: la ficha del cliente lista sus compra-ventas (el Vendedor, solo las suyas) y la lista cuenta «Contratos vigentes»."""

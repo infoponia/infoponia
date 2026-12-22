@@ -112,26 +112,36 @@ class MarcoVistaTests(TestCase):
                 self.assertNotIn("Sistema operativo", pie.group(1))
 
     def test_d29_boton_secundario_cumple_contraste_wcag_aa(self):
-        """D-29: el botón secundario (.btn-ghost) usa el verde primario en el borde y el texto, sobre fondo
-        blanco, y cumple WCAG AA: texto de al menos 4,5:1 y borde de al menos 3:1, también en el hover."""
+        """D-29 (UI-12: con los tokens del sistema de diseño): el botón secundario (.btn-ghost) usa el color principal (``--org-principal``, que se lee
+        del ``:root``) en el borde y el texto, sobre fondo blanco, y cumple WCAG AA: texto de al menos 4,5:1 y borde de al menos 3:1, también en el
+        hover (el principal oscurecido, ``--primary-dark``, sobre su versión suave)."""
         css = (Path(settings.BASE_DIR) / "core/static/core/css/infoponia.css").read_text(encoding="utf-8")
-        primario = re.search(r"--primary:(#[0-9a-fA-F]{6})", css).group(1)
+
+        def token(nombre):
+            return re.search(rf"--{nombre}:(#[0-9a-fA-F]{{6}})", css).group(1)
+
+        primario = token("org-principal")
+        valores = {
+            "--org-principal": primario,
+            "--org-principal-suave": token("org-principal-suave"),
+            "--superficie-interna": token("superficie-interna"),
+            "--primary-dark": _mezcla(primario, 80, "#000"),  # la misma mezcla que ``color-mix`` del ``:root``
+        }
 
         def propiedad(selector, nombre):
             regla = re.search(re.escape(selector) + r"\{([^}]*)\}", css).group(1)
             valor = re.search(rf"(?:^|;){nombre}:([^;]+)", regla).group(1).strip()
-            return primario if valor == "var(--primary)" else valor
+            resuelto = re.fullmatch(r"var\((--[\w-]+)\)", valor)
+            return valores[resuelto.group(1)] if resuelto else valor
 
         self.assertEqual(propiedad(".btn-ghost", "color"), primario)
         self.assertEqual(propiedad(".btn-ghost", "border-color"), primario)
-        self.assertEqual(propiedad(".btn-ghost", "background"), "#fff")
+        self.assertEqual(propiedad(".btn-ghost", "background"), "#ffffff")
         for selector in (".btn-ghost", ".btn-ghost:hover"):
             with self.subTest(selector=selector):
                 fondo = propiedad(selector, "background")
-                fondo = "#ffffff" if fondo == "#fff" else fondo
                 self.assertGreaterEqual(_contraste(propiedad(selector, "color"), fondo), 4.5)
                 self.assertGreaterEqual(_contraste(propiedad(selector, "border-color"), fondo), 3.0)
-
 
 def _css():
     """Texto de la hoja de estilos del sistema."""
@@ -150,34 +160,34 @@ class AvisosYFocoEstilosTests(TestCase):
     el comportamiento (10 segundos, cruz, salida animada) es JavaScript y se prueba a mano."""
 
     def test_d29_avisos_son_una_tarjeta_con_los_colores_del_sistema(self):
-        """D-29: el aviso es una tarjeta (fondo --card, borde --border, radio de 6px) con una franja de 4px
-        a la izquierda del color de su tipo: --status-ok para éxito y --status-danger para error. Texto en
-        --foreground y cruz en --muted-foreground."""
+        """D-29 (UI-12: con los tokens): el aviso es una tarjeta (fondo --superficie, borde --borde, radio de 6px) con una franja de 4px
+        a la izquierda del color de su tipo: --estado-correcto para éxito y --estado-critico para error. Texto en
+        --texto y cruz en --texto-secundario."""
         css = _css()
         toast = _regla(css, ".toast")
 
-        self.assertIn("background:var(--card)", toast)
-        self.assertIn("border:1px solid var(--border)", toast)
+        self.assertIn("background:var(--superficie)", toast)
+        self.assertIn("border:1px solid var(--borde)", toast)
         self.assertIn("border-left:4px solid var(--color-aviso)", toast)
         self.assertIn("border-radius:6px", toast)
-        self.assertIn("color:var(--foreground)", toast)
-        self.assertIn("--color-aviso:var(--status-ok)", toast)
-        self.assertIn("--color-aviso:var(--status-danger)", _regla(css, ".toast-error"))
+        self.assertIn("color:var(--texto)", toast)
+        self.assertIn("--color-aviso:var(--estado-correcto)", toast)
+        self.assertIn("--color-aviso:var(--estado-critico)", _regla(css, ".toast-error"))
         self.assertIn("color:var(--color-aviso)", _regla(css, ".toast-icono"))
         self.assertIn("background:var(--color-aviso)", _regla(css, ".toast-barra"))
         self.assertIn("height:3px", _regla(css, ".toast-barra"))
-        self.assertIn("color:var(--muted-foreground)", _regla(css, ".toast-cerrar"))
+        self.assertIn("color:var(--texto-secundario)", _regla(css, ".toast-cerrar"))
 
     def test_d29_avisos_cumplen_contraste_wcag_aa_sobre_la_tarjeta(self):
-        """D-29: el texto, la cruz y el ícono de cada tipo cumplen WCAG AA (4,5:1) sobre el fondo de la
-        tarjeta, con los valores de los tokens de la hoja de estilos."""
+        """D-29 (UI-12: con los tokens): el texto, la cruz y el ícono de cada tipo cumplen WCAG AA (4,5:1) sobre el fondo de la
+        tarjeta (``--superficie``), con los valores de los tokens de la hoja de estilos."""
         css = _css()
 
         def token(nombre):
             return re.search(rf"--{nombre}:(#[0-9a-fA-F]{{3,6}})", css).group(1)
 
-        fondo = token("card")
-        for nombre in ("foreground", "muted-foreground", "status-ok", "status-danger"):
+        fondo = token("superficie")
+        for nombre in ("texto", "texto-secundario", "estado-correcto", "estado-critico"):
             with self.subTest(token=nombre):
                 self.assertGreaterEqual(_contraste(token(nombre), fondo), 4.5)
 
@@ -267,12 +277,12 @@ class AvisosYFocoEstilosTests(TestCase):
         reducido = css.index("@media(prefers-reduced-motion:reduce)")
         self.assertLess(angosto, reducido)
 
-    def test_d29_todos_los_botones_muestran_el_foco_con_el_verde_primario(self):
-        """D-29: al navegar con Tab, todo .btn muestra un borde de foco en el verde primario (:focus-visible),
-        separado del botón para que se vea también en el primario y en el peligroso."""
+    def test_d29_todos_los_botones_muestran_el_foco_con_el_color_principal(self):
+        """D-29 (UI-12, D-01-ui punto 5): al navegar con Tab, todo .btn muestra un anillo de foco de 3 px en el color principal
+        (:focus-visible), separado 2 px del botón para que se vea también en el primario y en el peligroso."""
         regla = _regla(_css(), ".btn:focus-visible")
 
-        self.assertIn("outline:2px solid var(--primary)", regla)
+        self.assertIn("outline:3px solid var(--org-principal)", regla)
         self.assertIn("outline-offset:2px", regla)
 
     def test_d29_botones_enlace_no_se_subrayan(self):
@@ -321,9 +331,10 @@ class MarcoEnElCelularTests(TestCase):
 
 
 def _bloque_ui05(css):
-    """El bloque propio de UI-05 de la hoja de estilos, desde su comentario hasta la regla que le sigue (`.grid2`)."""
+    """El bloque propio de UI-05 de la hoja de estilos, desde su comentario hasta el comentario que lo cierra (UI-12: antes terminaba en la
+    regla `.grid2` que seguía; esa regla estaba repetida y quedó una sola, más arriba)."""
     inicio = css.index("/* ---- UI-05")
-    return css[inicio : css.index(".grid2{", inicio)]
+    return css[inicio : css.index("/* ---- fin del bloque de UI-05", inicio)]
 
 
 def _sin_el_bloque_del_celular(bloque):
@@ -366,7 +377,7 @@ class TablasEnElCelularTests(TestCase):
         self.assertIn("display:none", _regla(celular, ".tabla-apilable td:first-child::before"))
         tarjeta = _regla(celular, ".tabla-apilable tbody tr")
         self.assertIn("display:block", tarjeta)
-        self.assertIn("border:1px solid var(--border)", tarjeta)
+        self.assertIn("border:1px solid var(--borde)", tarjeta)
         self.assertIn("clip:rect(0 0 0 0)", _regla(celular, ".tabla-apilable thead"))
         self.assertIn("overflow:visible", _regla(celular, ".tablewrap:has(.tabla-apilable)"))
         self.assertIn("min-width:0 !important", _regla(celular, ".tabla-apilable"))
@@ -386,10 +397,13 @@ class ContrasteTests(TestCase):
     `test_d29_boton_secundario_cumple_contraste_wcag_aa`."""
 
     def test_ui02_faint_cumple_contraste_sobre_los_cuatro_fondos(self):
-        """D-109 punto 5: `--faint` cumple 4,5:1 sobre el blanco de las tarjetas, `--subtle`, `--background` y `--primary-soft`."""
+        """D-109 punto 5 (UI-12: con los tokens): el texto gris (`--faint` es un alias de `--texto-secundario`) cumple 4,5:1 sobre el blanco de las
+        tarjetas internas, la superficie, la página y la versión suave del color principal."""
         css = _css()
-        faint = re.search(r"--faint:(#[0-9a-fA-F]{6})", css).group(1)
-        for fondo in ("#ffffff", "#f9fafb", "#f5f6f8", "#eaf5ee"):
+        self.assertEqual(re.search(r"--faint:([^;]+);", css).group(1), "var(--texto-secundario)")
+        faint = re.search(r"--texto-secundario:(#[0-9a-fA-F]{6})", css).group(1)
+        fondos = [re.search(rf"--{n}:(#[0-9a-fA-F]{{6}})", css).group(1) for n in ("superficie-interna", "superficie", "fondo-pagina", "org-principal-suave")]
+        for fondo in fondos:
             with self.subTest(fondo=fondo):
                 self.assertGreaterEqual(_contraste(faint, fondo), 4.5)
 
@@ -435,7 +449,7 @@ class EnlacesPestanasYVolverTests(TestCase):
     def test_ui02_la_regla_de_las_pestanas_enlace_vive_solo_en_infoponia_css(self):
         """D-109 punto 6: ``a.tab`` (sin subrayado, con foco visible) está una sola vez, en ``infoponia.css``, y en ningún CSS de app."""
         self.assertIn("text-decoration:none", _regla(_css(), "a.tab"))
-        self.assertIn("outline:2px solid var(--primary)", _regla(_css(), "a.tab:focus-visible"))
+        self.assertIn("outline:3px solid var(--org-principal)", _regla(_css(), "a.tab:focus-visible"))
         hoja_comun = Path(settings.BASE_DIR) / "core/static/core/css/infoponia.css"
         con_la_regla = []
         for hoja in Path(settings.BASE_DIR).glob("*/static/**/*.css"):
@@ -447,14 +461,14 @@ class EnlacesPestanasYVolverTests(TestCase):
         self.assertEqual(con_la_regla, [])
 
     def test_ui02_los_enlaces_del_contenido_van_en_el_verde_primario_sin_tocar_botones_ni_menus(self):
-        """D-109 punto 6: hay un estilo base para los enlaces del contenido, en ``--primary`` y subrayado. Va dentro de ``:where()`` (pesa como
+        """D-109 punto 6: hay un estilo base para los enlaces del contenido, en el color principal (``--org-principal``) y subrayado. Va dentro de ``:where()`` (pesa como
         un ``a`` suelto, así cualquier regla con clase sigue mandando) y deja afuera los enlaces con forma de botón, ficha, pestaña o menú."""
         css = _css()
         base = re.search(r"^:where\(main\) a:where\(:not\(([^)]*)\)\)\{([^}]*)\}", css, re.M)
         self.assertIsNotNone(base, "falta el estilo base de los enlaces del contenido")
         excluidas = set(base.group(1).split(","))
         self.assertTrue({".btn", ".chip", ".tab", ".nav-item", ".rowlink", ".gh", ".back", ".kpi", ".opt"} <= excluidas, excluidas)
-        self.assertIn("color:var(--primary)", base.group(2))
+        self.assertIn("color:var(--org-principal)", base.group(2))
         self.assertIn("text-decoration:underline", base.group(2))
         self.assertIn("text-decoration:none", _regla(css, "a.kpi,a.opt"))
 
