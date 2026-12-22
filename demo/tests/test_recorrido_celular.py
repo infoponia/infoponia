@@ -19,6 +19,7 @@ from inventario.tests.fabricas import ConDatosDeInventario
 
 BASE = "ejemplo"
 PANEL = '<nav class="menu-celular-panel"'
+LATERAL = '<nav class="side-menu"'  # UI-13: el lateral arranca en su <nav>; antes del <nav> el <aside> trae el enlace del logo, que no es una entrada
 
 
 def entradas_del_menu(html, apertura, cierre):
@@ -62,7 +63,7 @@ class RecorridoDelCelularTests(PlanDeCuentasMixin, ConDatosDeInventario, TestCas
         self.entrar(clave)
         inicio = self.abrir(reverse("core:inicio"))
         celular = entradas_del_menu(inicio, PANEL, "</nav>")
-        lateral = entradas_del_menu(inicio, '<aside class="side">', "</aside>")
+        lateral = entradas_del_menu(inicio, LATERAL, "</nav>")
         self.assertEqual(celular, lateral, clave)
         self.assertGreaterEqual(len(celular), 2, clave)
         for texto, href, _ in celular:
@@ -70,10 +71,10 @@ class RecorridoDelCelularTests(PlanDeCuentasMixin, ConDatosDeInventario, TestCas
             # Una entrada también está activa en sus pantallas internas, por prefijo de la URL (`core.context_processors.marco`): en
             # «Bitácora» están activas «Producción» y «Bitácora». Lo que importa acá es que «Menú» y el lateral marquen lo mismo.
             marcadas = {}
-            for tramo, cierre in ((PANEL, "</nav>"), ('<aside class="side">', "</aside>")):
+            for tramo, cierre in ((PANEL, "</nav>"), (LATERAL, "</nav>")):
                 marcadas[tramo] = [t for t, _, actual in entradas_del_menu(pantalla, tramo, cierre) if actual == "page"]
                 self.assertIn(texto, marcadas[tramo], f"{clave} · {href}")
-            self.assertEqual(marcadas[PANEL], marcadas['<aside class="side">'], f"{clave} · {href}")
+            self.assertEqual(marcadas[PANEL], marcadas[LATERAL], f"{clave} · {href}")
         return [texto for texto, _, _ in celular]
 
     def tablas(self, html):

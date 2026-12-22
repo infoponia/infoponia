@@ -17,7 +17,7 @@ from contabilidad import cuentas
 from contabilidad.constantes import DEBE, HABER
 from contabilidad.models import EjercicioContable
 from contabilidad.tests.fabricas import PlanDeCuentasMixin, asiento_de_prueba, ejercicio
-from core.menu import menu_de
+from core.menu import entradas_de
 from core.models import Contador, RegistroAuditoria, Usuario
 from core.tests.fabricas import crear_cuenta, crear_gerente
 from estadisticas.tests.fabricas import HOY, dos_invernaderos, lote_sembrado, merma_de_camara, salida_por_cosecha
@@ -85,14 +85,16 @@ class EstCnsCnsVistaTests(PlanDeCuentasMixin, ConCatalogoIot, TestCase):
         self.assertEqual(self.ver().status_code, 200)
 
     def test_regla_7_menu_el_gerente_entra_por_las_consolidadas_y_el_agronomo_por_produccion(self):
-        """EST-CNS-CNS regla 7 y H28: la entrada «Estadísticas» del Gerente lleva a las consolidadas; la del Agrónomo, a la de producción; los demás roles no la tienen."""
+        """EST-CNS-CNS regla 7 y H28: la entrada «Estadísticas» del Gerente lleva a las consolidadas; la del Agrónomo, a la de producción; el Contador y los
+        de campo no la tienen. Desde D-01-ui (UI-13; regla 1 de EST-CNS-CNS) el Vendedor tiene la suya, que abre las estadísticas comerciales."""
         esperado = {
             Rol.GERENTE: ("Estadísticas", "estadisticas:consolidadas", "chart"),
             Rol.AGRONOMO: ("Estadísticas", "estadisticas:produccion", "chart"),
+            Rol.VENDEDOR: ("Estadísticas", "comercial:estadisticas", "chart"),
         }
         for rol in (Rol.GERENTE, Rol.AGRONOMO, Rol.VENDEDOR, Rol.CONTADOR, Rol.CAPATAZ, Rol.TECNICO):
             with self.subTest(rol=rol):
-                entradas = [e for e in menu_de(rol) if e[0] == "Estadísticas"]
+                entradas = [e for e in entradas_de(rol) if e[0] == "Estadísticas"]
                 self.assertEqual(entradas, [esperado[rol]] if rol in esperado else [])
 
     def test_regla_7_la_consulta_no_audita_y_solo_se_consulta_con_get(self):

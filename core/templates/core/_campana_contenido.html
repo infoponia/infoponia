@@ -20,6 +20,12 @@ una lista u otra. Las dos listas están siempre en el HTML; la que no se ve llev
   <div class="acc-item"><div class="t"><span>No hay alertas activas. Las alertas avisan un hecho que requiere atención y siguen activas hasta que se resuelve.</span></div></div>
   {% endfor %}
 </div>
+{# UI-13 paso 4 (XXX-CNS-ALR): la pantalla de alertas ya no tiene entrada en el menú; se llega desde acá. Solo para el Gerente y el Agrónomo, que son los que tienen permiso (sin 403 a la vista). El #}
+{# pie comparte data-campana-lista con la lista de alertas, así infoponia.js lo muestra y lo oculta con ella. ``{% url ... as %}`` no falla si la ruta no está. #}
+{% url 'alertas:lista' as url_de_alertas %}
+{% if url_de_alertas and user.rol == "gerente" or url_de_alertas and user.rol == "agronomo" %}
+<div class="acc-pie" data-campana-lista="alertas"{% if pestana != "alertas" %} hidden{% endif %}><a href="{{ url_de_alertas }}">Ver todas las alertas</a></div>
+{% endif %}
 <div class="plist" data-campana-lista="notificaciones" role="tabpanel"{% if pestana != "notificaciones" %} hidden{% endif %}>
   {% for notificacion in notificaciones %}
   <div class="acc-item{% if not notificacion.leida %} unread{% endif %}">

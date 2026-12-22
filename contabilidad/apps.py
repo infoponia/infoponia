@@ -21,7 +21,7 @@ class ContabilidadConfig(AppConfig):
 
         registrar_paso_diario("abrir_ejercicio", "Abrir ejercicio contable", 5, ejercicios.paso_abrir_ejercicio)
         # CON-03a: «Contabilidad» (libro de gestión, ejercicios y plan de cuentas) lo ven el Contador y el Gerente (el Gerente siempre consulta, haya o no Contador).
-        registrar_entrada(("Contabilidad", "contabilidad:libro", "book"), (Usuario.Rol.GERENTE, Usuario.Rol.CONTADOR), despues_de="Panel de control")
+        registrar_entrada(("Contabilidad", "contabilidad:libro", "book"), (Usuario.Rol.GERENTE, Usuario.Rol.CONTADOR))
         # CON-03a (disparador «Cuando se programe CON-03a»): la alerta del ejercicio en cierre, solo para quien puede cerrarlo.
         extensiones.registrar_seccion_de_inicio(inicio.seccion_de_inicio)
         # CON-05 (regla 10 de CON-INI-EJE): la alerta «Falta iniciar la contabilidad» en la campana del responsable contable.

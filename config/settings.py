@@ -83,6 +83,10 @@ AUTH_USER_MODEL = "core.Usuario"
 # Es un dato de cada instalación, no del código: «Jardín Botánico» era solo del prototipo (D-24).
 NOMBRE_ORGANIZACION = os.environ.get("NOMBRE_ORGANIZACION", "InfoPonia")
 
+# Versión del sistema, en versionado semántico (D-01-ui, punto 13). Va en el pie del marco por ``core.context_processors.version``.
+# Mientras dura la ronda «Rediseño 1» es la versión previa de la 0.5.0; pasa a "0.5.0" en la última tarea de la ronda.
+INFOPONIA_VERSION = "0.5.0-dev"
+
 # COM-04c (D-65): la dirección pública del sitio, sin barra final (por ejemplo ``https://infoponia.onrender.com``). La usan los correos que se
 # mandan sin un pedido web delante (el enlace de decisión de faltante lo crean también procesos automáticos, como el paso diario 20). Con DEBUG y
 # sin la variable vale ``http://localhost:8000``; en producción hay que cargarla en Render: sin ella el enlace queda «pendiente de envío».
@@ -129,6 +133,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.marco',
+                'core.context_processors.version',
             ],
         },
     },

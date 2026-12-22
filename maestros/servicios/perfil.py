@@ -48,6 +48,8 @@ AVISO_DEL_ROJO = (
     "El color principal se parece al rojo que el sistema usa para los errores. Los botones pueden parecer advertencias."
 )
 AVISO_1_Y_3 = "Los colores 1 y 3 casi no se distinguen."
+# UI-13 (D-01-ui punto 4): el menú (color 2) y el bloque del título (color 3) se verían iguales.
+AVISO_2_Y_3 = "Los colores 2 y 3 casi no se distinguen: el menú y el bloque del título se van a ver iguales."
 
 # El perfil guardado y las advertencias que no bloquean (D-110 punto 4; como ``Resultado`` de ``configuracion.py``).
 Resultado = namedtuple("Resultado", "perfil advertencias")
@@ -78,17 +80,21 @@ def identidad():
     )
 
 
-def advertencias_de_los_colores(principal, acento):
-    """Los avisos de D-110 punto 4 para los colores 1 (``principal``) y 3 (``acento``), como lista de textos (vacía si no hay):
-    el principal se parece al rojo de error y los dos casi no se distinguen. No bloquean. Es una función pura (la pantalla la usa
-    también con lo que el Gerente escribió). Un color vacío o que no es ``#RRGGBB`` no se mide: de eso ya se ocupa la validación."""
+def advertencias_de_los_colores(principal, acento, marca=""):
+    """Los avisos de D-110 punto 4 y de D-01-ui punto 4 para los colores 1 (``principal``), 2 (``marca``) y 3 (``acento``), como lista de
+    textos (vacía si no hay), en este orden: el principal se parece al rojo de error; los colores 1 y 3 casi no se distinguen; y (UI-13)
+    los colores 2 y 3 casi no se distinguen. No bloquean. Es una función pura (la pantalla la usa también con lo que el Gerente escribió).
+    Un color vacío o que no es ``#RRGGBB`` no se mide: de eso ya se ocupa la validación. ``marca`` es opcional: sin él no hay aviso de 2 y 3."""
     principal_valido = principal if _COLOR.match(principal or "") else ""
     acento_valido = acento if _COLOR.match(acento or "") else ""
+    marca_valida = marca if _COLOR.match(marca or "") else ""
     avisos = []
     if principal_valido and colores.parecido_al_error(principal_valido):
         avisos.append(AVISO_DEL_ROJO)
     if principal_valido and acento_valido and colores.casi_iguales(principal_valido, acento_valido):
         avisos.append(AVISO_1_Y_3)
+    if marca_valida and acento_valido and colores.casi_iguales(marca_valida, acento_valido):
+        avisos.append(AVISO_2_Y_3)  # UI-13, D-01-ui punto 4: mismo mecanismo que el de 1 y 3
     return avisos
 
 
@@ -240,4 +246,4 @@ def modificar_perfil(actor, logo=None, quitar_logo=False, **datos):
                 raise
             if "logo" in cambios:
                 imagenes.borrar_al_confirmar(anterior)
-        return Resultado(fila, advertencias_de_los_colores(limpios["color_primario"], limpios["color_terciario"]))
+        return Resultado(fila, advertencias_de_los_colores(limpios["color_primario"], limpios["color_terciario"], limpios["color_secundario"]))

@@ -177,11 +177,11 @@ class MiRutaTests(Base):
         self.assertIn(reverse("comercial:ruta"), html)
         self.entrar(self.e.vendedor)
         self.assertNotIn("Ruta de hoy", texto(self.client.get(reverse("core:inicio"))))
-        from core.menu import menu_de
+        from core.menu import entradas_de
         from core.models import Usuario
 
-        self.assertIn(("Mi ruta", "comercial:ruta", "truck"), menu_de(Usuario.Rol.TRANSPORTISTA))
-        self.assertNotIn(("Mi ruta", "comercial:ruta", "truck"), menu_de(Usuario.Rol.VENDEDOR))
+        self.assertIn(("Mi ruta", "comercial:ruta", "truck"), entradas_de(Usuario.Rol.TRANSPORTISTA))
+        self.assertNotIn(("Mi ruta", "comercial:ruta", "truck"), entradas_de(Usuario.Rol.VENDEDOR))
 
 
 class IniciarYFinalizarTests(Base):

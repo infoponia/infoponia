@@ -1,12 +1,12 @@
 {% extends "core/base_con_sesion.html" %}{% load iconos %}
-{% comment %}Usuarios y seguridad del Gerente o Cuentas del Administrador (USR-CNS-USR, vUsuarios del prototipo; D-16). Los filtros funcionan con HTMX
+{% comment %}Usuarios del Gerente o Cuentas del Administrador (USR-CNS-USR, vUsuarios del prototipo; D-16). Los filtros funcionan con HTMX
 (reemplazan solo la tabla y actualizan la URL); sin JavaScript, el botón «Filtrar» envía el formulario
 y la página se recarga con los mismos filtros.{% endcomment %}
-{% block titulo %}{% if es_administrador %}Cuentas{% else %}Usuarios y seguridad{% endif %} · InfoPonia{% endblock %}
+{% block titulo %}{% if es_administrador %}Cuentas{% else %}Usuarios{% endif %} · InfoPonia{% endblock %}
 {% block contenido %}
 <div class="page">
   <div class="page-h">
-    <h1>{% if es_administrador %}Cuentas{% else %}Usuarios y seguridad{% endif %}</h1>
+    <h1>{% if es_administrador %}Cuentas{% else %}Usuarios{% endif %}</h1>
     <span class="spacer"></span>
     <a class="btn btn-primary" href="{% url 'core:usuario_nuevo' %}">{% icono "plus" 14 %} {% if es_administrador %}Alta de Gerente{% else %}Nuevo usuario{% endif %}</a>
   </div>

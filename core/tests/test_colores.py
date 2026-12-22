@@ -152,15 +152,25 @@ class CumpleTests(SimpleTestCase):
             with self.subTest(papel=papel):
                 self.assertFalse(colores.cumple("#F1C40F", papel))
 
-    def test_regla_d110_1_principal_un_paso_antes_del_borde_cumple_y_un_paso_despues_no(self):
-        """Principal: 4,5:1 contra ``#FFFFFF``, ``#F5F6F8``, ``#F9FAFB`` y su versión suave. El ``#6D6D6D`` (4,54) cumple; el ``#6E6E6E`` (4,47) no."""
-        self.assertTrue(colores.cumple(gris(109), "principal"))
-        self.assertFalse(colores.cumple(gris(110), "principal"))
+    def test_regla_ui13_principal_un_paso_antes_del_borde_cumple_y_un_paso_despues_no(self):
+        """UI-13 (D-01-ui punto 4; antes UI-09, D-110 punto 1): Principal pide 4,5:1 contra ``#FFFFFF``, ``#F4F2EA``, ``#FFFDF8`` y su versión suave al 12 %.
+        Con el 12 % el borde se corre de 109/110 a 107/108: el ``#6B6B6B`` (4,55) cumple; el ``#6C6C6C`` (4,49) no."""
+        self.assertTrue(colores.cumple(gris(107), "principal"))
+        self.assertFalse(colores.cumple(gris(108), "principal"))
+
+    def test_regla_ui13_principal_en_el_borde_exacto_de_la_version_suave(self):
+        """QA-05: el último gris que cumple (107) y el primero que no (108) se separan por la versión suave al 12 %, no por el blanco:
+        los dos pasan 4,5:1 contra blanco (el gris 108 da 5,25:1) y el 108 falla solo contra su suave."""
+        self.assertGreaterEqual(colores.contraste(gris(108), "#FFFFFF"), 4.5)
+        self.assertLess(colores.contraste(gris(108), colores.mezclar(gris(108), "#FFFFFF", 0.12)), 4.5)
+        self.assertGreaterEqual(colores.contraste(gris(107), colores.mezclar(gris(107), "#FFFFFF", 0.12)), 4.5)
 
     def test_regla_d110_1_principal_2e7d32_no_cumple_por_su_version_suave(self):
-        """Principal: ``#2E7D32`` da 5,13 contra blanco pero 4,49 contra su versión suave: no cumple. Su propuesta ``#2E7C32`` (4,55) sí."""
+        """Principal: ``#2E7D32`` da 5,13 contra blanco pero 4,36 contra su versión suave al 12 % (UI-13; al 10 % daba 4,49): no cumple.
+        Su propuesta ``#2D7A31`` sí (con el 10 % era ``#2E7C32``)."""
         self.assertFalse(colores.cumple("#2E7D32", "principal"))
-        self.assertTrue(colores.cumple("#2E7C32", "principal"))
+        self.assertTrue(colores.cumple("#2D7A31", "principal"))
+        self.assertTrue(dentro_de_uno(colores.propuesta("#2E7D32", "principal"), "#2D7A31"))
 
     def test_regla_d110_1_marca_un_paso_antes_del_borde_cumple_y_un_paso_despues_no(self):
         """Marca: 4,5:1 con texto blanco. El ``#767676`` (4,54) cumple; el ``#777777`` (4,48) no."""
@@ -173,20 +183,30 @@ class CumpleTests(SimpleTestCase):
         self.assertTrue(colores.cumple(gris(118), "marca"))
         self.assertFalse(colores.cumple(gris(118), "principal"))
 
-    def test_regla_d110_1_acento_un_paso_antes_del_borde_cumple_y_un_paso_despues_no(self):
-        """Acento: 4,5:1 contra blanco y contra su versión suave (los números son texto). El ``#6D6D6D`` cumple; el ``#6E6E6E`` no."""
-        self.assertTrue(colores.cumple(gris(109), "acento"))
-        self.assertFalse(colores.cumple(gris(110), "acento"))
+    def test_regla_ui13_acento_un_paso_antes_del_borde_cumple_y_un_paso_despues_no(self):
+        """UI-13 (D-01-ui punto 4): Acento pide 4,5:1 con el texto blanco del bloque del título encima, y nada más. Borde: el ``#767676`` (4,54)
+        cumple; el ``#777777`` (4,48) no. Antes (UI-09) también se medía contra su versión suave y el borde estaba en 109/110."""
+        self.assertTrue(colores.cumple(gris(118), "acento"))
+        self.assertFalse(colores.cumple(gris(119), "acento"))
 
-    def test_regla_d110_1_acento_no_mira_los_fondos_grises_de_la_pagina(self):
-        """Acento: se mide solo contra blanco y su versión suave. ``#2E7D32`` cumple como marca (solo texto blanco encima) y no como acento (4,49 contra su suave)."""
+    def test_regla_ui13_acento_un_paso_antes_del_borde_de_antes_ya_cumple(self):
+        """QA-05: el ``#6E6E6E`` (110), que el acento rechazaba con la regla de UI-09, ahora cumple (da 5,1:1 contra blanco): un paso del
+        borde viejo y un paso del nuevo."""
+        self.assertTrue(colores.cumple(gris(110), "acento"))
+        self.assertTrue(colores.cumple(gris(117), "acento"))
+
+    def test_regla_ui13_acento_ya_no_se_mide_contra_su_version_suave(self):
+        """UI-13: el acento se lee solo con texto blanco encima (bloque del título). ``#2E7D32`` da 5,13 contra blanco y 4,36 contra su suave:
+        antes no cumplía como acento, ahora sí; sigue sin cumplir como principal (que sí mira la suave)."""
+        self.assertTrue(colores.cumple("#2E7D32", "acento"))
         self.assertTrue(colores.cumple("#2E7D32", "marca"))
-        self.assertFalse(colores.cumple("#2E7D32", "acento"))  # 4,49 contra su suave
+        self.assertFalse(colores.cumple("#2E7D32", "principal"))
 
-    def test_regla_d110_1_fondo_un_paso_antes_del_borde_cumple_y_un_paso_despues_no(self):
-        """Fondo: ``--foreground`` y ``--muted-foreground`` se leen encima con 4,5:1. El ``#EAEAEA`` (4,52) cumple; el ``#E9E9E9`` (4,48) no."""
-        self.assertTrue(colores.cumple(gris(234), "fondo"))
-        self.assertFalse(colores.cumple(gris(233), "fondo"))
+    def test_regla_ui13_fondo_un_paso_antes_del_borde_cumple_y_un_paso_despues_no(self):
+        """UI-13 (D-01-ui punto 4): Fondo, con ``--foreground`` ``#1E2620`` y ``--muted-foreground`` ``#55604F`` encima y 4,5:1. El muted nuevo es
+        más oscuro que el de UI-09 y deja pasar fondos más oscuros: el ``#D5D5D5`` (4,51) cumple; el ``#D4D4D4`` (4,47) no. Borde anterior: 234/233."""
+        self.assertTrue(colores.cumple(gris(213), "fondo"))
+        self.assertFalse(colores.cumple(gris(212), "fondo"))
 
     def test_regla_d110_1_un_fondo_oscuro_no_cumple(self):
         """Fondo: un color oscuro no deja leer el texto gris encima."""
@@ -206,16 +226,17 @@ class PropuestaTests(SimpleTestCase):
     """D-110 punto 3: el mismo tono y la misma saturación, con la luminosidad más cercana a la original que cumple."""
 
     def test_regla_d110_3_valores_de_control_del_principal_azul(self):
-        """Valor de control (cálculo del 27/11/2026, ±1 por canal): principal ``#2F6FDB`` → ``#2668D9``."""
-        self.assertTrue(dentro_de_uno(colores.propuesta("#2F6FDB", "principal"), "#2668D9"), colores.propuesta("#2F6FDB", "principal"))
+        """Valor de control (recalculado en UI-13 con la versión suave al 12 % y los fondos nuevos, ±1 por canal): principal ``#2F6FDB`` → ``#2566D5``
+        (con UI-09 era ``#2668D9``)."""
+        self.assertTrue(dentro_de_uno(colores.propuesta("#2F6FDB", "principal"), "#2566D5"), colores.propuesta("#2F6FDB", "principal"))
 
     def test_regla_d110_3_valores_de_control_del_amarillo(self):
-        """Valor de control: principal ``#F1C40F`` → ``#846B08``."""
-        self.assertTrue(dentro_de_uno(colores.propuesta("#F1C40F", "principal"), "#846B08"), colores.propuesta("#F1C40F", "principal"))
+        """Valor de control (UI-13, ±1 por canal): principal ``#F1C40F`` → ``#826908`` (con UI-09 era ``#846B08``)."""
+        self.assertTrue(dentro_de_uno(colores.propuesta("#F1C40F", "principal"), "#826908"), colores.propuesta("#F1C40F", "principal"))
 
     def test_regla_d110_3_valores_de_control_del_turquesa(self):
-        """Valor de control: principal ``#16A085`` → ``#117B67``."""
-        self.assertTrue(dentro_de_uno(colores.propuesta("#16A085", "principal"), "#117B67"), colores.propuesta("#16A085", "principal"))
+        """Valor de control (UI-13, ±1 por canal): principal ``#16A085`` → ``#117965`` (con UI-09 era ``#117B67``)."""
+        self.assertTrue(dentro_de_uno(colores.propuesta("#16A085", "principal"), "#117965"), colores.propuesta("#16A085", "principal"))
 
     def test_regla_d110_3_la_propuesta_siempre_cumple_su_papel(self):
         """La propuesta cumple el papel para el que se pidió, en una tanda de colores que no cumplen."""
@@ -316,6 +337,34 @@ class AvisosTests(SimpleTestCase):
     def test_regla_d110_4_el_blanco_y_el_negro_no_son_casi_iguales(self):
         """Contraste 21."""
         self.assertFalse(colores.casi_iguales("#FFFFFF", "#000000"))
+
+
+class ConstantesDelRedisenioTests(SimpleTestCase):
+    """UI-13 (D-01-ui punto 4): los valores del sistema contra los que se miden los colores pasan a los del rediseño."""
+
+    def test_regla_ui13_los_fondos_y_textos_del_sistema_son_los_del_rediseño(self):
+        """``--fondo-pagina`` ``#F4F2EA`` y ``--superficie`` ``#FFFDF8``; ``--foreground`` ``#1E2620`` y ``--muted-foreground`` ``#55604F``."""
+        self.assertEqual(colores._FONDOS_DE_PAGINA, ("#F4F2EA", "#FFFDF8"))
+        self.assertEqual(colores._FOREGROUND, "#1E2620")
+        self.assertEqual(colores._MUTED_FOREGROUND, "#55604F")
+
+    def test_regla_ui13_la_version_suave_es_el_12_por_ciento(self):
+        """``--org-principal-suave`` es ``color-mix(in srgb, color 12%, #fff)``: ``#2F6FDB`` → ``#E6EEFB`` (y no el ``#EAF1FB`` del 10 %)."""
+        self.assertEqual(colores.PROPORCION_SUAVE, 0.12)
+        self.assertEqual(colores.mezclar("#2F6FDB", "#FFFFFF", colores.PROPORCION_SUAVE), "#E6EEFB")
+
+    def test_regla_ui13_el_requisito_de_principal_usa_la_suave_al_12(self):
+        """Principal: ``#2F6FDB`` da 4,75 contra blanco y 4,07 contra su suave al 12 % (4,18 al 10 %, que ya no es la que se usa)."""
+        suave = colores.mezclar("#2F6FDB", "#FFFFFF", colores.PROPORCION_SUAVE)
+        self.assertEqual(round(colores.contraste("#2F6FDB", suave), 2), 4.07)
+        self.assertFalse(colores.cumple("#2F6FDB", "principal"))
+
+    def test_regla_ui13_marca_y_acento_piden_lo_mismo_blanco_a_4_5(self):
+        """«Marca» y «acento» piden 4,5:1 con texto blanco encima: dan lo mismo en toda una tanda de colores."""
+        for color in ("#1A6B3C", "#2E7D32", "#2F6FDB", "#F1C40F", "#767676", "#777777", "#117B67", "#C0392B"):
+            with self.subTest(color=color):
+                self.assertEqual(colores.cumple(color, "marca"), colores.cumple(color, "acento"))
+                self.assertEqual(colores.cumple(color, "acento"), colores.contraste(color, "#FFFFFF") >= 4.5)
 
 
 class MuestrasTests(SimpleTestCase):

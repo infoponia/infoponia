@@ -159,13 +159,13 @@ class LogoDeLaIdentidadTests(TestCase):
         with mock.patch.object(extensiones, "_IDENTIDAD", [registrante]):
             for html in self.paginas():
                 self.assertIn('<div class="logo logo-imagen"><img src="https://r2.example/logos/abc.webp?firma=1&amp;vence=2" alt="" decoding="async"></div>', html)
-                self.assertNotIn('<div class="logo"><svg', html)
+                self.assertNotIn('logo-iniciales', html)
 
-    def test_d106_sin_logo_se_muestra_el_icono(self):
-        """D-106 punto 14: sin logo, el ícono de siempre, con y sin sesión."""
+    def test_d106_sin_logo_se_muestran_las_iniciales(self):
+        """D-106 punto 14 + UI-13 (D-01-ui punto 6): sin logo, el cuadro con las iniciales de la organización, con y sin sesión."""
         with mock.patch.object(extensiones, "_IDENTIDAD", [lambda: Identidad("Vivero", "#336699")]):
             for html in self.paginas():
-                self.assertIn('<div class="logo"><svg', html)
+                self.assertIn('<div class="logo logo-iniciales" aria-hidden="true">', html)
                 self.assertNotIn("logo-imagen", html)
 
     def test_d106_la_url_del_logo_se_escapa_en_el_html(self):
@@ -225,9 +225,12 @@ class IdentidadConColoresTests(TestCase):
             self.assertTrue(colores_.cumple(color, papel), papel)
 
     def test_d110_5_un_color_que_cumple_no_se_ajusta(self):
-        """D-110 punto 5: lo que cumple no se toca (``#2E7C32`` es la propuesta de ``#2E7D32`` y cumple)."""
+        """D-110 punto 5: lo que cumple no se toca (``#2D7A31`` es la propuesta de ``#2E7D32`` con la versión suave al 12 % de UI-13 y cumple;
+        la de UI-09, ``#2E7C32``, ya no cumple y el marco la ajusta a esa misma propuesta)."""
+        with self.con("#2D7A31"):
+            self.assertEqual(identidad.colores_de_la_organizacion().principal, "#2D7A31")
         with self.con("#2E7C32"):
-            self.assertEqual(identidad.colores_de_la_organizacion().principal, "#2E7C32")
+            self.assertEqual(identidad.colores_de_la_organizacion().principal, colores_.propuesta("#2E7C32", "principal"))
 
     def test_d110_5_color_principal_devuelve_el_ajustado_si_el_guardado_no_cumple(self):
         """D-110 punto 6: ``color_principal()`` sigue existiendo y significa lo mismo, pero devuelve el ajustado si el guardado no cumple."""

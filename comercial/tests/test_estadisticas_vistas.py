@@ -126,12 +126,20 @@ class VistaDeEstadisticasTests(BaseDeEstadisticas):
         self.assertEqual(html.count("Sin ventas en el período."), 2)
         self.assertIn("$ 0,00", html)
 
-    def test_la_pestana_estadisticas_esta_en_comercial_y_no_en_el_menu(self):
-        """Estadísticas es una pestaña de Comercial (la última), no una entrada del menú lateral."""
-        html = texto(self.ir(self.e.vendedor))
-        self.assertIn(f'href="{reverse("comercial:estadisticas")}" aria-selected="true">Estadísticas', html)
-        self.assertNotIn(f'<a class="nav-item" href="{reverse("comercial:estadisticas")}"', html)
-        self.assertIn(f'href="{reverse("comercial:estadisticas")}" aria-selected="false">Estadísticas', texto(self.client.get(reverse("comercial:entregas"))))
+    def test_estadisticas_es_una_entrada_del_menu_y_ya_no_una_pestana_de_comercial(self):
+        """UI-13 (D-01-ui punto 6; antes: la última pestaña de Comercial): «Estadísticas» es una entrada del menú del Vendedor, activa en su pantalla;
+        la pantalla no incluye las pestañas de Comercial y se titula «Estadísticas»; y las pestañas de Comercial ya no la traen."""
+        respuesta = self.ir(self.e.vendedor)
+        html = texto(respuesta)
+        url = reverse("comercial:estadisticas")
+        self.assertIn(f'<a class="nav-item active" href="{url}" aria-current="page">', html)
+        self.assertNotIn('aria-label="Comercial"', html)
+        self.assertNotIn('role="tab"', html)
+        self.assertIn("<h1>Estadísticas</h1>", html)
+        self.assertIn("<title>Estadísticas · InfoPonia</title>", html)
+        entregas = texto(self.client.get(reverse("comercial:entregas")))
+        self.assertIn('aria-label="Comercial"', entregas)
+        self.assertNotIn(f'href="{url}" aria-selected', entregas)
 
     def test_regla_10_los_enlaces_de_cada_indicador_llevan_el_filtro(self):
         """Regla 10: cada indicador lleva a su consulta con el mismo filtro; esas consultas existen y responden con el filtro puesto."""

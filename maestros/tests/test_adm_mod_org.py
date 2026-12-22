@@ -569,6 +569,7 @@ AVISO_DEL_ROJO = (
     "El color principal se parece al rojo que el sistema usa para los errores. Los botones pueden parecer advertencias."
 )
 AVISO_1_Y_3 = "Los colores 1 y 3 casi no se distinguen."
+AVISO_2_Y_3 = "Los colores 2 y 3 casi no se distinguen: el menú y el bloque del título se van a ver iguales."  # UI-13, D-01-ui punto 4
 # Un color de cada papel que no cumple (D-110 punto 1): el amarillo no se lee con texto blanco; ``#336699`` es oscuro para un fondo.
 ILEGIBLES = {
     "color_primario": ("#F1C40F", "principal", "más oscuro"),
@@ -645,20 +646,25 @@ class AdmModOrgColoresServicioTests(ConDatosDeMaestros, TestCase):
         self.assertEqual(error.error_dict["color_primario"][0].params["propuesta"], colores.propuesta("#F1C40F", "principal"))
 
     def test_regla_5_bis_el_2e7d32_se_rechaza_justo_por_su_version_suave(self):
-        """Borde (QA-05): ``#2E7D32`` da 4,49 contra su versión suave y no se guarda como principal; su propuesta ``#2E7C32`` (4,55) sí."""
+        """Borde (QA-05): ``#2E7D32`` da 4,36 contra su versión suave al 12 % (UI-13; al 10 % daba 4,49) y no se guarda como principal;
+        su propuesta ``#2D7A31`` (con el 10 % era ``#2E7C32``) sí."""
         error = self.errores(color_primario="#2E7D32")
         self.assertEqual(codigos_de(error, "color_primario"), ["color_sin_contraste"])
-        self.modificar(color_primario="#2E7C32")
-        self.assertEqual(guardado().color_primario, "#2E7C32")
+        self.assertEqual(error.error_dict["color_primario"][0].params["propuesta"], "#2D7A31")
+        self.modificar(color_primario="#2D7A31")
+        self.assertEqual(guardado().color_primario, "#2D7A31")
 
     def test_regla_5_bis_cada_papel_mide_lo_suyo(self):
-        """D-110 punto 1: ``#2F6FDB`` (4,18 contra su versión suave) no sirve como principal ni como acento, pero sí como marca (solo
-        texto blanco encima); ``#E8F5EC`` no sirve como principal pero sí como fondo."""
+        """D-110 punto 1 y UI-13 (D-01-ui punto 4): ``#2F6FDB`` (4,07 contra su versión suave al 12 %) no sirve como principal, pero sí como marca
+        y como acento (solo texto blanco encima: 4,75:1); ``#F1C40F`` (1,66:1) no sirve como acento; ``#E8F5EC`` no sirve como principal
+        pero sí como fondo."""
         self.assertEqual(codigos_de(self.errores(color_primario="#2F6FDB"), "color_primario"), ["color_sin_contraste"])
         self.modificar(color_primario="#1A6B3C", color_secundario="#2F6FDB")
         self.assertEqual(guardado().color_secundario, "#2F6FDB")
-        error = self.errores(color_terciario="#2F6FDB")
+        error = self.errores(color_terciario="#F1C40F")
         self.assertEqual(codigos_de(error, "color_terciario"), ["color_sin_contraste"])
+        self.modificar(color_terciario="#2F6FDB")
+        self.assertEqual(guardado().color_terciario, "#2F6FDB")
         self.modificar(color_terciario="#1A6B3C", color_cuaternario="#E8F5EC")
         self.assertEqual(guardado().color_cuaternario, "#E8F5EC")
         self.assertEqual(codigos_de(self.errores(color_primario="#E8F5EC"), "color_primario"), ["color_sin_contraste"])
@@ -714,7 +720,8 @@ class AdmModOrgColoresServicioTests(ConDatosDeMaestros, TestCase):
 
     def test_regla_5_bis_los_colores_1_y_3_casi_iguales_guardan_y_avisan(self):
         """D-110 punto 4: ``#1A6B3C`` y ``#1B6C3D`` (contraste menor que 1,3) se guardan y avisan que casi no se distinguen."""
-        resultado = self.modificar(color_primario="#1A6B3C", color_secundario="#445566", color_terciario="#1B6C3D")
+        # UI-13: el color 2 es ``#112233`` y no ``#445566`` (que es casi igual al 3 y sumaría el aviso de 2 y 3).
+        resultado = self.modificar(color_primario="#1A6B3C", color_secundario="#112233", color_terciario="#1B6C3D")
         self.assertEqual(resultado.advertencias, [AVISO_1_Y_3])
         self.assertEqual(guardado().color_terciario, "#1B6C3D")
 
@@ -749,6 +756,65 @@ class AdmModOrgColoresServicioTests(ConDatosDeMaestros, TestCase):
         self.assertEqual(perfil.advertencias_de_los_colores("#C0392B", ""), [AVISO_DEL_ROJO])
         self.assertEqual(perfil.advertencias_de_los_colores("#1A6B3C", "#1B6C3D"), [AVISO_1_Y_3])
         self.assertEqual(perfil.advertencias_de_los_colores("#1A6B3C", "#112233"), [])
+
+    # ---- UI-13: el aviso de los colores 2 y 3 (D-01-ui punto 4) ----
+
+    def test_regla_5_bis_los_colores_2_y_3_casi_iguales_guardan_y_avisan(self):
+        """UI-13 (D-01-ui punto 4): el menú (color 2) y el bloque del título (color 3) casi iguales, ``#1F5FBF`` y ``#1F60C0``, se guardan y
+        devuelven el aviso de los colores 2 y 3; el 1 (``#112233``, mucho más oscuro) es distinto de los dos, así que no sale el de 1 y 3. El contraste mide luminancia: un verde y
+        un azul de luminancia parecida, como ``#1A6B3C`` y ``#1F60C0``, también serían «casi iguales»."""
+        resultado = self.modificar(color_primario="#112233", color_secundario="#1F5FBF", color_terciario="#1F60C0")
+        self.assertEqual(resultado.advertencias, [AVISO_2_Y_3])
+        fila = guardado()
+        self.assertEqual((fila.color_secundario, fila.color_terciario), ("#1F5FBF", "#1F60C0"))
+
+    def test_regla_5_bis_los_colores_2_y_3_distintos_no_avisan(self):
+        """UI-13: ``#445566`` y ``#112233`` se distinguen bien: la lista de advertencias queda vacía (no basta con que no falle)."""
+        resultado = self.modificar(color_primario="#1A6B3C", color_secundario="#445566", color_terciario="#112233")
+        self.assertEqual(resultado.advertencias, [])
+        self.assertEqual(guardado().color_secundario, "#445566")
+
+    def test_regla_5_bis_los_colores_2_y_3_iguales_exactos_tambien_avisan(self):
+        """UI-13: el mismo color en el 2 y en el 3 (contraste 1:1) avisa y guarda."""
+        resultado = self.modificar(color_primario="#112233", color_secundario="#1F5FBF", color_terciario="#1F5FBF")
+        self.assertEqual(resultado.advertencias, [AVISO_2_Y_3])
+
+    def test_regla_5_bis_el_aviso_de_2_y_3_va_despues_del_de_1_y_3(self):
+        """UI-13: si el 1, el 2 y el 3 casi son iguales salen los dos avisos, primero el de los colores 1 y 3 (el orden de los dos avisos
+        de D-110 punto 4) y después el de 2 y 3."""
+        resultado = self.modificar(color_primario="#1A6B3C", color_secundario="#1B6C3D", color_terciario="#1A6B3C")
+        self.assertEqual(resultado.advertencias, [AVISO_1_Y_3, AVISO_2_Y_3])
+
+    def test_regla_5_bis_sin_color_2_o_sin_color_3_no_hay_aviso_de_2_y_3(self):
+        """UI-13: el aviso necesita los dos colores cargados. El servicio carga los colores en orden (regla 5): con solo el 1 y el 2 no
+        hay color 3 y no avisa; y la función pura sin el 2 (``marca`` vacío) tampoco."""
+        self.assertEqual(self.modificar(color_primario="#112233", color_secundario="#1F5FBF").advertencias, [])
+        self.assertEqual(perfil.advertencias_de_los_colores("#112233", "#1F60C0"), [])
+        self.assertEqual(perfil.advertencias_de_los_colores("#112233", "#1F60C0", ""), [])
+
+    def test_regla_5_bis_la_funcion_pura_recibe_el_color_2_como_tercer_dato(self):
+        """UI-13: ``advertencias_de_los_colores(principal, acento, marca="")``: el tercer dato es opcional (los llamados de antes siguen
+        valiendo) y un color vacío o que no es ``#RRGGBB`` no se mide."""
+        self.assertEqual(perfil.advertencias_de_los_colores("#112233", "#1F60C0", "#1F5FBF"), [AVISO_2_Y_3])
+        self.assertEqual(perfil.advertencias_de_los_colores("#1A6B3C", "#112233", "#445566"), [])
+        self.assertEqual(perfil.advertencias_de_los_colores("", "#1F60C0", ""), [])
+        self.assertEqual(perfil.advertencias_de_los_colores("", "#1F60C0", "azul"), [])
+        self.assertEqual(perfil.advertencias_de_los_colores("", "", "#1F5FBF"), [])
+
+    def test_regla_5_bis_el_aviso_de_2_y_3_en_el_borde_de_1_3_a_1(self):
+        """QA-05: el borde de ``casi_iguales`` (contraste menor que 1,3) para 2 y 3, con grises que fijan el contraste: ``#C8C8C8`` contra
+        ``#B0B0B0`` da 1,296 (avisa); contra ``#AFAFAF`` da 1,311 (no avisa). La función no mide el papel, solo el parecido."""
+        self.assertEqual(perfil.advertencias_de_los_colores("", "#C8C8C8", "#B0B0B0"), [AVISO_2_Y_3])
+        self.assertEqual(perfil.advertencias_de_los_colores("", "#C8C8C8", "#AFAFAF"), [])
+        self.assertEqual(perfil.advertencias_de_los_colores("", "#B0B0B0", "#C8C8C8"), [AVISO_2_Y_3])  # simétrica
+
+    def test_regla_5_bis_el_aviso_de_2_y_3_sigue_al_guardar_sin_cambios_y_no_audita(self):
+        """UI-13: como el de 1 y 3, depende de lo guardado y no de si algo cambió; sin cambios no audita (D-28)."""
+        self.modificar(color_primario="#112233", color_secundario="#1F5FBF", color_terciario="#1F60C0")
+        antes = len(auditorias())
+        resultado = self.modificar(color_primario="#112233", color_secundario="#1F5FBF", color_terciario="#1F60C0")
+        self.assertEqual(resultado.advertencias, [AVISO_2_Y_3])
+        self.assertEqual(len(auditorias()), antes)
 
     # ---- auditoría y D-28 ----
 
@@ -796,8 +862,9 @@ class AdmModOrgColoresServicioTests(ConDatosDeMaestros, TestCase):
     def test_d110_5_corregir_el_color_viejo_junto_con_el_otro_dato_guarda_todo(self):
         """Con el color corregido en la misma operación, se guarda todo."""
         PerfilOrganizacion.objects.update(color_primario="#F1C40F")
-        self.modificar(nombre_organizacion="Vivero Nuevo", color_primario="#846B08")
-        self.assertEqual((guardado().nombre_organizacion, guardado().color_primario), ("Vivero Nuevo", "#846B08"))
+        # UI-13: ``#846B08`` (la propuesta de UI-09) ya no cumple con la versión suave al 12 %; la propuesta nueva es ``#826908``.
+        self.modificar(nombre_organizacion="Vivero Nuevo", color_primario="#826908")
+        self.assertEqual((guardado().nombre_organizacion, guardado().color_primario), ("Vivero Nuevo", "#826908"))
 
     def test_d110_5_vaciar_el_ultimo_color_cargado_que_no_cumple_corrige(self):
         """Vaciar un color viejo que no cumple corrige **solo si es el último cargado** (regla 5: los colores se cargan en orden y

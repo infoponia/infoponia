@@ -1,5 +1,6 @@
-{% load iconos %}{% comment %}Cuadro del logo de la organización (``.logo``): su imagen si cargó una (ADM-MOD-ORG regla 4, D-106 punto 14) y, si no, el
-ícono ``leafmark`` de siempre. La imagen va ajustada al cuadro sin deformarse (``object-fit: contain``, sobre fondo blanco: un
-logo transparente o de colores claros no queda sobre el verde del cuadro). Es decorativa: el nombre de la organización está
-escrito al lado, así que el ``alt`` va vacío. No va en los correos (la URL firmada vence a la hora).{% endcomment %}
-{% if logo_url %}<div class="logo logo-imagen"><img src="{{ logo_url }}" alt="" decoding="async"></div>{% else %}<div class="logo">{% icono "leafmark" 16 %}</div>{% endif %}
+{% load iconos %}{% comment %}Cuadro del logo de la organización (``.logo``): su imagen si cargó una (ADM-MOD-ORG regla 4, D-106 punto 14) y, si no, las iniciales de la
+organización (D-01-ui punto 4, UI-13: primera letra de las dos primeras palabras del nombre, o las dos primeras letras si es una; ``iniciales_organizacion``
+las deja el procesador de contexto). Sin iniciales (sin nombre), el ícono ``leafmark`` de siempre. La imagen va ajustada al cuadro sin deformarse
+(``object-fit: contain``, sobre fondo blanco: un logo transparente o de colores claros no queda sobre el color del cuadro). Es decorativo: el nombre
+de la organización está escrito al lado, así que el ``alt`` va vacío y las iniciales van ocultas para el lector de pantalla. No va en los correos (la URL firmada vence a la hora).{% endcomment %}
+{% if logo_url %}<div class="logo logo-imagen"><img src="{{ logo_url }}" alt="" decoding="async"></div>{% elif iniciales_organizacion %}<div class="logo logo-iniciales" aria-hidden="true">{{ iniciales_organizacion }}</div>{% else %}<div class="logo">{% icono "leafmark" 16 %}</div>{% endif %}

@@ -40,14 +40,16 @@
   --status-ok:var(--estado-correcto);--status-warn:var(--estado-atencion);--status-danger:var(--estado-critico);--status-neutral:var(--estado-neutro);
   --ok-bg:var(--estado-correcto-fondo);--warn-bg:var(--estado-atencion-fondo);--danger-bg:var(--estado-critico-fondo);--neutral-bg:var(--estado-neutro-fondo);
   --marca:var(--org-marca);--acento:var(--org-acento);--fondo-marca:var(--org-fondo);--font-sans:var(--font-texto);
-  /* ---- Lo que no cambia todavía: los colores de las etapas de D-47 (los reemplaza UI-19), los dos papeles derivados del acento (UI-13) y las
-     medidas del marco (UI-13) ---- */
+  /* ---- Lo que no cambia todavía: los colores de las etapas de D-47 (los reemplaza UI-19). Las medidas del marco de campo (--header-height y
+     --footer-height) las cambia UI-14; la oficina usa --alto-barra y --ancho-menu (UI-13) ---- */
   --e-ger:#4f7cc4;--e-cre:#1f9488;--e-flo:#9a5cb8;--e-fru:#c2577a;--e-mad:#7d8a22;
-  --acento-soft:var(--primary-soft);--acento-punto:var(--border-strong);
-  --header-height:56px;--footer-height:34px;--sidebar-width:224px;
+  --header-height:56px;--footer-height:34px;--alto-barra:64px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body,#root{height:100%}
+/* UI-13: la página se desplaza entera (la barra y el menú de oficina quedan fijos), así que un ancla, el foco en un campo con error o scrollIntoView
+   no tienen que quedar bajo la barra. */
+html{scroll-padding-top:calc(var(--alto-barra) + var(--espacio-4))}
 body{font-family:var(--font-texto);font-size:16px;background:var(--fondo-pagina);color:var(--texto);line-height:1.45;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
@@ -248,8 +250,10 @@ select.field-input{padding-right:30px}
 .people > div{min-width:0}
 .people .r{display:block;color:var(--texto-secundario);font-size:14px;margin-bottom:1px}
 
-/* ---- marco: el menú, la barra superior, el bloque del título y el pie los rehace UI-13; acá solo pasan a tokens ---- */
-.shell{position:relative;height:100%;display:grid;grid-template-rows:var(--header-height) 1fr var(--footer-height);grid-template-columns:var(--sidebar-width) minmax(0,1fr);overflow:hidden}
+/* ---- marco: el menú, la barra superior, el bloque del título y el pie (UI-13; fichas Menu, BarraSuperior, BloqueTitulo y Pie). La oficina
+   (.shell:not(.field)) se desplaza como página: la barra va fija arriba (fixed, a partir del borde del menú) y el menú es sticky, con su propio
+   desplazamiento si es más alto que la pantalla. El modo campo (.shell.field) sigue como antes hasta UI-14: su main es el que se desplaza. ---- */
+.shell{position:relative;height:100%;display:grid;grid-template-rows:var(--header-height) 1fr var(--footer-height);grid-template-columns:var(--ancho-menu) minmax(0,1fr);overflow:hidden}
 .shell > header,.shell > footer{grid-column:1/-1}
 .shell.field{max-width:430px;margin:0 auto;grid-template-columns:minmax(0,1fr);border-left:1px solid var(--borde);border-right:1px solid var(--borde);background:var(--fondo-pagina)}
 header.top{background:var(--superficie);border-bottom:1px solid var(--borde);display:flex;align-items:center;gap:12px;padding:0 20px;position:relative;z-index:30}
@@ -280,18 +284,25 @@ header.top{background:var(--superficie);border-bottom:1px solid var(--borde);dis
 .bigopt .opt{padding:18px;align-items:center}
 .bigopt .opt .ico{width:40px;height:40px;border-radius:10px;background:var(--org-principal-suave);color:var(--org-principal);display:flex;align-items:center;justify-content:center;flex:none}
 .acc-item:hover{background:var(--fondo-pagina)}
+.acc-pie{border-top:1px solid var(--borde);padding:0 16px;background:var(--superficie)}
+.acc-pie a{display:flex;align-items:center;min-height:var(--alto-toque-minimo);font-weight:700;color:var(--org-principal);text-decoration:underline;text-underline-offset:2px}
 .acc-item .t{min-width:0;flex:1}
 .acc-item .t b{font-size:16px;font-weight:700;display:block}
 .acc-item .t span{font-size:14px;color:var(--texto-secundario);display:block}
 .scrim{position:absolute;inset:0;z-index:50;background:transparent}
-aside.side{background:var(--superficie);border-right:1px solid var(--borde);padding:16px 12px;display:flex;flex-direction:column;gap:3px;overflow:auto}
-.side-label{font-size:12px;font-weight:700;color:var(--texto-secundario);padding:4px 12px 8px}
 .nav-item{display:flex;align-items:center;gap:12px;min-height:var(--alto-toque-minimo);padding:0 12px;border-radius:var(--radio-pildora);color:var(--estado-neutro);font-size:16px;background:none;border:none;text-align:left;width:100%}
 .nav-item:hover{background:var(--estado-neutro-fondo);color:var(--texto)}
 .nav-item.active{background:var(--org-principal-suave);color:var(--org-principal);font-weight:700}
+/* Grupos del menú (UI-13 paso 3): <details open>, plegables sin JavaScript. En el panel del celular son claros; en el menú lateral, sobre el color 2. */
+.menu-grupo{display:flex;flex-direction:column;gap:2px}
+.menu-grupo > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--alto-toque-minimo);padding:6px 12px 2px;font-size:12px;font-weight:700;color:var(--texto-secundario)}
+.menu-grupo > summary::-webkit-details-marker{display:none}
+.menu-grupo > summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px;transition:transform .12s}
+.menu-grupo:not([open]) > summary::after{transform:rotate(-45deg);margin-top:0}
 main.main{overflow:auto;padding:var(--espacio-8) var(--espacio-8) 0;min-width:0}
 .field main.main{padding:16px 16px 0}
 footer.bot{display:flex;align-items:center;gap:16px;padding:0 20px;font-size:14px;color:var(--texto-pie);background:var(--pie);border-top:1px solid var(--borde)}
+footer.bot .esp{flex:1}
 footer.bot button{background:none;border:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;padding:0}
 .sdot{width:8px;height:8px;border-radius:50%;background:var(--estado-correcto);display:inline-block;margin-right:6px}
 .page{max-width:1120px;margin:0 auto;padding-bottom:32px}
@@ -347,7 +358,8 @@ footer.bot button{background:none;border:none;font:inherit;color:inherit;text-de
 .kpi{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);padding:14px 16px;text-align:left;display:grid;gap:4px;position:relative;overflow:hidden}
 button.kpi:hover{border-color:var(--borde-control)}
 .kpi .k{font-size:14px;color:var(--texto-secundario);display:flex;align-items:center;gap:7px}
-.kpi .k::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acento-punto)}
+/* UI-13 (D-01-ui punto 4): sale el punto del acento de los indicadores; queda solo el de estado (atención, crítico o información), que es de otro color. */
+.kpi:is(.warn,.danger,.info) .k::before{content:"";width:8px;height:8px;border-radius:50%}
 /* La cifra va en 24 px porque así lo dice bundle.css (.kpi .v), no por cercanía a la escala. */
 .kpi .v{font-family:var(--font-cifras);font-size:24px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
 .kpi .v small{font-size:16px;font-weight:700;color:var(--texto-secundario);margin-left:2px}
@@ -449,7 +461,7 @@ button.kpi:hover{border-color:var(--borde-control)}
 .sec.hl .sec-num{background:var(--superficie-interna);color:var(--estado-atencion)}
 .sec-h{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;line-height:1.2;margin-bottom:18px}
 .sec.off .sec-h{margin-bottom:0}
-.sec-num{width:32px;height:32px;border-radius:50%;background:var(--acento-soft);color:var(--org-acento);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-num{width:32px;height:32px;border-radius:50%;background:var(--org-principal-suave);color:var(--org-principal);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sec.off .sec-num{background:var(--estado-neutro-fondo);color:var(--texto-secundario)}
 /* .footbar es la barra de botones fija de los formularios (51 plantillas), no el pie de página (ficha Pie). */
 .footbar{position:sticky;bottom:0;background:var(--fondo-pagina);border-top:1px solid var(--borde);padding:var(--espacio-4) 0 18px;margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;z-index:5}
@@ -816,3 +828,72 @@ a.icon-btn{text-decoration:none}
 .encuadre-guia{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 999px rgba(17,24,32,.55);pointer-events:none}
 .encuadre:focus-visible{outline:3px solid var(--org-principal);outline-offset:2px}
 .encuadre-zoom{display:flex;gap:8px;justify-content:center}
+
+/* ---- UI-13 · Marco de oficina (D-01-ui, punto 6; fichas Menu, BarraSuperior, BloqueTitulo y Pie de docs/diseno/componentes/). Todo va
+   acotado a .shell:not(.field): el modo campo (Capataz, Técnico y Transportista) queda como estaba hasta UI-14. Va al final de la hoja para ganarles
+   a las reglas generales por orden cuando la especificidad empata. La columna del menú de la grilla y el ancho de .side salen de la misma
+   variable, --ancho-menu (la barra fija también arranca en ella). ---- */
+.shell:not(.field){--header-height:var(--alto-barra);height:auto;min-height:100vh;overflow:visible;grid-template-rows:var(--alto-barra) 1fr auto}
+/* Barra superior: fija arriba, sobre el fondo de la página, desde el borde del menú hasta el borde derecho. */
+.shell:not(.field) > header.top{grid-column:2;grid-row:1;position:fixed;top:0;left:var(--ancho-menu);right:0;height:var(--alto-barra);background:var(--fondo-pagina);border-bottom:0;padding:0 var(--espacio-8);z-index:30}
+.shell:not(.field) .barra-titulo{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.2}
+.shell:not(.field) .barra-principal{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shell:not(.field) .barra-secundaria{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shell:not(.field) .acct{border-radius:var(--radio-pildora);min-height:var(--alto-control);padding:0 14px 0 4px}
+/* Menú lateral: color 2, pegado arriba (sticky) y con su propio desplazamiento si es más alto que la pantalla. */
+.shell:not(.field) > aside.side{grid-column:1;grid-row:1/3;position:sticky;top:0;align-self:start;height:100vh;max-height:100%;background:var(--org-marca);color:#fff;border-radius:0 0 var(--radio-menu) 0;overflow:hidden}
+.side-cuerpo{position:relative;height:100%;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:2px}
+aside.side .hoja{position:absolute;right:-70px;bottom:-60px;opacity:.1;pointer-events:none}
+aside.side .side-logo{display:block;color:#fff;text-decoration:none;border-radius:var(--radio-hoja)}
+aside.side .logo-org{background:#fff;border-radius:18px 18px 18px 6px;padding:10px;margin-bottom:8px}
+aside.side .logo-org .logo{width:100%;height:72px;border-radius:10px;background:transparent;border:0;color:var(--org-marca)}
+aside.side .logo-org .logo.logo-imagen{background:var(--superficie-interna)}
+aside.side .logo-org .logo-iniciales{font-size:24px;font-weight:800;letter-spacing:.02em}
+aside.side .org{display:block;font-size:16px;font-weight:700;line-height:1.25;padding:2px 8px 14px;overflow-wrap:anywhere}
+aside.side :focus-visible{outline-color:#fff}
+aside.side .menu-grupo > summary{color:#fff}
+aside.side .nav-item{color:#fff;position:relative}
+aside.side .nav-item svg{flex-shrink:0;stroke-width:1.8}
+aside.side .nav-item:hover{background:rgba(255,255,255,.16);color:#fff}
+aside.side .nav-item.active{background:#fff;color:var(--org-marca);font-weight:700}
+aside.side .nav-item.active svg{stroke-width:2.6}
+/* Contenido: sin su propio desplazamiento; se mueve la página. */
+.shell:not(.field) > main.main{grid-column:2;grid-row:2;overflow:visible;padding:var(--espacio-2) var(--espacio-8) 0}
+.shell.sin-lateral > header.top{left:0;grid-column:1/-1}
+.shell.sin-lateral > main.main{grid-column:1/-1}
+/* Lo que antes se fijaba contra el borde de main, ahora se fija bajo la barra. */
+.shell:not(.field) .with-aside > aside,.shell:not(.field) .cv-resumen{top:calc(var(--alto-barra) + var(--espacio-4))}
+/* Ventanas, telón y menú de cuenta: la página es más alta que la pantalla, así que se fijan a la pantalla y no al marco. */
+.shell:not(.field) .ov,.shell:not(.field) .scrim{position:fixed}
+.shell:not(.field) .pop{position:fixed}
+/* Bloque del título (color 3). La hoja decorativa va solo en el Inicio, en un contenedor que la recorta sin recortar el foco de los botones. */
+.shell:not(.field) .page-h{background:var(--org-acento);color:#fff;border-radius:var(--radio-hoja-grande) var(--radio-hoja-grande) var(--radio-hoja-grande) var(--radio-hoja-grande-punta);padding:18px 24px;gap:var(--espacio-4);position:relative}
+.shell:not(.field) .page-h > *{position:relative}
+.shell:not(.field) .page-h .page-h-hoja{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.shell:not(.field) .page-h .hoja{position:absolute;right:60px;top:-80px;opacity:.12}
+.shell:not(.field) .page-h h1,.shell:not(.field) .page-h .crumb{color:#fff}
+.shell:not(.field) .page-h .crumb{font-weight:700;margin-bottom:0}
+/* Lo que hoy vive dentro del bloque, con 4,5:1 contra el color 3 (que ya da 4,5:1 con texto blanco al guardarse): el texto va en blanco. */
+.shell:not(.field) .page-h .sub,.shell:not(.field) .page-h .muted{color:#fff}
+.shell:not(.field) .page-h .mono{color:#fff}
+.shell:not(.field) .page-h a:not(.btn){color:#fff;text-decoration:underline;text-underline-offset:2px}
+.shell:not(.field) .page-h :focus-visible{outline-color:#fff}
+.shell:not(.field) .page-h .btn-primary{background:var(--superficie-interna);color:var(--org-principal);border-color:var(--superficie-interna)}
+.shell:not(.field) .page-h .btn-primary:hover{background:var(--org-principal-suave);border-color:var(--org-principal-suave)}
+.shell:not(.field) .page-h .btn-ghost{background:transparent;color:#fff;border-color:#fff}
+.shell:not(.field) .page-h .btn-ghost:hover{background:rgba(255,255,255,.16);color:#fff;border-color:#fff}
+.shell:not(.field) .page-h .btn-danger{border-color:#fff}
+/* Pie a todo el ancho, debajo del menú y del contenido. */
+.shell:not(.field) > footer.bot{grid-column:1/-1;grid-row:3;height:auto;padding:12px var(--espacio-8);gap:var(--espacio-5);flex-wrap:wrap}
+.shell:not(.field) footer.bot .pie-marca{display:inline-flex;align-items:center;gap:10px}
+.shell:not(.field) footer.bot .pie-marca img{width:24px;height:24px}
+@media(max-width:760px){
+  .shell:not(.field) > header.top{left:0;grid-column:1/-1;padding:0 var(--espacio-3)}
+  .shell:not(.field) > main.main{grid-column:1/-1;padding:var(--espacio-2) var(--espacio-4) 0}
+  .shell:not(.field) > aside.side{display:none}
+  .shell:not(.field) .barra-principal{font-size:16px}
+  .shell:not(.field) .barra-secundaria{font-size:14px}
+  .shell:not(.field) .page-h{padding:16px 18px}
+  .shell:not(.field) .page-h h1{font-size:24px}
+  .shell:not(.field) > footer.bot{padding:12px var(--espacio-4);gap:var(--espacio-2)}
+}

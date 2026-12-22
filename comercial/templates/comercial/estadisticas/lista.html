@@ -1,11 +1,10 @@
 {% extends "core/base_con_sesion.html" %}{% load estaticos %}
 {% comment %}«Comercial» → «Estadísticas» (COM-08c; `VIEWS.est` del prototipo, D-61): los filtros (período, invernadero y, solo para el Gerente, Vendedor) y el cuerpo con las cuatro tarjetas y los seis indicadores. Los filtros son un formulario GET común con «Ver estadísticas»: sin JavaScript funciona igual, y con HTMX solo se redibuja el cuerpo. Nada se valida al cambiar un desplegable. Recibe «filtros», «pedido», «datos», «errores», «es_gerente» y «hoy». Todo se escapa.{% endcomment %}
-{% block titulo %}Estadísticas · Comercial · InfoPonia{% endblock %}
+{% block titulo %}Estadísticas · InfoPonia{% endblock %}
 {% block contenido %}
 <link rel="stylesheet" href="{% static_v 'comercial/css/comercial.css' %}">
 <div class="page">
-  <div class="page-h"><h1>Comercial</h1></div>
-  {% include "comercial/_pestanas.html" with activa="estadisticas" %}
+  <div class="page-h"><h1>Estadísticas</h1></div>{# UI-13 (D-01-ui punto 6): ya no lleva las pestañas de Comercial; es una pantalla propia #}
 
   <p class="muted" style="margin:0 0 12px">Resultados del período elegido. Las ventas se cuentan cuando se concreta la entrega y no descuentan indemnizaciones. La cobranza es la situación de hoy.</p>
 

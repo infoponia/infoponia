@@ -31,7 +31,7 @@ de cosecha, faltante, transición y cancelación de orden.
 |---|---|---|---|---|
 | UI-11 | Ventanas que no se pueden tocar, y un control que las encuentre en todas las pantallas — **hecha el 21/12/2026** (a la espera de la revisión a mano) | verde | — | chica |
 | UI-12 | Valores base, letras, logo y hoja de estilos nueva — **hecha el 21/12/2026** (a la espera de la revisión a mano) | verde | UI-11, lote 0 | mediana |
-| UI-13 | Marco de oficina: menú, barra superior, bloque del título, pie y colores de la organización | verde, amarillo y rojo (validación de colores) | UI-12 | grande |
+| UI-13 | Marco de oficina: menú, barra superior, bloque del título, pie y colores de la organización — **hecha el 21/12/2026** (a la espera de la revisión a mano) | verde, amarillo y rojo (validación de colores) | UI-12 | grande |
 | UI-14 | Marco de campo, pantallas sin sesión y portales | verde | UI-13 | mediana |
 | UI-15 | Componentes comunes (parciales y JS) | verde | UI-12 | mediana |
 | UI-16 | Inicio de cada rol | verde, amarillo y rojo (producción del Gerente) | UI-13, UI-14, UI-15 | mediana |

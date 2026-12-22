@@ -16,7 +16,7 @@ la misma URL; abrirla (GET) no cambia nada.{% endcomment %}
     </div>
     {% else %}
     <p>Deja de trabajar para {{ invernadero.nombre_invernadero }} y queda sin invernadero: no recibe entregas hasta que se lo agregue a otro. Se le avisa.</p>
-    <p class="muted">Aparece en «Personal por asignar» del Panel de control mientras siga sin invernadero.</p>
+    <p class="muted">Aparece en «Personal por asignar» del Inicio mientras siga sin invernadero.</p>
     {% if error %}<div class="alert alert-danger" role="alert" style="margin-bottom:6px">{% icono "x" 16 %}<div>{{ error }}</div></div>{% endif %}
     <form method="post" action="{% url 'maestros:transportista_quitar' invernadero.pk transportista.pk %}">
       {% csrf_token %}

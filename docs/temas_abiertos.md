@@ -1269,3 +1269,19 @@ Copiado el 21/12/2026 del «Cierre» de la tarea, que no se había volcado al me
 4. **Aviso breve (`.toast`):** solo los colores pasan a tokens; el radio de 6 px, la franja de 4 px y la cruz de 28 px quedan para UI-15.
 5. **Los `.alert-ok` verdes de comercial y compras** (`#f4faf5/#c6e3cb/#1f5a2b`) son de estado y quedan para UI-17.
 6. **`core/colores.py`** sigue validando contra los fondos viejos (`#F5F6F8`, `#F9FAFB`): el 12 % suave y los fondos nuevos llegan en UI-13. **`--status-info` y `--status-ok-fg`** siguen sin definirse (`iot.css` y una plantilla), como antes.
+
+## UI-13 (marco de oficina y colores de la organización; 21/12/2026): lo que se implementó distinto de lo escrito
+
+1. **`menu` en el contexto sigue siendo la lista plana de entradas** (`texto`, `url`, `icono`, `grupo`, `activo`); la usan pruebas y plantillas viejas. Los grupos van en `menu_agrupado`. La tarea decía que `menu` pasaba a ser la lista de grupos.
+2. **Íconos del menú sin cambiar.** La ficha Menu pide otros; cambiarlos exige tocar `core/iconos.py`, que no está en «Permitido». Queda para una tarea que lo permita.
+3. **Título de la pestaña del navegador** «Pantalla · Módulo · Organización»: cada pantalla redefine entero `{% block titulo %}` con su «· InfoPonia». Se hace con UI-17 (por pantalla).
+4. **La fecha va en minúsculas** («sábado 12 de diciembre»), como dice la tarea; la ficha BarraSuperior la muestra con mayúscula inicial.
+5. **`.cv-resumen` (de `comercial.css`) se sobrescribe desde `infoponia.css`** para quedar debajo de la barra fija; lo correcto sería editar `comercial.css`, que no está en «Permitido».
+6. **Los enlaces «Ayuda» y «Política de privacidad» del pie no están** hasta UI-22.
+7. **`core/views.py`:** el docstring de la lista de usuarios todavía dice «Usuarios y seguridad».
+8. **`TEXTOS_DE_LOS_PAPELES`** (`maestros/forms.py`) dice solo lo que el código hace hoy (D-109 punto 7). **UI-14** (cabecera del celular de campo, color 2) y **UI-21** (franja de los comprobantes impresos) tienen que actualizar el texto de «Marca».
+9. **Con solo el color 1 cargado, el menú (60 % con negro) y el bloque del título (80 % con negro) quedan con un contraste cercano a 1,3 entre sí:** 1,31 con el azul pizarra, 1,29 con Violeta y 1,07 con `#112233`. El aviso de los colores 2 y 3 no lo detecta, porque solo mira colores escritos. Es lo validado en D-01-ui, punto 4: no se cambió.
+10. **El aviso de 2 y 3 mide luminancia**, igual que el de 1 y 3 (D-110, punto 4): un verde y un azul de luminancia parecida (`#1A6B3C` y `#1F60C0`) avisan aunque el tono sea distinto.
+11. **Muestra «Turquesa»:** pasa de `#117B67` a `#0F7262`. Con la suave al 12 %, `#117B67` da 4,39:1 y ya no cumple como principal; la propuesta `#0F7260` quedaba a 38,3 de «Verde bosque» y la prueba de muestras exige 40, así que se usó `#0F7262`.
+12. **Punto de `.kpi .k`:** sale el del acento; las variantes de estado (atención, crítico, información) conservan su punto.
+13. **Fuera de «Permitido», con permiso del estudiante:** `maestros/static/maestros/css/colores.css`, `maestros/forms.py`, la vista previa y una frase de `_organizacion.html`, y una línea de `maestros/views.py`.

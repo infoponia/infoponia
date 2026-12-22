@@ -311,7 +311,8 @@ class RefrescoDeMonitoreoVistaTests(MonitoreoVistasBase):
         fragmento = self.pagina(htmx=True).content.decode()
         for selector in ('name="periodo"', "data-desplegable", "<select"):
             self.assertNotIn(selector, fragmento)
-        self.assertNotRegex(completa, r"<details[^>]*\bopen\b")
+        # UI-13: los grupos del menú (`menu-grupo`) son del marco, van abiertos de entrada y están fuera de `#panel`: no cuentan.
+        self.assertNotRegex(completa, r"<details(?![^>]*menu-grupo)[^>]*\bopen\b")
         self.assertEqual(len(re.findall(r"<details\b", fragmento)), 1)
         self.assertIn("details[open]", atributos_del_panel(fragmento)["hx-trigger"])
 
@@ -472,7 +473,8 @@ class AccionesDeMonitoreoVistaTests(MonitoreoVistasBase):
             self.assertIn("Parámetros IoT", html)
             self.assertIn("Minutos sin actividad", html)
             # UI-05: el marco suma un `<details>` propio, el botón «Menú» del celular (`data-menu-celular`); no es del panel y no se cuenta.
-            self.assertEqual(len(re.findall(r"<details\b(?![^>]*data-menu-celular)", html)), 1)
+            # UI-13: tampoco cuentan los grupos del menú (`menu-grupo`), que también son del marco.
+            self.assertEqual(len(re.findall(r"<details\b(?![^>]*(?:data-menu-celular|menu-grupo))", html)), 1)
         self.assertNotIn("Modificar parámetros", del_agronomo)
         self.assertNotIn(reverse("configuracion:pantalla"), enlaces(del_agronomo))
         self.assertIn("Modificar parámetros", del_gerente)

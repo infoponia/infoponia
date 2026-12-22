@@ -693,11 +693,11 @@ def _advertencias_de_lo_escrito(form, configuracion):
 
 def _advertencias_de_los_colores_escritos(form, perfil):
     """Los avisos de D-110 punto 4 para lo que el Gerente escribió (o, si el formulario no está enviado, lo guardado): el color principal parecido al
-    rojo de error y los colores 1 y 3 casi iguales. Como las advertencias de los parámetros, se recalculan en cada dibujo y no impiden guardar."""
+    rojo de error, los colores 1 y 3 casi iguales y los colores 2 y 3 casi iguales (UI-13). Como las advertencias de los parámetros, se recalculan en cada dibujo y no impiden guardar."""
     def escrito(campo):
         return str(form.data.get(campo, getattr(perfil, campo))).strip() if form.is_bound else getattr(perfil, campo)
 
-    return api_perfil.advertencias_de_los_colores(escrito("color_primario"), escrito("color_terciario"))
+    return api_perfil.advertencias_de_los_colores(escrito("color_primario"), escrito("color_terciario"), escrito("color_secundario"))  # UI-13: suma el color 2 para el aviso de 2 y 3
 
 
 def _contexto_de_configuracion(pestana, form_parametros=None, form_perfil=None, form_iot=None, advertencias_al_guardar=()):

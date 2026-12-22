@@ -13,7 +13,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from core.menu import menu_de
+from core.menu import entradas_de
 from core.models import RegistroAuditoria, Usuario
 from core.tests.fabricas import crear_gerente
 from inventario.models import LoteInsumo, TipoInsumo
@@ -101,11 +101,13 @@ class PermisosPorRolTests(Base):
         self.assertEqual(self.client.get(reverse("produccion:bitacora"), {"invernadero": 999999}).status_code, 404)
 
     def test_las_entradas_de_menu_segun_el_rol(self):
-        """El Gerente tiene «Bitácora» en el menú (solo consulta); el Agrónomo entra desde «Producción»; el Capataz, desde su bandeja (no tiene menú lateral)."""
-        textos = lambda rol: [texto for texto, _, _ in menu_de(rol)]
-        self.assertIn("Bitácora", textos(Usuario.Rol.GERENTE))
-        self.assertNotIn("Bitácora", textos(Usuario.Rol.AGRONOMO))
-        self.assertNotIn("Bitácora", textos(Usuario.Rol.CAPATAZ))
+        """UI-13 (D-01-ui punto 6): «Bitácora» salió del menú del Gerente; se llega por el botón «Bitácora» de Producción (D-112) hasta que sea pestaña (UI-17d).
+        El Agrónomo entra desde «Producción»; el Capataz, desde su bandeja (no tiene menú lateral)."""
+        textos = lambda rol: [texto for texto, _, _ in entradas_de(rol)]
+        for rol in (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO, Usuario.Rol.CAPATAZ):
+            self.assertNotIn("Bitácora", textos(rol))
+        self.entrar(self.gerente)
+        self.assertIn(reverse("produccion:bitacora"), self.client.get(reverse("produccion:ordenes")).content.decode())
         self.entrar(self.e.agronomo)
         pagina = self.client.get(reverse("produccion:ordenes")).content.decode()
         self.assertIn(reverse("produccion:registrar"), pagina)

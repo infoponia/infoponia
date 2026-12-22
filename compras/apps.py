@@ -21,10 +21,9 @@ class ComprasConfig(AppConfig):
 
         # CMP-01 y CMP-02a: «Compras» lo ven el Gerente y el Agrónomo (el Contador la verá con CON-02, solo lectura, D-87 punto 6) y abre en su primera pestaña, «Pedidos»
         # (la de «Proveedores» está a un clic). Lugar del NAV del prototipo: después de «Producción» (el Gerente) y de «Inventario» (el Agrónomo).
-        registrar_entrada(("Compras", "compras:pedidos", "pkg"), (Usuario.Rol.GERENTE,), despues_de="Producción")
-        registrar_entrada(("Compras", "compras:pedidos", "pkg"), (Usuario.Rol.AGRONOMO,), despues_de="Inventario")
-        # CMP-03 (D-87 punto 6): el Contador ve «Compras» solo con las órdenes, en solo lectura.
-        registrar_entrada(("Compras", "compras:ordenes", "pkg"), (Usuario.Rol.CONTADOR,))
+        registrar_entrada(("Compras", "compras:pedidos", "pkg"), (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO))
+        # CMP-03 (D-87 punto 6) y UI-13 (CMP-REG-PAG, paso 1): el Contador ve «Compras» y entra por «Pagos», su primera pestaña.
+        registrar_entrada(("Compras", "compras:pagos", "pkg"), (Usuario.Rol.CONTADOR,))
         # CMP-02a: «Insumos bajo el mínimo» con «Pedir» y «Esperando cotizaciones» en el Inicio del Agrónomo (D-87 punto 5).
         extensiones.registrar_seccion_de_inicio(inicio.seccion_de_inicio)
         extensiones.registrar_seccion_de_inicio(inicio.seccion_de_pagos)  # CMP-05: el responsable contable
@@ -79,11 +78,10 @@ class ComprasConfig(AppConfig):
         extensiones_de_maestros.registrar_enlace_de_alerta((recepciones.TIPO_DE_ALERTA,), recepciones.enlaces_de_alertas)
         extensiones_de_contabilidad.registrar_enlace_de_origen("recepcion", recepciones.enlace_de_origen)
 
-        # CMP-05 (D-87 punto 6, D-91): «Pagos a proveedores» junto a «Contabilidad» para el Contador y el Gerente (el Gerente con un Contador activo la ve en solo lectura); como `contabilidad` no puede importar
-        # `compras` (A1), la registra `compras`. El enlace del asiento del pago lleva a la ficha de su orden; y la sección «Pagos a proveedores pendientes» del Inicio del responsable contable.
+        # CMP-05 (D-87 punto 6, D-91): el enlace del asiento del pago lleva a la ficha de su orden; y la sección «Pagos a proveedores pendientes» del Inicio del responsable contable.
+        # UI-13 (D-01-ui punto 6): «Pagos a proveedores» salió del menú; es la pestaña «Pagos» de Compras.
         from compras.servicios import pagos
 
-        registrar_entrada(("Pagos a proveedores", "compras:pagos", "card"), (Usuario.Rol.CONTADOR, Usuario.Rol.GERENTE), despues_de="Contabilidad")
         extensiones_de_contabilidad.registrar_enlace_de_origen("pago", pagos.enlace_de_origen)
 
         # CMP-06 (D-90 punto 3): el asiento inverso de una corrección enlaza con la ficha de su orden.

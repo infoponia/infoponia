@@ -1,11 +1,12 @@
 {% extends "core/base_con_sesion.html" %}{% load iconos estaticos formato_inventario %}
 {% comment %}«Pagos a proveedores» (CMP-REG-PAG paso 2; ``tabPag`` del prototipo). Recibe «pendientes» (``PagoPendiente``: proveedor, orden, listo desde, líneas y monto, del más antiguo al más reciente), «registrados»
 (``Pago``), «puede_registrar» y «hay_contador». «Registrar pago» solo si ``puede_registrar`` (D-30: el Gerente con un Contador activo mira en solo lectura, D-91 punto 6).{% endcomment %}
-{% block titulo %}Pagos a proveedores · InfoPonia{% endblock %}
+{% block titulo %}Pagos a proveedores · Compras · InfoPonia{% endblock %}
 {% block contenido %}
 <link rel="stylesheet" href="{% static_v 'compras/css/compras.css' %}">
 <div class="page">
-  <div class="page-h"><h1>Pagos a proveedores</h1></div>
+  <div class="page-h"><h1>Compras</h1></div>
+  {% include "compras/proveedores/_pestanas.html" with activa="pagos" %}{# UI-13 (D-01-ui punto 6): «Pagos» es una pestaña de «Compras» y ya no una entrada del menú #}
   {% if not puede_registrar %}
   <div class="alert alert-info" role="status" style="margin-bottom:16px">{% icono "info" 16 %}<div>{% if hay_contador %}Los pagos los registra el Contador: acá los mirás sin poder registrarlos.{% else %}Tu cuenta no registra pagos.{% endif %}</div></div>
   {% endif %}

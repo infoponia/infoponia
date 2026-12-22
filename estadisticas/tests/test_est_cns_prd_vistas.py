@@ -9,7 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from contabilidad.tests.fabricas import ejercicio_abierto
-from core.menu import menu_de
+from core.menu import entradas_de
 from core.models import Contador, RegistroAuditoria, Usuario
 from core.tests.fabricas import crear_cuenta, crear_gerente
 from estadisticas.servicios import produccion
@@ -71,10 +71,10 @@ class EstCnsPrdVistaTests(ConCatalogoIot, TestCase):
     def test_regla_menu_la_entrada_es_del_agronomo_y_del_gerente(self):
         """EST-CNS-PRD regla 9 (H28): la entrada «Estadísticas» del menú es del Agrónomo y del Gerente; el resto de los roles no la tiene. Desde EST-02 el
         Agrónomo entra por la pantalla de producción y el Gerente, por las consolidadas (cuya pestaña «Producción» lleva a esta pantalla)."""
-        destinos = {Rol.AGRONOMO: "estadisticas:produccion", Rol.GERENTE: "estadisticas:consolidadas"}
+        destinos = {Rol.AGRONOMO: "estadisticas:produccion", Rol.GERENTE: "estadisticas:consolidadas", Rol.VENDEDOR: "comercial:estadisticas"}  # UI-13: el Vendedor suma la suya
         for rol in (Rol.AGRONOMO, Rol.GERENTE, Rol.VENDEDOR, Rol.CONTADOR, Rol.CAPATAZ, Rol.TECNICO):
             with self.subTest(rol=rol):
-                entradas = [e for e in menu_de(rol) if e[0] == "Estadísticas"]
+                entradas = [e for e in entradas_de(rol) if e[0] == "Estadísticas"]
                 self.assertEqual(entradas, [("Estadísticas", destinos[rol], "chart")] if rol in destinos else [])
 
     def test_regla_menu_se_ve_en_el_marco_del_agronomo(self):

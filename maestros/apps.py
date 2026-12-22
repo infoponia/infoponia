@@ -3,7 +3,7 @@ from django.apps import AppConfig
 
 class MaestrosConfig(AppConfig):
     """Registra la app `maestros`. En ``ready()`` agrega «Producción» (la lista de invernaderos, MAE-01) al menú del
-    Gerente y del Agrónomo, cada uno con su alcance (regla 1 de PROD-CNS-INV), después de «Panel de control»: ``core`` no
+    Gerente y del Agrónomo, cada uno con su alcance (regla 1 de PROD-CNS-INV), después de «Inicio»: ``core`` no
     puede importar `maestros`, así que la entrada se registra en su punto de extensión (``core.menu.registrar_entrada``).
     `maestros` tiene sus propios puntos de extensión en ``maestros/extensiones.py``."""
 
@@ -41,16 +41,8 @@ class MaestrosConfig(AppConfig):
         # conocer a ``maestros`` (regla A1 de D-37).
         extensiones.registrar_identidad_de_la_organizacion(perfil.identidad)
 
-        registrar_entrada(
-            ("Producción", "maestros:invernaderos", "leaf"),
-            (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO),
-            despues_de="Panel de control",
-        )
-        # MAE-02c (CU-46): «Alertas», del Gerente y del Agrónomo, después de «Producción». ``registrar_entrada`` no repite una
-        # entrada ya registrada (``ready()`` puede correr más de una vez). Sin contador: el menú de ``core`` no los admite y el
-        # punto rojo de la campana ya avisa de las no leídas.
-        registrar_entrada(
-            ("Alertas", "alertas:lista", "bell"), (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO), despues_de="Producción"
-        )
-        # MAE-04: «Configuración» (parámetros operativos y perfil de la organización), solo del Gerente, al final del menú.
-        registrar_entrada(("Configuración", "configuracion:pantalla", "gear"), (Usuario.Rol.GERENTE,), despues_de="Auditoría")
+        registrar_entrada(("Producción", "maestros:invernaderos", "leaf"), (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO))
+        # UI-13 (D-01-ui punto 6): «Alertas» salió del menú; la pantalla `/alertas/` sigue, con los mismos permisos, y se llega desde la campana
+        # («Ver todas las alertas») y desde «Pendientes» del Inicio.
+        # MAE-04: «Configuración» (parámetros operativos y perfil de la organización), solo del Gerente.
+        registrar_entrada(("Configuración", "configuracion:pantalla", "gear"), (Usuario.Rol.GERENTE,))

@@ -71,12 +71,7 @@ class ProduccionConfig(AppConfig):
         # PRD-03: la pestaña «Bitácora» de la ficha del invernadero (el Agrónomo a cargo y el Gerente; el Capataz no la ve).
         if not any(clave == "bitacora" for clave, _, _ in extensiones_de_maestros._PESTANAS):
             extensiones_de_maestros.registrar_pestana_de_invernadero("bitacora", "Bitácora", registrantes.pestana_de_bitacora)
-        # PRD-03: «Bitácora» en el menú del Gerente (solo consulta), después de «Producción». El Agrónomo entra desde «Producción»; el Capataz, desde su bandeja
-        # (no tiene menú lateral, D-25). `registrar_entrada` no repite una entrada ya registrada.
-        from core.menu import registrar_entrada
-        from core.models import Usuario
-
-        registrar_entrada(("Bitácora", "produccion:bitacora", "clock"), (Usuario.Rol.GERENTE,), despues_de="Producción")
+        # UI-13 (D-01-ui punto 6): «Bitácora» salió del menú del Gerente; se llega por el botón «Bitácora» de Producción (D-112) hasta que sea pestaña (UI-17d).
 
         # `maestros.alertas`: los dos tipos de alerta de la merma (PRD-02; docs/api/produccion.md, sección 3). Nombres y severidades
         # del prototipo (decisión del estudiante, 22/11/2026). Registrar dos veces la misma definición no hace nada.

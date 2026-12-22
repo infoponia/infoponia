@@ -10,7 +10,7 @@ from django.apps import apps
 from django.test import TestCase
 from django.urls import reverse
 
-from core.menu import menu_de
+from core.menu import entradas_de
 from core.models import RegistroAuditoria, Usuario
 from core.tests.fabricas import crear_administrador, crear_capataz, crear_gerente
 from iot.models import Accion, TipoActuador
@@ -118,22 +118,22 @@ class MenuIotVistaTests(TiposVistasBase):
         """«IoT» va inmediatamente después de «Producción» (como en ``MODS`` del prototipo) para el Gerente y el Agrónomo."""
         for rol in (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO):
             with self.subTest(rol=rol):
-                textos = [texto for texto, _, _ in menu_de(rol)]
+                textos = [texto for texto, _, _ in entradas_de(rol)]
                 self.assertEqual(textos.index("IoT"), textos.index("Producción") + 1)
-        self.assertIn(("IoT", "iot:inicio", "activity"), menu_de(Usuario.Rol.GERENTE))
+        self.assertIn(("IoT", "iot:inicio", "activity"), entradas_de(Usuario.Rol.GERENTE))
 
     def test_los_demas_roles_no_ven_la_entrada(self):
         """El menú muestra solo lo que la cuenta puede abrir (D-25 y D-30)."""
         for rol in (Usuario.Rol.VENDEDOR, Usuario.Rol.CAPATAZ, Usuario.Rol.TECNICO, Usuario.Rol.TRANSPORTISTA):
             with self.subTest(rol=rol):
-                self.assertNotIn("IoT", [texto for texto, _, _ in menu_de(rol)])
+                self.assertNotIn("IoT", [texto for texto, _, _ in entradas_de(rol)])
 
     def test_registrar_dos_veces_no_la_duplica(self):
         """``ready()`` puede correr más de una vez: la entrada «IoT» no se repite en el menú de ningún rol."""
         apps.get_app_config("iot").ready()
         for rol in (Usuario.Rol.GERENTE, Usuario.Rol.AGRONOMO):
             with self.subTest(rol=rol):
-                self.assertEqual([texto for texto, _, _ in menu_de(rol)].count("IoT"), 1)
+                self.assertEqual([texto for texto, _, _ in entradas_de(rol)].count("IoT"), 1)
 
     def test_la_pagina_muestra_la_entrada_activa_en_el_menu(self):
         """La entrada «IoT» del menú lateral se marca activa dentro de las pantallas del módulo."""
