@@ -1,5 +1,5 @@
-{% load iconos cuentas %}{% comment %}Ventana de confirmación de restablecer, reactivar y dar de baja (modalHtml 'reset', 'react' y
-'baja' del prototipo). Recibe «cuenta», «accion» ("restablecer", "reactivar" o "baja") y, si el servicio
+{% extends "core/componentes/ventana.html" %}{% load iconos cuentas %}{% comment %}Ventana de confirmación de restablecer, reactivar y dar de baja (modalHtml 'reset', 'react' y
+'baja' del prototipo). Recibe «cuenta», «accion» ("restablecer", "reactivar", "quitar_foto" o "baja") y, si el servicio
 rechazó la operación, «error». La operación se hace con un POST a la misma URL; abrir la ventana (GET) no
 cambia nada. Los textos del prototipo sobre las cuentas vinculadas (SEG-11 y regla 2 de USR-BAJ-USR) se muestran solo
 si la cuenta tiene un grupo: decir que «sale de su grupo» de una cuenta que no tiene uno sería falso.
@@ -10,45 +10,32 @@ esperando hasta el alta de otro Gerente (postcondición c): es un texto, no una 
 Con «titular_activo» (reactivar un Gerente o un Contador con otro activo, regla 5, D-30 y D-85 punto 2) la ventana no ofrece
 confirmar: muestra el motivo, con «Ver a <nombre>» y «Cerrar».
 Con «impedimentos» (baja; precondición d de USR-BAJ-USR, MAE-05, D-55: el Transportista en ruta, que registra `comercial` en
-core.extensiones) la ventana los lista todos, cada uno con cómo resolverlo, y no ofrece confirmar: solo «Entendido» (D-30).{% endcomment %}
-<div class="ov" data-ventana>
-  {% if accion == "reactivar" and titular_activo %}
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ventana-titulo">
-    <h2 id="ventana-titulo">No se puede reactivar la cuenta</h2>
+core.extensiones) la ventana los lista todos, cada uno con cómo resolverlo, y no ofrece confirmar: solo «Entendido» (D-30).
+UI-15: extiende la ventana común (core/componentes/ventana.html). «Cancelar» y «Cerrar» son botones secundarios con el foco inicial; la acción final es
+crítica (btn-danger) solo si es destructiva (baja y quitar foto) y principal en los demás casos (restablecer y reactivar).{% endcomment %}
+{% block tamano %}simple{% endblock %}
+{% block titulo %}{% if accion == "reactivar" and titular_activo %}No se puede reactivar la cuenta{% elif accion == "baja" and impedimentos %}No se puede dar de baja esta cuenta{% elif accion == "restablecer" %}¿Restablecer el acceso?{% elif accion == "quitar_foto" %}¿Quitar la foto de perfil?{% elif accion == "reactivar" %}¿Reactivar la cuenta?{% else %}¿Dar de baja esta cuenta?{% endif %}{% endblock %}
+{% block cuerpo %}
+    {% if accion == "reactivar" and titular_activo %}
     <p>La cuenta de {{ cuenta.get_full_name }} ({{ cuenta|rol_visible }}) no se puede reactivar: ya hay un {{ cuenta|rol_visible }} activo, <b>{{ titular_activo.get_full_name }}</b>. Solo puede haber uno a la vez. Para reactivar esta cuenta, primero dá de baja al actual desde su ficha.</p>
-    <div class="acts">
-      <a class="btn btn-primary" href="{% url 'core:usuario' titular_activo.pk %}">Ver a {{ titular_activo.get_full_name }}</a>
-      <a class="btn btn-ghost" href="{% url 'core:usuario' cuenta.pk %}" data-cerrar-ventana data-foco-inicial>Cerrar</a>
-    </div>
-  </div>
-  {% else %}
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ventana-titulo">
-    {% if accion == "baja" and impedimentos %}
-    <h2 id="ventana-titulo">No se puede dar de baja esta cuenta</h2>
+    {% elif accion == "baja" and impedimentos %}
     <p>Primero hay que resolver:</p>
-    <div class="alert alert-danger" role="alert" style="margin-bottom:6px">{% icono "x" 16 %}<div>
-      <ul style="margin:0;padding-left:18px">{% for impedimento in impedimentos %}<li>{{ impedimento.texto }} {{ impedimento.como_resolver }}</li>{% endfor %}</ul>
+    <div class="alert alert-danger" role="alert">{% icono "x" 16 %}<div>
+      <ul>{% for impedimento in impedimentos %}<li>{{ impedimento.texto }} {{ impedimento.como_resolver }}</li>{% endfor %}</ul>
     </div></div>
-    <div class="acts">
-      <a class="btn btn-primary" href="{% url 'core:usuario' cuenta.pk %}" data-cerrar-ventana data-foco-inicial>Entendido</a>
-    </div>
     {% else %}
     {% if accion == "restablecer" %}
-    <h2 id="ventana-titulo">¿Restablecer el acceso?</h2>
     <p>Se restablece el acceso de {{ cuenta.get_full_name }} ({{ cuenta|rol_visible }}): su contraseña actual deja de servir y se cierran sus sesiones abiertas{% if cuenta.grupo_id %}. La cuenta <b>sale de su grupo</b> de cuentas vinculadas{% endif %}.</p>
     {% elif accion == "quitar_foto" %}
-    <h2 id="ventana-titulo">¿Quitar la foto de perfil?</h2>
     <p>Se quita la foto de {{ cuenta.get_full_name }} ({{ cuenta|rol_visible }}) y el archivo se borra. {{ cuenta.first_name }} puede cargar otra desde Mi perfil; quien gestiona la cuenta no puede cambiarla.</p>
     {% elif accion == "reactivar" %}
-    <h2 id="ventana-titulo">¿Reactivar la cuenta?</h2>
     <p>La cuenta de {{ cuenta.get_full_name }} ({{ cuenta|rol_visible }}) vuelve a estar activa y se restablece su acceso{% if cuenta.grupo_id %}. La cuenta <b>sale de su grupo</b> de cuentas vinculadas{% endif %}.</p>
     {% else %}
-    <h2 id="ventana-titulo">¿Dar de baja esta cuenta?</h2>
     <p>{{ cuenta.get_full_name }} ({{ cuenta|rol_visible }}) no va a poder iniciar sesión y se cierran sus sesiones abiertas. Su historial se conserva{% if cuenta.grupo_id %} y sus cuentas vinculadas no cambian{% endif %}. Podés reactivarla más adelante.</p>
     {% if cuenta.pk == user.pk %}<p><b>Es tu propia cuenta:</b> se cierra tu sesión y salís del Sistema.</p>{% endif %}
     {% if asignaciones %}
-    <p style="margin-bottom:4px"><b>Lo que tiene asignado</b></p>
-    <ul style="margin:0 0 10px 18px">
+    <p><b>Lo que tiene asignado</b></p>
+    <ul>
       {% for asignacion in asignaciones %}<li><b>{{ asignacion.texto }}.</b> {{ asignacion.que_pasa }}</li>{% endfor %}
     </ul>
     {% endif %}
@@ -60,24 +47,12 @@ core.extensiones) la ventana los lista todos, cada uno con cómo resolverlo, y n
     {% endif %}
     {% endif %}
     {% endif %}
-    {% if error %}<div class="alert alert-danger" role="alert" style="margin-bottom:6px">{% icono "x" 16 %}<div>{{ error }}</div></div>{% endif %}
-    <form method="post" action="{% if accion == 'restablecer' %}{% url 'core:usuario_restablecer' cuenta.pk %}{% elif accion == 'reactivar' %}{% url 'core:usuario_reactivar' cuenta.pk %}{% elif accion == 'quitar_foto' %}{% url 'core:usuario_quitar_foto' cuenta.pk %}{% else %}{% url 'core:usuario_baja' cuenta.pk %}{% endif %}">
+    {% if error %}<div class="alert alert-danger" role="alert">{% icono "x" 16 %}<div>{{ error }}</div></div>{% endif %}
+    <form id="formulario-confirmar" method="post" action="{% if accion == 'restablecer' %}{% url 'core:usuario_restablecer' cuenta.pk %}{% elif accion == 'reactivar' %}{% url 'core:usuario_reactivar' cuenta.pk %}{% elif accion == 'quitar_foto' %}{% url 'core:usuario_quitar_foto' cuenta.pk %}{% else %}{% url 'core:usuario_baja' cuenta.pk %}{% endif %}">
       {% csrf_token %}
       {% if accion == "restablecer" or accion == "reactivar" %}{% include "core/usuarios/_forma_de_acceso.html" %}{% endif %}
-      <div class="acts">
-        <a class="btn btn-primary" href="{% url 'core:usuario' cuenta.pk %}" data-cerrar-ventana data-foco-inicial>Cancelar</a>
-        {% if accion == "baja" %}
-        <button class="btn btn-danger" type="submit" data-enviando="Dando de baja…">Dar de baja</button>
-        {% elif accion == "quitar_foto" %}
-        <button class="btn btn-danger" type="submit" data-enviando="Quitando…">Quitar foto</button>
-        {% elif accion == "reactivar" %}
-        <button class="btn btn-ghost" type="submit" data-enviando="Reactivando…">Reactivar</button>
-        {% else %}
-        <button class="btn btn-ghost" type="submit" data-enviando="Restableciendo…">Restablecer</button>
-        {% endif %}
-      </div>
     </form>
     {% endif %}
-  </div>
-  {% endif %}
-</div>
+{% endblock %}
+{% block volver %}{% if accion == "baja" and impedimentos %}{% else %}<a class="btn btn-ghost" href="{% url 'core:usuario' cuenta.pk %}" data-cerrar-ventana data-foco-inicial>{% if accion == "reactivar" and titular_activo %}Cerrar{% else %}Cancelar{% endif %}</a>{% endif %}{% endblock %}
+{% block acciones %}{% if accion == "reactivar" and titular_activo %}<a class="btn btn-primary" href="{% url 'core:usuario' titular_activo.pk %}">Ver a {{ titular_activo.get_full_name }}</a>{% elif accion == "baja" and impedimentos %}<a class="btn btn-primary" href="{% url 'core:usuario' cuenta.pk %}" data-cerrar-ventana data-foco-inicial>Entendido</a>{% elif accion == "baja" %}<button class="btn btn-danger" type="submit" form="formulario-confirmar" data-enviando="Dando de baja…">Dar de baja</button>{% elif accion == "quitar_foto" %}<button class="btn btn-danger" type="submit" form="formulario-confirmar" data-enviando="Quitando…">Quitar foto</button>{% elif accion == "reactivar" %}<button class="btn btn-primary" type="submit" form="formulario-confirmar" data-enviando="Reactivando…">Reactivar</button>{% else %}<button class="btn btn-primary" type="submit" form="formulario-confirmar" data-enviando="Restableciendo…">Restablecer</button>{% endif %}{% endblock %}

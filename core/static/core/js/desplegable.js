@@ -1,4 +1,4 @@
-// Desplegable propio y accesible con teclado (D-24): reemplaza cada <select data-desplegable> por un
+// Desplegable propio y accesible con teclado (D-24; UI-15: segunda línea con ``data-detalle``): reemplaza cada <select data-desplegable> por un
 // botón con una lista, siguiendo el patrón «select-only combobox» de WAI-ARIA. El <select> nativo sigue
 // dentro del formulario, oculto y sincronizado: el envío del formulario y los eventos «change» (por
 // ejemplo, los filtros de HTMX) funcionan igual. Sin JavaScript no se ejecuta nada y se ve el <select>
@@ -64,12 +64,27 @@
     }
 
     var opciones = [];
+    var hayDetalles = false;
     Array.prototype.forEach.call(select.options, function (opcion, i) {
       var li = document.createElement("li");
       li.className = "dd-opcion";
       li.id = base + "-opcion-" + i;
       li.setAttribute("role", "option");
-      li.textContent = opcion.textContent;
+      // Con ``data-detalle`` (UI-15, ficha Selector) la opción va en dos renglones: el texto en negrita y, debajo, el detalle. Sin él, es solo el texto.
+      var detalleDeLaOpcion = opcion.getAttribute("data-detalle");
+      if (detalleDeLaOpcion) {
+        var nombreDeLaOpcion = document.createElement("b");
+        nombreDeLaOpcion.className = "dd-nombre";
+        nombreDeLaOpcion.textContent = opcion.textContent;
+        var detalle = document.createElement("span");
+        detalle.className = "det";
+        detalle.textContent = detalleDeLaOpcion;
+        li.appendChild(nombreDeLaOpcion);
+        li.appendChild(detalle);
+        hayDetalles = true;
+      } else {
+        li.textContent = opcion.textContent;
+      }
       li.addEventListener("mousedown", function (e) {
         e.preventDefault(); // el foco se queda en el botón
       });
@@ -90,6 +105,16 @@
     select.tabIndex = -1;
     select.setAttribute("aria-hidden", "true");
 
+    // El detalle de la opción elegida va debajo del control, como ayuda (ficha Selector): un elemento nuevo, que solo se crea si alguna opción trae ``data-detalle``.
+    var ayuda = null;
+    if (hayDetalles) {
+      ayuda = document.createElement("div");
+      ayuda.className = "hint dd-ayuda";
+      ayuda.id = base + "-ayuda";
+      ayuda.hidden = true;
+      contenedor.insertAdjacentElement("afterend", ayuda);
+    }
+
     var activo = select.selectedIndex;
     var buffer = "";
     var temporizador = null;
@@ -98,6 +123,13 @@
       var elegido = select.selectedIndex;
       texto.textContent = elegido >= 0 ? select.options[elegido].textContent : "";
       boton.classList.toggle("dd-vacio", elegido >= 0 && select.options[elegido].value === "");
+      if (ayuda) {
+        var detalleElegido = elegido >= 0 ? select.options[elegido].getAttribute("data-detalle") : "";
+        ayuda.textContent = detalleElegido || "";
+        ayuda.hidden = !detalleElegido;
+        if (detalleElegido) boton.setAttribute("aria-describedby", ayuda.id);
+        else boton.removeAttribute("aria-describedby");
+      }
       opciones.forEach(function (li, i) {
         li.setAttribute("aria-selected", i === elegido ? "true" : "false");
         li.classList.toggle("dd-activa", i === activo && !lista.hidden);

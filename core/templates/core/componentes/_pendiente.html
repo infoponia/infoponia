@@ -1,0 +1,7 @@
+{% comment %}Pendiente (UI-15, ficha Pendiente): una tarjeta de la zona «Pendientes» del Inicio, una por tipo de pendiente. Recibe «cantidad», «singular» y «plural» (el texto sale de la cantidad: «1 alerta crítica», «2 alertas críticas»,
+sin reglas automáticas de plural), «detalle» (solo el más urgente, unos 40 caracteres, «La más antigua: OC-0007, hace 3 días»), «gravedad» (`critico`, `plazo` o `espera`), «url» (a dónde lleva «Revisar») y
+«nombre_accesible» (lo que lee el lector de pantalla después de «Revisar: », «Nivel de la solución bajo»). Todas dicen «Revisar»: la misma acción, el mismo verbo.{% endcomment %}<div class="pendiente {% if gravedad == 'critico' %}critico{% elif gravedad == 'plazo' %}plazo{% else %}espera{% endif %}">
+  <span class="cant">{{ cantidad }}</span>
+  <span class="txt"><b>{% if cantidad == 1 %}{{ singular }}{% else %}{{ plural }}{% endif %}</b>{% if detalle %}<span class="hint">{{ detalle }}</span>{% endif %}</span>
+  <a class="btn btn-ghost btn-sm" href="{{ url }}" aria-label="Revisar: {{ nombre_accesible|default:singular }}">Revisar</a>
+</div>

@@ -460,7 +460,7 @@ button.kpi:hover{border-color:var(--borde-control)}
 .sec.hl .sec-num{background:var(--superficie-interna);color:var(--estado-atencion)}
 .sec-h{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;line-height:1.2;margin-bottom:18px}
 .sec.off .sec-h{margin-bottom:0}
-.sec-num{width:32px;height:32px;border-radius:50%;background:var(--org-principal-suave);color:var(--org-principal);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-num{width:32px;height:32px;border-radius:50%;background:var(--org-principal);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sec.off .sec-num{background:var(--estado-neutro-fondo);color:var(--texto-secundario)}
 /* .footbar es la barra de botones fija de los formularios (51 plantillas), no el pie de página (ficha Pie). */
 .footbar{position:sticky;bottom:0;background:var(--fondo-pagina);border-top:1px solid var(--borde);padding:var(--espacio-4) 0 18px;margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;z-index:5}
@@ -768,15 +768,21 @@ a.pop-act:focus-visible,.pop-act:focus-visible{outline:3px solid var(--org-princ
 /* ---- avisos breves (D-29): los crea infoponia.js. Acá solo pasan a tokens; la cruz de 44 px y el error que no se va solo son de UI-15 ---- */
 .avisos{position:fixed;top:calc(var(--header-height) + 10px);right:16px;z-index:300;display:flex;flex-direction:column;gap:8px;width:380px;max-width:calc(100vw - 24px);pointer-events:none}
 .shell.field .avisos{right:max(12px,calc(50% - 203px))}
-.toast{--color-aviso:var(--estado-correcto);position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:10px;background:var(--superficie);color:var(--texto);border:1px solid var(--borde);border-left:4px solid var(--color-aviso);border-radius:6px;padding:11px 8px 14px 12px;font-size:14px;text-align:left;box-shadow:var(--sombra-desplegable);pointer-events:auto;animation:avisoEntra .25s ease-out}
+.toast{--color-aviso:var(--estado-correcto);position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:10px;background:var(--superficie);color:var(--texto);border:1px solid var(--borde);border-left:5px solid var(--color-aviso);border-radius:var(--radio-control);padding:12px 8px 14px 14px;font-size:16px;text-align:left;box-shadow:var(--sombra-desplegable);pointer-events:auto;animation:avisoEntra .25s ease-out}
 .toast-error{--color-aviso:var(--estado-critico)}
 .toast-saliendo{animation:avisoSale .2s ease-in forwards}
 .toast-icono{flex-shrink:0;display:flex;margin-top:2px;color:var(--color-aviso)}
-.toast-texto{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:3px;line-height:1.4}
-.toast-cerrar{flex-shrink:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:4px;color:var(--texto-secundario)}
+.toast-texto{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:1px;line-height:1.4}
+.toast-texto b{font-weight:700}
+/* La cruz mide 44 × 44 (D-01-ui, punto 9); el margen negativo evita que agrande la tarjeta. */
+.toast-cerrar{flex-shrink:0;width:var(--alto-toque-minimo);height:var(--alto-toque-minimo);margin:-10px 0 -10px 0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radio-pildora);color:var(--estado-neutro)}
 .toast-cerrar:hover{background:var(--estado-neutro-fondo);color:var(--texto)}
 .toast-cerrar:focus-visible{outline:3px solid var(--org-principal);outline-offset:1px}
 .toast-barra{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--color-aviso);transform-origin:left center;animation:avisoBarra var(--duracion-aviso,10s) linear forwards}
+/* El de error no se va solo (D-01-ui, punto 9): sin barra ni temporizador. infoponia.js ya no la crea; esta regla es el respaldo. El de éxito se detiene al pasar el
+   puntero o al tomar el foco (infoponia.js pone .toast-pausado). */
+.toast-error .toast-barra{display:none}
+.toast-pausado .toast-barra{animation-play-state:paused}
 @keyframes avisoEntra{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
 @keyframes avisoSale{from{opacity:1;transform:none}to{opacity:0;transform:translateX(32px)}}
 @keyframes avisoBarra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -937,3 +943,158 @@ aside.side .nav-item.active svg{stroke-width:2.6}
 .cabecera-campo .conexion svg{stroke-width:2.6}
 /* Pie de campo (ficha Pie, en una columna). */
 .shell.field > footer.bot{flex-direction:column;align-items:flex-start;gap:4px;padding:12px 16px}
+
+/* ======== UI-15 · Componentes comunes (D-01-ui, puntos 7 a 10; fichas de docs/diseno/componentes/). Cada regla nueva cuelga de una clase nueva
+   (.ventana, .barra-filtros, .datos-ficha, .estado-vacio, .lista-celular, .pendiente) o de :has() sobre el marcado nuevo, para que las pantallas de hoy no cambien
+   hasta que UI-16 y UI-17 las pasen a cada pieza. ======== */
+
+/* ---- Ventana (ficha Ventana; plantilla core/componentes/ventana.html): título, cuerpo y pie con borde superior. «Volver» a la izquierda y la acción a la
+   derecha. En menos de 760 px, a pantalla entera con los botones fijos abajo. ---- */
+.modal.ventana{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.ventana-simple{max-width:480px}
+.ventana-consecuencias{max-width:var(--ancho-ventana)}
+.ventana > h2{padding:22px 26px 0;margin-bottom:0;font-size:24px;font-weight:800}
+.ventana .ventana-sub{padding:6px 26px 0;margin:0;color:var(--texto-secundario)}
+.ventana .cuerpo{padding:16px 26px 4px;display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;flex:1 1 auto}
+.ventana .cuerpo > p,.ventana .cuerpo > .alert,.ventana .cuerpo > form{margin:0}
+.ventana .cuerpo ul{margin:0 0 0 18px;padding-left:2px}
+.ventana .cuerpo .alert ul{margin:0 0 0 18px}
+.ventana details{background:var(--fondo-pagina);border-radius:var(--radio-control);padding:10px 14px}
+.ventana summary{font-weight:700;cursor:pointer}
+.ventana .acts{margin-top:14px;padding:18px 26px 22px;border-top:1px solid var(--borde);display:flex;gap:var(--espacio-3);align-items:center;justify-content:space-between;flex:0 0 auto}
+.ventana .acts-izq,.ventana .acts-der{display:flex;gap:var(--espacio-3);align-items:center;flex-wrap:wrap}
+.ventana .acts-der{justify-content:flex-end;margin-left:auto}
+@media(max-width:760px){
+  .ov:has(> .ventana){padding:0;align-items:stretch}
+  .modal.ventana{max-width:none;height:100%;max-height:none;border-radius:0}
+  .ventana .acts{margin-top:0;padding:14px var(--espacio-4);position:sticky;bottom:0;background:var(--superficie)}
+  .ventana .acts .btn{flex:1 1 auto}
+}
+
+/* ---- Aviso (ficha Aviso; core/componentes/_aviso.html): el de información y el de correcto toman la primera frase en su color; el de atención y el crítico ya lo hacen arriba. ---- */
+.alert-info svg,.alert-info b{color:var(--estado-neutro)}
+/* ---- Qué va a pasar (ficha QueVaAPasar) ---- */
+.que-pasa{display:flex;flex-direction:column;gap:6px}
+.que-pasa h2,.que-pasa h3,.que-pasa h4{font-size:20px;font-weight:700;line-height:1.3}
+.que-pasa ul{list-style:disc;margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+/* ---- Estado vacío (ficha EstadoVacio): sin el borde punteado del .empty viejo (que sigue hasta UI-17); la gota en el color 1 suave es la única decoración ---- */
+.empty.estado-vacio{border:0;background:none;gap:8px;padding:32px 24px;color:var(--texto)}
+.estado-vacio .forma{width:56px;height:56px;border-radius:50% 50% 50% 8px;background:var(--org-principal-suave);color:var(--org-principal);display:flex;align-items:center;justify-content:center}
+.estado-vacio .forma svg{color:var(--org-principal)}
+.estado-vacio h2,.estado-vacio h3,.estado-vacio h4{font-size:20px;font-weight:700;line-height:1.3;text-wrap:balance}
+.estado-vacio p{margin:0;color:var(--texto-secundario);max-width:52ch}
+/* ---- Foco de lo que se lleva a la vista (D-109, punto 9): el resumen o el primer error reciben el foco por programa (tabindex="-1"), pero no son controles: sin anillo.
+   Los controles (enlaces, botones, campos) conservan el suyo. ---- */
+[data-llevar-vista]:not(a,button,input,select,textarea,summary):focus,[data-llevar-vista]:not(a,button,input,select,textarea,summary):focus-visible{outline:none}
+
+/* ---- Paginación (ficha BarraFiltros; core/_paginacion.html). «.pager .pag» pesa más que la regla vieja `.pager a,.pager span` de comercial.css. ---- */
+.pager.paginacion{justify-content:space-between;gap:var(--espacio-3);font-size:16px}
+.paginacion .pag-fila{display:flex;align-items:center;gap:var(--espacio-2)}
+.paginacion .pag-numeros{display:inline-flex;align-items:center;gap:var(--espacio-1)}
+.pager .pag{display:inline-flex;align-items:center;justify-content:center;min-width:var(--alto-toque-minimo);height:var(--alto-toque-minimo);padding:0 10px;border:0;border-radius:var(--radio-pildora);background:transparent;font-weight:700;color:var(--texto);text-decoration:none}
+.pager a.pag:hover{background:var(--estado-neutro-fondo);color:var(--texto)}
+.pager .pag[aria-current="page"]{background:var(--org-principal);color:#fff}
+.pager .pag-inactiva{color:var(--texto-secundario)}
+.pager .pag-puntos{padding:0 4px;color:var(--texto-secundario)}
+.paginacion .pag-celular{display:none;padding:0 6px}
+@media(max-width:760px){
+  .pager.paginacion{flex-direction:column;align-items:stretch}
+  .paginacion .pag-fila{justify-content:space-between}
+  .paginacion .pag-numeros{display:none}
+  .paginacion .pag-celular{display:inline}
+}
+
+/* ---- Barra de filtros y «Más filtros» (ficha BarraFiltros): una sola fila que no pasa a dos renglones; la búsqueda ocupa el resto. Solo con .barra-filtros, que es la clase nueva. ---- */
+.barra-filtros{display:flex;gap:var(--espacio-2);align-items:center;flex-wrap:nowrap;margin-bottom:var(--espacio-4)}
+.barra-filtros > .buscar{flex:1 1 auto;min-width:0}
+.barra-filtros > .filtro,.barra-filtros > .mas-filtros{flex:0 0 auto}
+.filtro{display:inline-flex;align-items:center;gap:8px;min-height:var(--alto-control);padding:0 12px;border:1.5px solid var(--borde-control);border-radius:var(--radio-control);background:var(--superficie-interna);color:var(--texto);white-space:nowrap;cursor:pointer;list-style:none}
+.filtro::-webkit-details-marker{display:none}
+.filtro .n{min-width:22px;height:22px;border-radius:11px;background:var(--org-principal);color:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.mas-filtros{position:relative}
+.mas-filtros-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(360px,calc(100vw - 32px));display:grid;gap:var(--espacio-3);padding:var(--espacio-4);background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio-hoja);box-shadow:var(--sombra-desplegable)}
+.solo-celular-inline{display:none}
+@media(max-width:760px){
+  .barra-filtros{flex-wrap:wrap}
+  .barra-filtros > .buscar{flex:1 1 100%}
+  .solo-escritorio-inline{display:none}
+  .solo-celular-inline{display:inline}
+  .mas-filtros-panel{position:static;width:auto;margin-top:var(--espacio-2)}
+}
+
+/* ---- Pestañas (ficha Pestanas): el separador entre lo del día y la configuración; en el celular la franja se desplaza de costado (ya tiene overflow-x:auto) y nunca pasa a dos renglones ---- */
+.tabs .sep{width:1px;height:24px;margin:0 6px;background:var(--borde);flex-shrink:0;align-self:center}
+
+/* ---- Lista del celular (ficha ListaCelular): solo en menos de 760 px; la tabla lleva .solo-escritorio. La tarjeta entera es el enlace; el nombre pasa de renglón, nunca se corta. ---- */
+.lista-celular{display:none}
+.tarjeta-lista{display:flex;flex-direction:column;gap:6px;padding:14px 16px;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);color:inherit;text-decoration:none}
+.tarjeta-lista:hover{border-color:var(--borde-control)}
+.tarjeta-lista .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tarjeta-lista .l1 .mono{font-size:16px}
+.tarjeta-lista .nombre{font-size:16px;overflow-wrap:anywhere}
+.tarjeta-lista .l3{display:flex;justify-content:space-between;gap:8px;color:var(--texto-secundario)}
+.tarjeta-lista .l3 b{color:var(--texto);font-family:var(--font-cifras);font-weight:500;white-space:nowrap}
+@media(max-width:760px){
+  .lista-celular{display:flex;flex-direction:column;gap:10px}
+  .solo-escritorio{display:none}
+}
+
+/* ---- Opciones (ficha Opciones; core/componentes/_opciones.html): radios con el aspecto del componente. Funcionan sin JavaScript y se envían con el formulario. La elegida no depende solo del color: cambia el grosor del borde y del texto. ---- */
+.opciones-campo{border:0;min-width:0}
+.opciones-campo legend{padding:0;margin-bottom:6px;font-size:16px;font-weight:700}
+.opciones{display:flex;gap:var(--espacio-2)}
+.opciones label{position:relative;flex:1;display:flex}
+.opciones input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opciones label > span{flex:1;display:flex;align-items:center;justify-content:center;min-height:var(--alto-control);padding:0 12px;border:1.5px solid var(--borde-control);border-radius:var(--radio-control);background:var(--superficie-interna);color:var(--texto);text-align:center;line-height:1.3}
+.opciones input:checked + span{border:2px solid var(--org-principal);background:var(--org-principal-suave);font-weight:700}
+.opciones input:focus-visible + span{outline:3px solid var(--org-principal);outline-offset:2px}
+.opciones input[aria-invalid="true"] + span{border-color:var(--estado-critico)}
+
+/* ---- Selector (ficha Selector; desplegable.js): el texto de un nombre largo pasa de renglón y el control crece, nunca se corta; las opciones con ``data-detalle`` van en dos renglones y el detalle de la elegida, como ayuda debajo. ---- */
+.dd-texto{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.3}
+.dd-opcion .dd-nombre{display:block;font-weight:700;overflow-wrap:anywhere}
+.dd-opcion .det{display:block;font-size:14px;color:var(--texto-secundario);font-weight:400;overflow-wrap:anywhere}
+.dd-ayuda{margin-top:var(--espacio-1)}
+
+/* ---- Resumen lateral (ficha ResumenLateral; core/static/core/js/resumen.js): solo en los formularios que lo piden con ``aside.recap`` dentro de ``.with-aside``; el ``.recap`` de las tarjetas de hoy y ``.cv-resumen`` de comercial no cambian.
+   Columna de 300 px; fijo al desplazar con el mismo ``top`` que ``.with-aside > aside`` (UI-13); en el celular baja debajo del formulario con la acción al final. ---- */
+.with-aside:has(> aside.recap){grid-template-columns:minmax(0,1fr) var(--ancho-resumen)}
+aside.recap{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);min-width:0}
+aside.recap h2{font-size:20px;font-weight:700}
+aside.recap .fila{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--espacio-3)}
+aside.recap .fila > span{min-width:0;overflow-wrap:anywhere}
+aside.recap .fila b{white-space:nowrap;text-align:right}
+aside.recap .bloque{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--borde)}
+aside.recap .total{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+aside.recap .total b:first-child{align-self:flex-start}
+aside.recap .total .cifra-grande{font-size:24px}
+@media(max-width:1000px){
+  .with-aside:has(> aside.recap){grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---- Datos de ficha (ficha DatosFicha; _datos_ficha.html): tres columnas en escritorio y una en el celular, solo dentro de ``.datos-ficha`` (el ``.kv`` de hoy, en dos columnas, no cambia). El estado va arriba; la tercera línea de un dato (``.o``) dice de dónde sale. ---- */
+.datos-ficha{display:grid;gap:var(--espacio-5)}
+.datos-ficha .kv{grid-template-columns:repeat(3,minmax(0,1fr))}
+.datos-ficha .kv dt,.datos-ficha .kv dd{margin:0}
+.datos-ficha .kv .k{font-weight:400}
+.datos-ficha .kv .o{display:block;margin-top:2px;font-size:14px;color:var(--texto-secundario);overflow-wrap:anywhere}
+.estado-ficha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--espacio-2) var(--espacio-3)}
+.estado-ficha .k{font-size:20px;color:var(--texto-secundario)}
+.estado-ficha .frase{color:var(--texto-secundario);min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .datos-ficha .kv{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---- Pendiente (ficha Pendiente; _pendiente.html): la cantidad aparte y grande en un círculo; crítico con borde ``--estado-critico-borde`` y la cantidad en rojo; con plazo, en ámbar; en espera, neutro. ---- */
+.pendiente{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta)}
+.pendiente.critico{border:2px solid var(--estado-critico-borde)}
+.pendiente .cant{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;border-radius:50%;background:var(--fondo-pagina);font-family:var(--font-cifras);font-size:24px;font-weight:500;line-height:1}
+.pendiente.critico .cant{background:var(--estado-critico-fondo);color:var(--estado-critico)}
+.pendiente.plazo .cant{background:var(--estado-atencion-fondo);color:var(--estado-atencion)}
+.pendiente .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.pendiente .txt .hint{margin-top:0;overflow-wrap:anywhere}
+
+/* ---- Indicador (ficha Indicador; _indicador.html): la línea de contexto va en negrita, en crítico si pide atención, en correcto si mejora y en el color del texto si es neutra. Sin punto de color en el rótulo (``.k``): las reglas viejas ``.kpi.warn/.danger .k::before`` siguen para las pantallas de hoy hasta que UI-16 y UI-17 las pasen. ---- */
+.kpi.indicador .c{font-weight:700;color:var(--texto)}
+.kpi.indicador .c.atencion{color:var(--estado-critico)}
+.kpi.indicador .c.mejora{color:var(--estado-correcto)}

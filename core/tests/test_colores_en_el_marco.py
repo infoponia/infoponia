@@ -211,10 +211,11 @@ class HojaDeEstilosTests(TestCase):
         self.assertNotIn("--org-marca", _regla(css, ".logo.logo-imagen"))
 
     def test_regla_ui13_el_numero_de_paso_usa_el_color_1_y_su_version_suave(self):
-        """UI-13 (D-01-ui punto 4; antes D-110 punto 1, papel 3): ``.sec-num`` pasa al color 1: ``--org-principal`` sobre ``--org-principal-suave``."""
+        """UI-13 (D-01-ui punto 4; antes D-110 punto 1, papel 3): ``.sec-num`` pasa al color 1. UI-15 (ficha Seccion): el círculo es ``--org-principal`` con
+        texto blanco (antes ``--org-principal`` sobre ``--org-principal-suave``); el contraste del blanco sobre el color 1 ya lo exige el papel «principal»."""
         regla = _regla(_css(), ".sec-num")
-        self.assertIn("background:var(--org-principal-suave)", regla)
-        self.assertIn("color:var(--org-principal)", regla)
+        self.assertIn("background:var(--org-principal);", regla)
+        self.assertIn("color:#fff", regla)
         self.assertNotIn("acento", regla)
 
     def test_regla_ui13_el_punto_del_rotulo_de_los_indicadores_ya_no_usa_el_acento(self):

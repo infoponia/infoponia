@@ -1,0 +1,20 @@
+{
+  "_fuente": "UI-15, paso 6 (ficha ResumenLateral; D-01-ui, punto 8). Cada caso es una cantidad y un precio tal como se escriben en el formulario (coma decimal, punto de miles) y el subtotal que tiene que mostrar resumen.js: cantidad por precio, a 2 decimales con ROUND_HALF_UP (en negativos el medio se aleja del cero, D-92 punto 5), con «−» (U+2212) si es negativo. «subtotal» es null cuando una de las dos entradas no es un número válido: el resumen muestra «—». Las pruebas de core hacen el mismo cálculo en Python y lo comparan con estos casos y con los filtros «pesos» de contabilidad e inventario.",
+  "casos": [
+    {"nombre": "cero", "cantidad": "0", "precio": "1.200,00", "subtotal": "$ 0,00"},
+    {"nombre": "entero_por_entero", "cantidad": "20", "precio": "1.200", "subtotal": "$ 24.000,00"},
+    {"nombre": "decimales_con_coma", "cantidad": "2,5", "precio": "1.200,50", "subtotal": "$ 3.001,25"},
+    {"nombre": "miles_con_punto", "cantidad": "1.234,5", "precio": "2", "subtotal": "$ 2.469,00"},
+    {"nombre": "miles_en_los_dos", "cantidad": "12.345", "precio": "1.000", "subtotal": "$ 12.345.000,00"},
+    {"nombre": "justo_en_el_medio_sube", "cantidad": "0,5", "precio": "0,05", "subtotal": "$ 0,03"},
+    {"nombre": "justo_en_el_medio_otro", "cantidad": "0,5", "precio": "0,15", "subtotal": "$ 0,08"},
+    {"nombre": "un_paso_antes_del_medio", "cantidad": "0,5", "precio": "0,049", "subtotal": "$ 0,02"},
+    {"nombre": "negativo_justo_en_el_medio_se_aleja_del_cero", "cantidad": "-0,5", "precio": "0,05", "subtotal": "\u2212$ 0,03"},
+    {"nombre": "negativo_entero", "cantidad": "-3", "precio": "2,50", "subtotal": "\u2212$ 7,50"},
+    {"nombre": "precio_con_tres_decimales", "cantidad": "3", "precio": "0,333", "subtotal": "$ 1,00"},
+    {"nombre": "vacio", "cantidad": "", "precio": "1.200", "subtotal": null},
+    {"nombre": "texto", "cantidad": "veinte", "precio": "1.200", "subtotal": null},
+    {"nombre": "punto_mal_puesto", "cantidad": "1.2", "precio": "1.200", "subtotal": null},
+    {"nombre": "dos_comas", "cantidad": "1,2,3", "precio": "1.200", "subtotal": null}
+  ]
+}

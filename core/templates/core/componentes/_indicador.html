@@ -1,0 +1,7 @@
+{% comment %}Indicador (UI-15, ficha Indicador): una tarjeta del Panorama del Inicio con una cifra que se lee de un vistazo. Recibe «que_mide» (arriba, en secundario), «cifra» (en el medio), «contexto» (la línea de abajo, en negrita; dice
+de dónde sale la cifra: «de 6 a realizar», «que noviembre»; nunca un porcentaje sin su comparación), «tono» (`atencion`: pide atención, en crítico; `mejora`: en correcto; `neutro` o sin tono: en el color del texto) y «url» (opcional:
+con ella la tarjeta entera es el enlace). Sin punto de color: el color nunca va solo, lo acompaña el texto del contexto.{% endcomment %}{% if url %}<a class="kpi indicador" href="{{ url }}">{% else %}<div class="kpi indicador">{% endif %}
+  <span class="k">{{ que_mide }}</span>
+  <span class="v">{{ cifra }}</span>
+  <span class="c {% if tono == 'atencion' %}atencion{% elif tono == 'mejora' %}mejora{% else %}neutro{% endif %}">{{ contexto }}</span>
+{% if url %}</a>{% else %}</div>{% endif %}

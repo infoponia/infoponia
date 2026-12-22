@@ -33,7 +33,7 @@ de cosecha, faltante, transición y cancelación de orden.
 | UI-12 | Valores base, letras, logo y hoja de estilos nueva — **hecha el 21/12/2026** (a la espera de la revisión a mano) | verde | UI-11, lote 0 | mediana |
 | UI-13 | Marco de oficina: menú, barra superior, bloque del título, pie y colores de la organización — **hecha el 21/12/2026** (a la espera de la revisión a mano) | verde, amarillo y rojo (validación de colores) | UI-12 | grande |
 | UI-14 | Marco de campo, pantallas sin sesión y portales — **hecha el 21/12/2026** (a la espera de la revisión a mano) | verde y amarillo (punto de extensión del invernadero de la cuenta) | UI-13 | mediana |
-| UI-15 | Componentes comunes (parciales y JS) | verde | UI-12 | mediana |
+| UI-15 | Componentes comunes (parciales y JS) — **hecha el 22/12/2026** (a la espera de la revisión a mano) | verde | UI-12 | mediana |
 | UI-16 | Inicio de cada rol | verde, amarillo y rojo (producción del Gerente) | UI-13, UI-14, UI-15 | mediana |
 | UI-17a a UI-17h | Pantallas de cada app según los patrones: una subtarea y un PR por app | verde y amarillo | UI-15 (y UI-16 para `core`) | 8 × mediana |
 | UI-18 | Monitoreo IoT | verde y amarillo | UI-17h | mediana |
