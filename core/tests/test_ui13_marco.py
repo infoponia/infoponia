@@ -310,11 +310,13 @@ class PieYMarcoFijoTests(TestCase):
         for texto in ("En línea", "Ayuda", "Política de privacidad"):
             self.assertNotIn(texto, pie)
 
-    def test_ui13_el_pie_de_campo_conserva_en_linea(self):
-        """UI-13 paso 5: el modo campo no cambia hasta UI-14."""
+    def test_ui13_el_pie_de_campo_es_el_mismo_y_no_dice_en_linea(self):
+        """UI-13 paso 5 y UI-14 paso 2: el celular de campo toma el mismo pie que la oficina (la versión y los derechos); el estado de la conexión pasó a la cabecera."""
         from core.models import Capataz
 
-        self.assertIn("En línea", self.pie(crear_cuenta(Capataz, "cap@infoponia.com")))
+        pie = self.pie(crear_cuenta(Capataz, "cap@infoponia.com"))
+        self.assertIn("InfoPonia · versión 0.5.0-dev", pie)
+        self.assertNotIn("En línea", pie)
 
     def test_ui13_el_pie_es_un_hijo_del_marco_a_todo_el_ancho(self):
         """UI-13 paso 5: el pie está después del menú y del contenido, como hijo directo del marco (no dentro de ``main``)."""

@@ -99,11 +99,7 @@
 .comprobante .dl{margin:14px 0}
 .comprobante .data-table{width:100%}
 
-/* ---- Portal público del cliente (COM-DCD-FLT; COM-04c): una sola columna, para celular y computadora; mismo estilo que el del proveedor ---- */
-.portal{min-height:100vh;padding:28px 16px 20px;display:flex;flex-direction:column;align-items:center}
-.portal-marca{align-self:center}
-.portal-avisos{width:100%;max-width:880px;margin-bottom:14px}
-.portal-p{width:100%}
+/* ---- Portal público del cliente (COM-DCD-FLT; COM-04c): una sola columna, para celular y computadora; mismo estilo que el del proveedor. El marco (fondo, logo, nombre, firma, avisos y ancho) es común y está en infoponia.css (UI-14) ---- */
 .portal-h{margin-bottom:18px}
 .portal-h h1{margin-bottom:4px}
 .portal .stack{display:grid;gap:18px;margin-top:18px}

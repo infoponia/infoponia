@@ -19,9 +19,10 @@ from django.urls import reverse
 
 from core import extensiones
 from core.models import RegistroAuditoria
+from core.servicios import baja_usuario, reactivar_usuario
 from core.tests.fabricas import crear_administrador, crear_capataz, crear_gerente
-from maestros.models import Invernadero
-from maestros.servicios import invernaderos
+from maestros.models import Invernadero, TransportistaInvernadero
+from maestros.servicios import invernaderos, transportistas
 from maestros.tests.fabricas import (
     ConGeoref,
     crear_agronomo,
@@ -253,6 +254,78 @@ class ProdCnsInvServicioTests(ConGeoref, TestCase):
     def test_d43_maestros_registra_su_seccion_de_inicio(self):
         """D-43 y A4 de D-37: ``MaestrosConfig.ready()`` registra la sección del Inicio en ``core.extensiones``."""
         self.assertIn(invernaderos.seccion_de_inicio, extensiones._SECCIONES_DE_INICIO)
+
+
+class ProdCnsInvTransportistasSinInvernaderoTests(ConGeoref, TestCase):
+    """Regla 5 de PROD-CNS-INV *(MAE-05; completada por UI-14 a pedido del estudiante, 21/12/2026)*: ``transportistas_sin_invernadero`` cuenta
+    como «sin invernadero» al Transportista activo cuyo invernadero está inactivo, igual que al que no tiene fila. La fila de
+    ``TransportistaInvernadero`` no se toca: queda como historial (D-55 puntos 7 y 8; regla 3 de PROD-BAJ-INV)."""
+
+    def setUp(self):
+        self.gerente = crear_gerente()
+
+    def sin_invernadero(self):
+        """Los pk de los transportistas que el servicio avisa como sin invernadero."""
+        return [t.pk for t in invernaderos.transportistas_sin_invernadero(self.gerente)]
+
+    def fila_de(self, transportista):
+        """Lo que guarda la tabla del transportista: ``(pk de la fila, pk del invernadero)``, para comprobar que no cambió."""
+        return list(
+            TransportistaInvernadero.objects.filter(transportista=transportista).values_list("pk", "invernadero_id")
+        )
+
+    def test_regla_5_el_transportista_activo_con_invernadero_inactivo_aparece_como_sin_invernadero(self):
+        """Un Transportista activo cuyo invernadero está inactivo no recibe entregas: aparece, y su fila sigue igual."""
+        transportista = crear_transportista("marcos@infoponia.com", nombre="Marcos", apellido="Vera")
+        invernadero = crear_invernadero("Norte")
+        asignar_transportista(transportista, invernadero)
+        antes = self.fila_de(transportista)
+        # Directo en la base: la baja de un invernadero con un transportista activo la impide la precondición g de PROD-BAJ-INV.
+        Invernadero.objects.filter(pk=invernadero.pk).update(estado_invernadero=Invernadero.Estado.INACTIVO)
+
+        self.assertEqual(self.sin_invernadero(), [transportista.pk])
+        self.assertEqual(self.fila_de(transportista), antes)
+
+    def test_regla_5_el_transportista_activo_con_invernadero_activo_no_aparece(self):
+        """Control: con su invernadero activo, no es un pendiente; la fila sigue igual."""
+        transportista = crear_transportista("marcos@infoponia.com")
+        asignar_transportista(transportista, crear_invernadero("Norte"))
+        antes = self.fila_de(transportista)
+
+        self.assertEqual(self.sin_invernadero(), [])
+        self.assertEqual(self.fila_de(transportista), antes)
+
+    def test_regla_5_el_transportista_inactivo_con_invernadero_inactivo_no_aparece(self):
+        """Solo los activos: el inactivo, aunque su invernadero también lo esté, es historial."""
+        transportista = crear_transportista("marcos@infoponia.com", activo=False)
+        invernadero = crear_invernadero("Norte", activo=False)
+        asignar_transportista(transportista, invernadero)
+        antes = self.fila_de(transportista)
+
+        self.assertEqual(self.sin_invernadero(), [])
+        self.assertEqual(self.fila_de(transportista), antes)
+
+    def test_regla_5_camino_real_baja_de_la_cuenta_baja_del_invernadero_y_reactivacion(self):
+        """D-55 puntos 7 y 8 y regla 3 de PROD-BAJ-INV, con los servicios: el Transportista se agrega al invernadero, se da de baja su
+        cuenta, se da de baja el invernadero (los transportistas inactivos no lo impiden) y se reactiva la cuenta: vuelve «a su
+        invernadero», que está inactivo, así que el Inicio del Gerente lo avisa como sin invernadero. La fila no cambió en todo el camino."""
+        transportista = crear_transportista("marcos@infoponia.com", nombre="Marcos", apellido="Vera")
+        invernadero = crear_invernadero("Norte")
+        transportistas.agregar_transportista(self.gerente, invernadero.pk, transportista.pk)
+        antes = self.fila_de(transportista)
+        self.assertEqual(self.sin_invernadero(), [])
+
+        baja_usuario(self.gerente, transportista.pk)
+        invernaderos.baja_invernadero(self.gerente, invernadero.pk)
+        self.assertEqual(self.sin_invernadero(), [])  # inactivo: historial
+        reactivar_usuario(self.gerente, transportista.pk)
+
+        self.assertEqual(self.sin_invernadero(), [transportista.pk])
+        self.assertEqual(self.fila_de(transportista), antes)
+        self.client.force_login(self.gerente)
+        respuesta = self.client.get(reverse("core:inicio"))
+        self.assertContains(respuesta, "Marcos Vera")
+        self.assertContains(respuesta, "Transportista sin invernadero: no recibe entregas.")
 
 
 class ProdCnsInvVistaTests(ConGeoref, TestCase):

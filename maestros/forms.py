@@ -394,11 +394,11 @@ class FormularioConfiguracionIot(forms.Form):
 # («Sin color», los colores 2 a 4) y la propuesta del error ``color_sin_contraste`` (vacía si no hay).
 ColorDelFormulario = namedtuple("ColorDelFormulario", "numero papel titulo uso campo muestra muestras opcional propuesta")
 # Cómo se llama cada papel y dónde se ve (D-110 punto 1; UI-13, D-01-ui punto 4); en voseo, porque lo lee el Gerente. Dicen solo lo que el
-# código hace hoy (D-109 punto 7): la cabecera del celular de campo (marca) la suma UI-14 y la franja de los comprobantes impresos (marca) deja de ser
-# la de hoy con UI-21; esas dos tareas actualizan estos textos.
+# código hace hoy (D-109 punto 7): la cabecera del celular de campo (marca) la sumó UI-14; la franja de los comprobantes impresos (marca) deja de ser
+# la de hoy con UI-21, que actualiza ese texto.
 TEXTOS_DE_LOS_PAPELES = {
     "principal": ("Principal", "Botones, enlaces, foco del teclado, pestaña activa, números de los pasos y gráficos."),
-    "marca": ("Marca", "Menú lateral, avatar sin foto y franja de los comprobantes impresos."),
+    "marca": ("Marca", "Menú lateral, avatar sin foto, cabecera del celular de campo y franja de los comprobantes impresos."),
     "acento": ("Acento", "Bloque del título de cada pantalla."),
     "fondo": ("Fondo de marca", "Fondo de la pantalla de ingreso y de los portales del cliente y del proveedor."),
 }

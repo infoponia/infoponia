@@ -8,6 +8,7 @@
 
 from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.db.models.functions import Lower
 from django.http import Http404
 from django.shortcuts import get_object_or_404
@@ -990,14 +991,43 @@ def invernaderos_con_personal_por_asignar(actor):
 
 
 def transportistas_sin_invernadero(actor):
-    """Regla 5 de PROD-CNS-INV (MAE-05, D-55, punto 6): los Transportistas ACTIVOS que no trabajan para ningún invernadero, por
-    apellido y nombre (sin distinguir mayúsculas, en la base). Es un aviso y no una alerta. Un invernadero sin transportistas
-    no aparece (decisión D de D-55). Precondición: Gerente activo (``PermissionDenied``). No audita (regla 7, SEG-14)."""
+    """Regla 5 de PROD-CNS-INV (MAE-05, D-55, punto 6; completada por UI-14): los Transportistas ACTIVOS que no trabajan para ningún
+    invernadero, por apellido y nombre (sin distinguir mayúsculas, en la base). Cuenta como «sin invernadero» tanto al que no tiene fila
+    como al que tiene una fila hacia un invernadero INACTIVO: no recibe entregas, y la fila queda como historial (D-55 puntos 7 y 8;
+    regla 3 de PROD-BAJ-INV), sin tocarla. Es un aviso y no una alerta. Un invernadero sin transportistas no aparece (decisión D de
+    D-55). Precondición: Gerente activo (``PermissionDenied``). No audita (regla 7, SEG-14)."""
     _exigir_gerente(actor, "consultar")
+    sin_trabajo = Q(invernadero_asignado__isnull=True) | Q(
+        invernadero_asignado__invernadero__estado_invernadero=Invernadero.Estado.INACTIVO
+    )
     return list(
-        Transportista.objects.filter(is_active=True, invernadero_asignado__isnull=True).order_by(
+        Transportista.objects.filter(sin_trabajo, is_active=True).order_by(
             por_texto("last_name"), por_texto("first_name"), "pk"  # QA-02b, D-01-qa punto 4: acentos y ñ en cualquier base
         )
+    )
+
+
+# ---- UI-14 (D-01-ui punto 6): el invernadero de la cuenta de campo, para la cabecera del celular ----
+# Se registra en ``core.extensiones`` desde ``MaestrosConfig.ready()`` (regla A4 de D-37). Solo lectura: no bloquea, no cambia nada y no audita.
+
+
+def invernaderos_de_cuenta(cuenta):
+    """Los nombres de los invernaderos ACTIVOS donde ``cuenta`` trabaja, para la segunda línea de la cabecera de campo (UI-14).
+
+    - Capataz y Técnico: los que la tienen en su rol (``ATRIBUTO_DEL_ROL``). Transportista: el de su ``TransportistaInvernadero`` (R155).
+    - Un invernadero inactivo no se muestra, para ningún rol (decisión del estudiante al revisar el plan de UI-14, 21/12/2026). La fila del
+      Transportista no se toca: queda como historial (D-55 punto 8).
+    - Ordenados con ``core/orden.py`` (QA-02b), en una sola consulta; cualquier otro rol, ``[]`` sin consultar."""
+    if cuenta.rol == Usuario.Rol.TRANSPORTISTA:
+        filtro = {"transportistas_asignados__transportista_id": cuenta.pk}
+    elif cuenta.rol in (Usuario.Rol.CAPATAZ, Usuario.Rol.TECNICO):
+        filtro = {f"{ATRIBUTO_DEL_ROL[cuenta.rol]}_id": cuenta.pk}
+    else:
+        return []
+    return list(
+        Invernadero.objects.filter(estado_invernadero=Invernadero.Estado.ACTIVO, **filtro)
+        .order_by(por_texto("nombre_invernadero"), "pk")
+        .values_list("nombre_invernadero", flat=True)
     )
 
 

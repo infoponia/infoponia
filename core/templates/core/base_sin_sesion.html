@@ -1,12 +1,15 @@
 {% extends "core/base.html" %}{% load iconos %}
 {% comment %}Marco de las pantallas sin sesión (equivale a authShell del prototipo): fuera del marco del ERP. Muestra los
 mensajes de Django con las mismas convenciones que el marco con sesión (D-29): hoy, el de la baja de la propia
-cuenta del Administrador.{% endcomment %}
+cuenta del Administrador. UI-14: fondo en el color 4, el logo de la organización con protagonismo y la firma de InfoPonia; los portales del cliente y del proveedor toman el
+mismo marco (``.auth-brand`` y ``_firma_infoponia.html``).{% endcomment %}
 {% block cuerpo %}
 <div class="auth">
+  {# UI-14 paso 4 (D-01-ui puntos 4 y 6): el logo de la organización, grande, en un recuadro blanco, y su nombre en 24 px sobre el fondo en el color 4. #}
+  {# La marca de InfoPonia va solo como firma discreta debajo de la tarjeta. #}
   <div class="auth-brand">
-    {% include "core/_logo.html" %}
-    <div><b>{{ nombre_organizacion }}</b><small>Sistema de gestión InfoPonia</small></div>
+    <div class="logo-org">{% include "core/_logo.html" %}</div>
+    <b>{{ nombre_organizacion }}</b>
   </div>
   {% if messages %}
   <div data-avisos>
@@ -17,6 +20,7 @@ cuenta del Administrador.{% endcomment %}
   <div class="auth-card">
     {% block contenido %}{% endblock %}
   </div>
+  {% include "core/_firma_infoponia.html" %}
 </div>
 <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
 {% endblock %}

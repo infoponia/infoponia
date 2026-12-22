@@ -186,11 +186,14 @@ def contadores_de_pendientes():
 
 # Un impedimento de la baja de una cuenta: un código estable, qué pasa y cómo resolverlo.
 ImpedimentoDeCuenta = namedtuple("ImpedimentoDeCuenta", "codigo texto como_resolver")
-# Un dato de una cuenta para mostrar: ``valor`` es texto plano (la plantilla lo escapa); ``nota`` es opcional ("" si no hay).
-DatoDeCuenta = namedtuple("DatoDeCuenta", "etiqueta valor nota")
+# Un dato de una cuenta para mostrar: ``valor`` es texto plano (la plantilla lo escapa); ``nota`` es opcional ("" si no hay). ``marca`` (UI-14,
+# a pedido del estudiante el 21/12/2026) es una insignia gris opcional al lado del valor («Inactivo»; "" si no hay), así que las llamadas con tres
+# valores siguen funcionando.
+DatoDeCuenta = namedtuple("DatoDeCuenta", "etiqueta valor nota marca", defaults=("",))
 
 _IMPEDIMENTOS_DE_BAJA_DE_CUENTA = []
 _DATOS_DE_CUENTA = []
+_INVERNADEROS_DE_CUENTA = []
 
 
 def registrar_impedimento_de_baja_de_cuenta(funcion):
@@ -217,3 +220,22 @@ def datos_de_cuenta(cuenta):
     for funcion in list(_DATOS_DE_CUENTA):
         datos.extend(funcion(cuenta))
     return datos
+
+
+# ---- El invernadero de la cuenta de campo (UI-14, D-01-ui punto 6) ----
+# Punto de extensión de solo lectura, igual a ``registrar_asignaciones_de_cuenta`` (regla A4 de D-37): ``core`` no puede importar `maestros`, que
+# sabe en qué invernaderos trabaja cada cuenta. Lo usa el procesador de contexto ``marco`` para la segunda línea de la cabecera del celular de campo.
+
+
+def registrar_invernaderos_de_cuenta(funcion):
+    """Registra ``funcion(cuenta) -> list[str]``: los nombres de los invernaderos ACTIVOS donde ``cuenta`` trabaja (Capataz, Técnico o
+    Transportista), ya ordenados. Solo lectura: no bloquea ni cambia nada. Idempotente."""
+    return _registrar(_INVERNADEROS_DE_CUENTA, funcion)
+
+
+def invernaderos_de_cuenta(cuenta):
+    """Los nombres de todos los registrantes, juntos y en el orden de registro (sin registrantes, lista vacía)."""
+    nombres = []
+    for funcion in list(_INVERNADEROS_DE_CUENTA):
+        nombres.extend(funcion(cuenta))
+    return nombres

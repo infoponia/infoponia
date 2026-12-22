@@ -100,16 +100,18 @@ class MarcoVistaTests(TestCase):
             for archivo in ("css/infoponia.css", "js/infoponia.js", "js/desplegable.js"):
                 self.assertRegex(pagina, rf"core/{re.escape(archivo)}\?v=\d+")
 
-    def test_ui02_el_pie_dice_en_linea_solo_en_el_modo_campo(self):
-        """UI-02 (UX-21) y UI-13 paso 5: el pie dice «En línea» en el marco de campo (Capataz); «Sistema operativo» se leía como Windows o Android.
-        En la oficina (Gerente) ya no está: el estado de conexión es del celular de campo (UI-14) y el pie trae la versión."""
-        for cuenta, en_linea in ((crear_gerente(), False), (crear_capataz(email="capataz-pie@infoponia.com"), True)):
+    def test_ui02_el_estado_de_conexion_esta_en_la_cabecera_de_campo_y_no_en_el_pie(self):
+        """UI-02 (UX-21), UI-13 paso 5 y UI-14 paso 2: «Sistema operativo» se leía como Windows o Android; el pie no dice «En línea» en ningún marco
+        (trae la versión). En el celular de campo (Capataz) el estado de la conexión está en la cabecera, con ``role="status"``; la oficina (Gerente) no lo tiene."""
+        for cuenta, en_la_cabecera in ((crear_gerente(), False), (crear_capataz(email="capataz-pie@infoponia.com"), True)):
             with self.subTest(rol=cuenta.rol):
                 self.client.force_login(cuenta)
-                pie = re.search(r'<footer class="bot">(.*?)</footer>', self.client.get(reverse("core:inicio")).content.decode(), re.S)
+                html = self.client.get(reverse("core:inicio")).content.decode()
+                pie = re.search(r'<footer class="bot">(.*?)</footer>', html, re.S)
                 self.assertIsNotNone(pie)
-                self.assertEqual("En línea" in pie.group(1), en_linea)
+                self.assertNotIn("En línea", pie.group(1))
                 self.assertNotIn("Sistema operativo", pie.group(1))
+                self.assertEqual('role="status" data-conexion' in html, en_la_cabecera)
 
     def test_d29_boton_secundario_cumple_contraste_wcag_aa(self):
         """D-29 (UI-12: con los tokens del sistema de diseño): el botón secundario (.btn-ghost) usa el color principal (``--org-principal``, que se lee

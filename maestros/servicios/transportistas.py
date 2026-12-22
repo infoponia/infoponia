@@ -260,11 +260,13 @@ NOTA_DEL_INVERNADERO = "Se asigna desde la ficha del invernadero, en “Logísti
 
 def datos_de_cuenta(cuenta):
     """Lo que `maestros` registra en ``core.extensiones.registrar_datos_de_cuenta`` (desde ``MaestrosConfig.ready()``): para un
-    Transportista, ``DatoDeCuenta("Invernadero", nombre o "Sin invernadero", nota)``; para los demás roles, nada. Solo lectura:
+    Transportista, ``DatoDeCuenta("Invernadero", nombre o "Sin invernadero", nota, marca)``; para los demás roles, nada. Solo lectura:
     una consulta para el Transportista (con ``select_related``) y ninguna para los otros. La ficha de la cuenta muestra la nota;
-    «Mi perfil», no. Un Transportista inactivo conserva su invernadero (la fila queda como historial, D-55 punto 8)."""
+    «Mi perfil», no. Un Transportista inactivo conserva su invernadero (la fila queda como historial, D-55 punto 8). Lo mismo un
+    invernadero dado de baja: no se oculta, y lleva la marca «Inactivo» (UI-14, a pedido del estudiante el 21/12/2026)."""
     if cuenta.rol != Usuario.Rol.TRANSPORTISTA:
         return []
     fila = TransportistaInvernadero.objects.select_related("invernadero").filter(transportista_id=cuenta.pk).first()
     valor = fila.invernadero.nombre_invernadero if fila else "Sin invernadero"
-    return [DatoDeCuenta("Invernadero", valor, NOTA_DEL_INVERNADERO)]
+    marca = "Inactivo" if fila and not fila.invernadero.activo else ""
+    return [DatoDeCuenta("Invernadero", valor, NOTA_DEL_INVERNADERO, marca)]

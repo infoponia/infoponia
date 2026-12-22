@@ -645,17 +645,16 @@ class ConfiguracionColoresVistasTests(ConDatosDeMaestros, TestCase):
                 self.assertIn(derivado, css)  # los colores que faltan se derivan del 1 como en el marco
 
     def test_regla_ui13_los_textos_de_los_papeles_dicen_solo_lo_que_el_codigo_hace(self):
-        """UI-13 (D-01-ui punto 4 y D-109 punto 7): marca = menú lateral, avatar y franja de los comprobantes (sin la cabecera del celular de campo, que llega con
-        UI-14); acento = bloque del título; principal suma pestaña activa y números de paso y conserva «gráficos» (siguen en el color 1); y el
+        """UI-13 (D-01-ui punto 4 y D-109 punto 7): marca = menú lateral, avatar, cabecera del celular de campo (UI-14) y franja de los comprobantes; acento = bloque del título; principal suma pestaña activa y números de paso y conserva «gráficos» (siguen en el color 1); y el
         texto de «Datos» habla del menú, no del encabezado."""
         html = self.pestana()
-        for texto in ("Menú lateral, avatar sin foto y franja de los comprobantes impresos.", "Bloque del título de cada pantalla.",
+        for texto in ("Menú lateral, avatar sin foto, cabecera del celular de campo y franja de los comprobantes impresos.", "Bloque del título de cada pantalla.",
                       "Botones, enlaces, foco del teclado, pestaña activa, números de los pasos y gráficos.",
                       "Fondo de la pantalla de ingreso y de los portales del cliente y del proveedor.",
                       "Estos datos aparecen en el menú y en los comprobantes."):
             with self.subTest(texto=texto):
                 self.assertIn(texto, html)
-        self.assertNotIn("celular de campo", html)
+        self.assertIn("cabecera del celular de campo", html)  # UI-14: la cabecera de campo existe y el texto de «Marca» la nombra
         self.assertNotIn("aparecen en el encabezado", html)
 
     def test_d110_4_con_un_error_los_avisos_son_los_de_lo_escrito(self):

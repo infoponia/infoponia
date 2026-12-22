@@ -1,0 +1,7 @@
+{% load estaticos %}{% comment %}Firma discreta de InfoPonia (D-01-ui puntos 6 y 14; docs/diseno/README.md, «Correos y documentos»): el logo de 24 px de alto y «versión X.Y.Z». La
+usan las pantallas sin sesión (``base_sin_sesion.html``) y los portales del cliente y del proveedor, que llevan el logo de la organización arriba (UI-14). El logo es
+una imagen con su ``alt``; la versión sale de ``INFOPONIA_VERSION`` (``core.context_processors.version``, sin ninguna sesión). Va al pie, centrada.{% endcomment %}
+<div class="firma-infoponia">
+  {% static_v 'core/marca/infoponia-logo.svg' as logo_infoponia %}<img src="{{ logo_infoponia }}" alt="InfoPonia" height="24">
+  <small>versión {{ INFOPONIA_VERSION }}</small>
+</div>

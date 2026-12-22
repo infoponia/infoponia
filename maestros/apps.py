@@ -34,6 +34,8 @@ class MaestrosConfig(AppConfig):
         # MAE-05 (D-55): el «Invernadero» del Transportista, solo para consultar en la ficha de la cuenta y en «Mi perfil».
         # ``registrar_datos_de_cuenta`` es idempotente (``ready()`` puede correr más de una vez): no duplica el registro.
         extensiones.registrar_datos_de_cuenta(transportistas.datos_de_cuenta)
+        # UI-14: los invernaderos activos de la cuenta de campo, para la segunda línea de la cabecera del celular (solo lectura).
+        extensiones.registrar_invernaderos_de_cuenta(invernaderos.invernaderos_de_cuenta)
         # NOT-01 (D-42): las alertas de la campana y el contador de pendientes del Gerente.
         extensiones.registrar_fuente_de_alertas(invernaderos.items_de_campana)
         extensiones.registrar_contador_de_pendientes(invernaderos.pendientes_de_alertas)

@@ -6,8 +6,9 @@ las pantallas sin sesión no usa la tarjeta angosta de 420 px: la cotización co
 {% block cuerpo %}
 <link rel="stylesheet" href="{% static_v 'compras/css/compras.css' %}">
 <div class="portal fondo-marca">
-  <div class="auth-brand portal-marca">
-    <div class="logo">{% icono "leafmark" 16 %}</div>
+  {# UI-14 paso 5: el mismo marco que el ingreso (logo de la organización o sus iniciales, nombre y subtítulo, firma de InfoPonia al pie), sin la tarjeta angosta y sin nada de una sesión. #}
+  <div class="auth-brand">
+    <div class="logo-org">{% include "core/_logo.html" %}</div>
     <div><b>{{ nombre_organizacion }}</b><small>Pedido de cotización</small></div>
   </div>
   {% if messages %}
@@ -18,6 +19,7 @@ las pantallas sin sesión no usa la tarjeta angosta de 420 px: la cotización co
   <main class="page narrow portal-p">
     {% block contenido %}{% endblock %}
   </main>
+  {% include "core/_firma_infoponia.html" %}
 </div>
 <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
 {% endblock %}

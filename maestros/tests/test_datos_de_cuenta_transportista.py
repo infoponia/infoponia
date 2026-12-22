@@ -12,6 +12,7 @@ from django.urls import reverse
 from core import extensiones
 from core.extensiones import DatoDeCuenta, datos_de_cuenta
 from core.tests.fabricas import crear_cuenta, crear_gerente
+from maestros.models import Invernadero, TransportistaInvernadero
 from maestros.servicios import transportistas
 from maestros.tests.fabricas import (
     ConGeoref,
@@ -25,6 +26,8 @@ from maestros.tests.fabricas import (
 )
 
 NOTA = "Se asigna desde la ficha del invernadero, en “Logística”."
+# UI-14 (pedido del estudiante, 21/12/2026): un invernadero dado de baja sigue a la vista como historial (D-55 punto 8), con la marca «Inactivo» como la del invernadero inactivo en su ficha y en la lista (gris: lo marca el sistema, no una persona inactiva).
+MARCA = 'Norte <span class="status-badge status-neutral">Inactivo</span>'
 
 
 class DatosDeCuentaDelTransportistaTests(ConGeoref, TestCase):
@@ -50,6 +53,36 @@ class DatosDeCuentaDelTransportistaTests(ConGeoref, TestCase):
         cuenta = crear_transportista(activo=False)
         asignar_transportista(cuenta, crear_invernadero("Norte"))
         self.assertEqual(datos_de_cuenta(cuenta), [DatoDeCuenta("Invernadero", "Norte", NOTA)])
+
+    def test_ui14_un_invernadero_inactivo_se_muestra_con_la_marca_inactivo_y_su_fila_sigue(self):
+        """D-55 punto 8 y UI-14: no se oculta (es historial); el dato lleva la marca «Inactivo» y la fila no cambia."""
+        cuenta = crear_transportista()
+        invernadero = crear_invernadero("Norte")
+        fila = asignar_transportista(cuenta, invernadero)
+        Invernadero.objects.filter(pk=invernadero.pk).update(estado_invernadero=Invernadero.Estado.INACTIVO)
+
+        self.assertEqual(datos_de_cuenta(cuenta), [DatoDeCuenta("Invernadero", "Norte", NOTA, "Inactivo")])
+        self.assertEqual(
+            list(TransportistaInvernadero.objects.filter(transportista=cuenta).values_list("pk", "invernadero_id")),
+            [(fila.pk, invernadero.pk)],
+        )
+
+    def test_ui14_el_invernadero_activo_no_lleva_marca(self):
+        """UI-14: control; con el invernadero activo, sin marca (el transportista esté activo o no)."""
+        for activo in (True, False):
+            with self.subTest(cuenta_activa=activo):
+                cuenta = crear_transportista(f"t{activo}@infoponia.com", activo=activo)
+                asignar_transportista(cuenta, crear_invernadero(f"Norte {activo}"))
+                self.assertEqual(datos_de_cuenta(cuenta)[0].marca, "")
+
+    def test_ui14_con_el_invernadero_inactivo_sigue_siendo_una_sola_consulta(self):
+        """UI-14: la marca sale del mismo ``select_related``: no suma consultas."""
+        cuenta = crear_transportista()
+        invernadero = crear_invernadero("Norte", activo=False)
+        asignar_transportista(cuenta, invernadero)
+
+        with self.assertNumQueries(1):
+            datos_de_cuenta(cuenta)
 
     def test_regla_3_los_demas_roles_no_tienen_el_dato(self):
         """D-55, punto 2: para los demás roles, nada."""
@@ -125,6 +158,34 @@ class DatoDeCuentaEnLasPantallasTests(ConGeoref, TestCase):
         respuesta = self.client.get(reverse("core:mi_perfil"))
 
         self.assertContains(respuesta, "Sin invernadero")
+        self.assertNotContains(respuesta, NOTA)
+
+    def test_ui14_la_ficha_de_la_cuenta_marca_el_invernadero_inactivo(self):
+        """USR-CNS-USR regla 3 y UI-14: la ficha muestra el nombre con la marca «Inactivo»; con el invernadero activo, sin marca."""
+        cuenta = crear_transportista("marcos@infoponia.com", nombre="Marcos", apellido="Vera")
+        invernadero = crear_invernadero("Norte")
+        asignar_transportista(cuenta, invernadero)
+        self.client.force_login(crear_gerente())
+        url = reverse("core:usuario", args=[cuenta.pk])
+        self.assertNotContains(self.client.get(url), MARCA)
+
+        Invernadero.objects.filter(pk=invernadero.pk).update(estado_invernadero=Invernadero.Estado.INACTIVO)
+
+        self.assertContains(self.client.get(url), MARCA)
+
+    def test_ui14_mi_perfil_marca_el_invernadero_inactivo(self):
+        """USR-GST-PRF regla 1 y UI-14: Mi perfil muestra el nombre con la marca «Inactivo»; con el invernadero activo, sin marca."""
+        cuenta = crear_transportista("marcos@infoponia.com", nombre="Marcos", apellido="Vera")
+        invernadero = crear_invernadero("Norte")
+        asignar_transportista(cuenta, invernadero)
+        self.client.force_login(cuenta)
+        url = reverse("core:mi_perfil")
+        self.assertNotContains(self.client.get(url), MARCA)
+
+        Invernadero.objects.filter(pk=invernadero.pk).update(estado_invernadero=Invernadero.Estado.INACTIVO)
+
+        respuesta = self.client.get(url)
+        self.assertContains(respuesta, MARCA)
         self.assertNotContains(respuesta, NOTA)
 
     def test_regla_1_mi_perfil_de_otros_roles_no_muestra_el_dato(self):

@@ -304,7 +304,6 @@ main.main{overflow:auto;padding:var(--espacio-8) var(--espacio-8) 0;min-width:0}
 footer.bot{display:flex;align-items:center;gap:16px;padding:0 20px;font-size:14px;color:var(--texto-pie);background:var(--pie);border-top:1px solid var(--borde)}
 footer.bot .esp{flex:1}
 footer.bot button{background:none;border:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;padding:0}
-.sdot{width:8px;height:8px;border-radius:50%;background:var(--estado-correcto);display:inline-block;margin-right:6px}
 .page{max-width:1120px;margin:0 auto;padding-bottom:32px}
 .page.narrow{max-width:880px}
 .page-h{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
@@ -671,15 +670,27 @@ select.field-input{appearance:auto}
 .vlist .t b{display:block;font-size:16px}
 .vlist .t span{font-size:14px;color:var(--texto-secundario);overflow-wrap:anywhere}
 
-/* ---- pantallas sin sesión (las rehace UI-14) ---- */
-.auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px 20px;background:var(--org-fondo)}
+/* ---- pantallas sin sesión y portales (UI-14, D-01-ui puntos 4 y 6): un solo marco. Fondo en el color 4, el logo de la organización con
+   protagonismo (recuadro blanco), su nombre en 24 px y la firma de InfoPonia al pie. Los portales del cliente y del proveedor usan las mismas reglas
+   (``.portal`` y ``.portal-avisos``, ``.portal-p``); sus hojas solo traen lo que es del contenido de cada uno. ---- */
+.auth,.portal{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px 20px}
+.auth{background:var(--org-fondo)}
+.portal-avisos{width:100%;max-width:880px;margin-bottom:14px}
+.portal-p{width:100%}
 /* Fondo de marca (D-110, papel 4): las pantallas sin sesión (.auth) y los portales del cliente y del proveedor (.portal.fondo-marca). */
 .fondo-marca{background:var(--org-fondo)}
 /* Franja superior de los comprobantes imprimibles (D-110, papel 2): el nombre de la organización sobre el color de marca. */
 .franja-marca{background:var(--org-marca);color:#fff;padding:10px 20px;font-size:16px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.auth-brand b{font-size:20px}
-.auth-brand small{display:block;font-size:12px;color:var(--texto-secundario);line-height:1.2}
+.auth-brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:24px;text-align:center;max-width:100%}
+.auth-brand b{display:block;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.auth-brand small{display:block;font-size:14px;color:var(--texto-secundario);line-height:1.3;margin-top:2px}
+.auth-brand .logo-org{background:#fff;border:1px solid var(--borde);border-radius:18px 18px 18px 6px;padding:10px}
+.auth-brand .logo{width:88px;height:88px;border-radius:10px;background:transparent;border:0;color:var(--org-marca)}
+.auth-brand .logo-imagen{background:#fff}
+.auth-brand .logo-iniciales{font-size:32px;font-weight:800;letter-spacing:.02em}
+.firma-infoponia{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--texto-secundario)}
+.firma-infoponia img{height:24px;width:auto;display:block}
+.firma-infoponia small{font-size:12px}
 .auth-card{width:100%;max-width:420px;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio-hoja) var(--radio-hoja) var(--radio-hoja) var(--radio-hoja-punta);padding:28px 26px}
 .auth-card h1{margin-bottom:4px}
 .auth-card .lead{color:var(--texto-secundario);font-size:14px;margin-bottom:18px}
@@ -700,7 +711,6 @@ a.pop-act:focus-visible,.pop-act:focus-visible{outline:3px solid var(--org-princ
 .field .pop{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:var(--radio-hoja-grande) var(--radio-hoja-grande) 0 0;z-index:70;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
 .field .scrim{background:rgba(0,0,0,.35)}
 .field .acc-item,.field .pop-act{min-height:52px}
-.field footer.bot{background:var(--estado-correcto-fondo);border-top-color:var(--borde);color:var(--estado-correcto);font-size:14px}
 @media(max-width:760px){
   .auth .btn{min-height:var(--alto-control)}
   .btn.back-btn{display:inline-flex}
@@ -897,3 +907,33 @@ aside.side .nav-item.active svg{stroke-width:2.6}
   .shell:not(.field) .page-h h1{font-size:24px}
   .shell:not(.field) > footer.bot{padding:12px var(--espacio-4);gap:var(--espacio-2)}
 }
+
+/* ---- UI-14 (D-01-ui punto 6; fichas CabeceraCampo y Pie): el celular de campo (Capataz, Técnico y Transportista). ----
+   Cabecera en el color 2 con la esquina de hoja abajo: en la primera línea, el logo en un recuadro blanco de 52 px, la organización, la campana y el
+   avatar (44 px); en la segunda, la fecha, el invernadero de la cuenta y el estado de la conexión, en una etiqueta blanca («En línea» o «Sin
+   conexión», siempre con su ícono). El marco ya no tiene filas fijas: la cabecera y el pie crecen con su contenido y el contenido se desplaza.
+   ``--header-height`` y ``--footer-height`` solo se vuelven a definir acá, para que los avisos breves queden fuera de la cabecera y del pie. */
+.shell.field{--header-height:120px;--footer-height:84px;grid-template-rows:auto minmax(0,1fr) auto}
+.shell.field > header.cabecera-campo{background:var(--org-marca);color:#fff;border-bottom:0;border-radius:0 0 32px 6px;padding:10px 12px 16px;flex-direction:column;align-items:stretch;gap:10px}
+.cabecera-campo .l1{display:flex;align-items:center;gap:8px;min-width:0}
+.cabecera-campo .brand{flex:1;min-width:0;gap:10px}
+.cabecera-campo .brand b{font-size:16px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.cabecera-campo .logo{width:52px;height:52px;border-radius:14px 14px 14px 4px;background:#fff;border:0;color:var(--org-marca);overflow:hidden}
+.cabecera-campo .logo svg{color:var(--org-marca)}
+.cabecera-campo .logo-iniciales{font-size:20px;font-weight:800;letter-spacing:.02em}
+.cabecera-campo .logo-imagen img{padding:4px}
+.cabecera-campo .icon-btn{width:var(--alto-toque-minimo);height:var(--alto-toque-minimo);min-width:var(--alto-toque-minimo);padding:0;border:0;background:rgba(255,255,255,.16);color:#fff}
+.cabecera-campo .icon-btn:hover{background:rgba(255,255,255,.28)}
+.cabecera-campo .dotn{border-color:var(--org-marca)}
+.cabecera-campo .acct{width:var(--alto-toque-minimo);height:var(--alto-toque-minimo);min-height:var(--alto-toque-minimo);padding:0;gap:0;justify-content:center;border:0;border-radius:50%;background:transparent}
+.cabecera-campo .acct:hover{background:rgba(255,255,255,.16)}
+.cabecera-campo .acct > svg,.cabecera-campo .acct .who{display:none}
+.cabecera-campo .acct .avatar{width:var(--alto-toque-minimo);height:var(--alto-toque-minimo);border:2px solid #fff;background:var(--org-principal);font-size:14px}
+.cabecera-campo :focus-visible{outline-color:#fff}
+.cabecera-campo .l2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px}
+.cabecera-campo .l2-texto{min-width:0;overflow-wrap:anywhere}
+.cabecera-campo .conexion{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--estado-correcto);font-weight:700;font-size:14px;padding:2px 10px;border-radius:var(--radio-pildora)}
+.cabecera-campo .conexion.sin{color:var(--estado-critico)}
+.cabecera-campo .conexion svg{stroke-width:2.6}
+/* Pie de campo (ficha Pie, en una columna). */
+.shell.field > footer.bot{flex-direction:column;align-items:flex-start;gap:4px;padding:12px 16px}

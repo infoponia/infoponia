@@ -1,5 +1,6 @@
 # Datos del marco con sesión (cabecera, menú lateral, menú de cuenta con las cuentas vinculadas) disponibles en
 # toda plantilla, y el estado de la campana (punto y notificaciones sin leer).
+# UI-14 suma ``lugar_de_trabajo`` (el invernadero de la cuenta de campo, solo en el modo campo).
 # UI-13 (D-01-ui punto 6): la entrada activa del menú se marca por módulo (una tabla de prefijos de ruta) y no por la dirección de la
 # entrada; la barra superior trae la fecha y, en el Inicio, el saludo; y ``version`` pasa la versión del sistema al pie.
 
@@ -74,6 +75,14 @@ def iniciales_de_la_organizacion(nombre):
     return palabras[0][:2].upper() if palabras else ""
 
 
+def lugar_de_trabajo_de(nombres):
+    """El texto de la segunda línea de la cabecera de campo (UI-14): un invernadero, su nombre («Norte»); dos, «Norte y Sur»; más,
+    «3 invernaderos»; ninguno, vacío (la cabecera no escribe el invernadero)."""
+    if len(nombres) > 2:
+        return f"{len(nombres)} invernaderos"
+    return " y ".join(nombres)
+
+
 def version(request):
     """La versión del sistema (``INFOPONIA_VERSION``, D-01-ui punto 13) para el pie del marco."""
     return {"INFOPONIA_VERSION": settings.INFOPONIA_VERSION}
@@ -119,8 +128,15 @@ def marco(request):
         grupo["tiene_activa"] = any(entrada["activo"] for entrada in grupo["entradas"])
     menu = [entrada for grupo in menu_agrupado for entrada in grupo["entradas"]]
     ahora = timezone.localtime()
+    contexto_de_campo = {}
+    if modo_campo:
+        # UI-14: el invernadero de la cuenta de campo (punto de extensión de solo lectura; `core` no importa `maestros`, regla A1 de D-37). Una sola
+        # consulta por pedido, guardada en la solicitud como la identidad: un rol de oficina no consulta nada.
+        if not hasattr(request, "_lugar_de_trabajo"):
+            request._lugar_de_trabajo = lugar_de_trabajo_de(extensiones.invernaderos_de_cuenta(usuario))
+        contexto_de_campo = {"lugar_de_trabajo": request._lugar_de_trabajo}
     en_el_inicio = getattr(getattr(request, "resolver_match", None), "view_name", None) == "core:inicio"
-    return contexto | {
+    return contexto | contexto_de_campo | {
         "rol_visible": nombre_visible_del_rol(usuario),
         "es_administrador": rol == ADMINISTRADOR,
         "sigla": SIGLAS.get(rol, ""),
